@@ -12,6 +12,10 @@
 //   GET    /ratings?kind=recipe        totais de todas as receitas (+ o voto do usuário)
 //   GET    /ratings?kind=product&ref=X totais de um produto (+ o voto do usuário)
 //   PUT    /ratings            vota {kind, ref, value: 1 | -1 | 0} (precisa de login)
+//   GET    /profile            perfil (nome, rigor, recado do cartão) e últimas consultas do usuário
+//   PUT    /profile            salva o perfil {name, may, lac, card_note}
+//   PUT    /history            troca as últimas consultas {items: [{ref, name, lv, at}]} (até 20)
+//   DELETE /history            apaga as últimas consultas
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://aplsafe.netlify.app').split(',');
 const CATS = new Set(['doce', 'salgado', 'cafe']);
 
@@ -176,6 +180,47 @@ async function saved(req, url) {
   return json(req, { error: 'Rota não encontrada.' }, 404);
 }
 
+/* ---------- perfil e últimas consultas ---------- */
+async function profile(req, url) {
+  const user = await userFrom(req);
+  if (!user) return json(req, { error: 'Entre na sua conta para sincronizar o perfil.' }, 401);
+  const path = url.pathname.replace(/\/$/, '');
+  if (path === '/profile' && req.method === 'GET') {
+    const p = await list(`select allergic_name as name, may_contain_unsafe as may, lactose_unsafe as lac, card_note, updated_at from profiles where user_id = $1`, [user]);
+    const h = await list(`select ref, name, verdict as lv, (extract(epoch from checked_at) * 1000)::bigint as at from history where user_id = $1 order by checked_at desc limit 20`, [user]);
+    return json(req, { profile: p[0] || null, history: h });
+  }
+  if (path === '/profile' && req.method === 'PUT') {
+    const b = await req.json().catch(() => ({}));
+    const out = await list(
+      `insert into profiles (user_id, allergic_name, may_contain_unsafe, lactose_unsafe, card_note) values ($1,$2,$3,$4,$5)
+       on conflict (user_id) do update set allergic_name = excluded.allergic_name, may_contain_unsafe = excluded.may_contain_unsafe,
+         lactose_unsafe = excluded.lactose_unsafe, card_note = excluded.card_note, updated_at = now()
+       returning allergic_name as name, may_contain_unsafe as may, lactose_unsafe as lac, card_note, updated_at`,
+      [user, str(b.name, 80), !!b.may, b.lac !== false, str(b.card_note, 400)]);
+    return json(req, { profile: out[0] });
+  }
+  if (path === '/history' && req.method === 'DELETE') {
+    await sql(`delete from history where user_id = $1`, [user]);
+    return json(req, { ok: true });
+  }
+  if (path === '/history' && req.method === 'PUT') {
+    const b = await req.json().catch(() => ({}));
+    const seen = new Set();
+    const items = (Array.isArray(b.items) ? b.items : []).map((x) => ({
+      ref: str(x && x.ref, 40), name: str(x && x.name, 200), lv: VERD.has(x && x.lv) ? x.lv : 'nd',
+      at: new Date(Math.min(Number(x && x.at) || Date.now(), Date.now())).toISOString(),
+    })).filter((x) => x.ref && x.name && !seen.has(x.ref + '|' + x.name) && seen.add(x.ref + '|' + x.name)).slice(0, 20);
+    await sql(`delete from history where user_id = $1`, [user]);
+    if (items.length) await sql(
+      `insert into history (user_id, ref, name, verdict, checked_at)
+       select $1, x.ref, x.name, x.lv, x.at from jsonb_to_recordset($2::jsonb) as x(ref text, name text, lv text, at timestamptz)`,
+      [user, JSON.stringify(items)]);
+    return json(req, { ok: true, count: items.length });
+  }
+  return json(req, { error: 'Rota não encontrada.' }, 404);
+}
+
 /* ---------- avaliações da comunidade ---------- */
 const KINDS = new Set(['recipe', 'product']);
 async function ratings(req, url) {
@@ -223,6 +268,7 @@ export default {
       if (url.pathname.startsWith('/labels')) return await labels(req, url);
       if (url.pathname.startsWith('/saved')) return await saved(req, url);
       if (url.pathname.replace(/\/$/, '') === '/ratings') return await ratings(req, url);
+      if (/^\/(profile|history)\/?$/.test(url.pathname)) return await profile(req, url);
       if (!m) return json(req, { error: 'Rota não encontrada.' }, 404);
       const id = m[1] ? Number(m[1]) : null;
       const user = await userFrom(req);
