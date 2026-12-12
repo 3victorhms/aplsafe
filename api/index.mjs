@@ -13,11 +13,12 @@
 //   GET    /ratings?kind=product&ref=X totais de um produto (+ o voto do usuário)
 //   PUT    /ratings            vota {kind, ref, value: 1 | -1 | 0} (precisa de login)
 //   GET    /profile            perfil (nome, rigor, recado do cartão) e últimas consultas do usuário
-//   PUT    /profile            salva o perfil {name, may, lac, card_note}
+//   PUT    /profile            salva o perfil {name, may, lac, other, card_note} (other = outras alergias, só avisos)
 //   PUT    /history            troca as últimas consultas {items: [{ref, name, lv, at}]} (até 20)
 //   DELETE /history            apaga as últimas consultas
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://aplsafe.netlify.app').split(',');
 const CATS = new Set(['doce', 'salgado', 'cafe']);
+const OTHER = new Set(['trigo', 'ovo', 'soja', 'amendoim', 'castanhas', 'peixe', 'crustaceos', 'latex']);
 
 function cors(req) {
   const o = req.headers.get('origin');
@@ -186,18 +187,20 @@ async function profile(req, url) {
   if (!user) return json(req, { error: 'Entre na sua conta para sincronizar o perfil.' }, 401);
   const path = url.pathname.replace(/\/$/, '');
   if (path === '/profile' && req.method === 'GET') {
-    const p = await list(`select allergic_name as name, may_contain_unsafe as may, lactose_unsafe as lac, card_note, updated_at from profiles where user_id = $1`, [user]);
+    const p = await list(`select allergic_name as name, may_contain_unsafe as may, lactose_unsafe as lac, other_allergens as other, card_note, updated_at from profiles where user_id = $1`, [user]);
     const h = await list(`select ref, name, verdict as lv, (extract(epoch from checked_at) * 1000)::bigint as at from history where user_id = $1 order by checked_at desc limit 20`, [user]);
     return json(req, { profile: p[0] || null, history: h });
   }
   if (path === '/profile' && req.method === 'PUT') {
     const b = await req.json().catch(() => ({}));
+    const other = Array.isArray(b.other) ? [...new Set(b.other.filter((k) => OTHER.has(k)))] : [];
     const out = await list(
-      `insert into profiles (user_id, allergic_name, may_contain_unsafe, lactose_unsafe, card_note) values ($1,$2,$3,$4,$5)
+      `insert into profiles (user_id, allergic_name, may_contain_unsafe, lactose_unsafe, card_note, other_allergens) values ($1,$2,$3,$4,$5,array(select jsonb_array_elements_text($6::jsonb)))
        on conflict (user_id) do update set allergic_name = excluded.allergic_name, may_contain_unsafe = excluded.may_contain_unsafe,
-         lactose_unsafe = excluded.lactose_unsafe, card_note = excluded.card_note, updated_at = now()
-       returning allergic_name as name, may_contain_unsafe as may, lactose_unsafe as lac, card_note, updated_at`,
-      [user, str(b.name, 80), !!b.may, b.lac !== false, str(b.card_note, 400)]);
+         lactose_unsafe = excluded.lactose_unsafe, card_note = excluded.card_note,
+         other_allergens = case when $7 then excluded.other_allergens else profiles.other_allergens end, updated_at = now()
+       returning allergic_name as name, may_contain_unsafe as may, lactose_unsafe as lac, other_allergens as other, card_note, updated_at`,
+      [user, str(b.name, 80), !!b.may, b.lac !== false, str(b.card_note, 400), JSON.stringify(other), Array.isArray(b.other)]);
     return json(req, { profile: out[0] });
   }
   if (path === '/history' && req.method === 'DELETE') {
