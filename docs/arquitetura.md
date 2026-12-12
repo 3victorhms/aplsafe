@@ -301,3 +301,11 @@ Erros: `400` validação, `401` sem login, `404` rota ou receita não encontrada
 | Login pelo mesmo domínio (`/auth/*`) | Cookies de terceiros são bloqueados no Safari/iPhone |
 | API sem dependências, SQL por HTTP e JWT por WebCrypto | Deploy da Neon Function como um único arquivo |
 | Salvos primeiro no aparelho | Funciona sem conta e sem internet; a conta só sincroniza |
+
+## Temas claro e escuro
+
+As cores ficam em tokens CSS no `:root` de `index.html` (tema escuro). O tema claro redefine os mesmos tokens em `:root[data-theme=light]`, então nenhuma regra de componente precisa saber o tema. Um script no `<head>` lê a escolha (`aplsafe-theme`: `auto`, `light` ou `dark`) e põe `data-theme` no `<html>` antes da pintura; no automático ele segue `prefers-color-scheme` e muda junto com o sistema.
+
+Tokens principais do tema claro: fundo `#f8f3ed`, superfícies `#ffffff`/`#f1e9e0`/`#e8ddd1`, texto `#231b15`, texto secundário `#665a4f`, laranja `#a9521a` (botões com texto branco, 5,1:1), links `#9a4512`. Vereditos: Sem leite `#1d7342` sobre `#e2f2e7`, Confira `#855a00` sobre `#faefd2`, Tem leite `#b02a20` sobre `#fbe5e1` (todos acima de 5:1). As telas de câmera continuam escuras nos dois temas.
+
+Ao criar uma cor nova, crie um token nos dois blocos em vez de escrever o hexadecimal na regra.
