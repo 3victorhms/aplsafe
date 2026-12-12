@@ -1875,7 +1875,7 @@ let INV=null;
 function renderShare2(){
  const el=$('#sharecard');if(!el)return;
  const head='<h2>Lista compartilhada</h2><p class="mu mt-8 measure">Para quem compra para outra pessoa. A lista de compras e o perfil de quem tem APLV ficam iguais nos dois celulares.</p>';
- if(!me){el.innerHTML=head+'<div class="row mt-16"><button class="btn" data-go="entrar">Entrar para compartilhar</button></div>';return}
+ if(!me){el.innerHTML=head+'<div class="row mt-16"><button class="btn" data-go="entrar">Fazer login para compartilhar</button></div><p class="small mt-8">Depois do login você cria um código de convite e manda para a outra pessoa.</p>';return}
  if(SHARE?.role){el.innerHTML=head+`<p class="mt-16"><b>Compartilhada com ${esc(SHARE.with.join(', '))}.</b> ${SHARE.role=='member'?'Você está usando a lista e o perfil dessa pessoa.':'Essa pessoa vê e edita a sua lista e o seu perfil.'}</p><div class="row mt-16"><button class="ghost" id="shleave">${SHARE.role=='member'?'Sair da lista compartilhada':'Parar de compartilhar'}</button></div><p class="small" id="shmsg" role="status"></p>`;return}
  el.innerHTML=head+`<div class="row mt-16 g16">${INV?`<div><p class="small m0">Código do convite, vale 7 dias</p><p class="share-code m0">${esc(INV)}</p></div><button class="btn" id="shsend">Mandar convite</button>`:'<button class="btn" id="shnew">Convidar uma pessoa</button>'}</div>
  <form class="row nowrap mt-16" id="shjoin"><input class="txt" id="shcode" maxlength="8" autocomplete="off" placeholder="Recebeu um código? Digite aqui" aria-label="Código do convite" style="text-transform:uppercase"><button class="ghost">Entrar na lista</button></form><p class="small" id="shmsg" role="status"></p>`;
