@@ -31,8 +31,8 @@ Site: https://aplsafe.netlify.app
 ## Infra
 
 - **Front-end**: Netlify, publicando a raiz do repositório (a pasta `api/` não é usada pelo site).
-- **Banco**: Neon Postgres. Tabelas `recipes`, `label_texts`, `saved_products` e `ratings`.
-- **Login**: Neon Auth (e-mail e senha), servido pelo próprio domínio via proxy `/auth/*`.
+- **Banco**: Neon Postgres. Tabelas `recipes`, `label_texts`, `saved_products`, `ratings`, `profiles` (nome, rigor e recado do cartão de alergia) e `history` (últimas consultas).
+- **Login**: página própria (`#entrar`) com Neon Auth: Google, Apple (desligado até haver credenciais Apple, ver `APPLE_READY` no `index.html`) e e-mail e senha, servido pelo próprio domínio via proxy `/auth/*`.
 - **API**: Neon Function `api`, sem dependências. Usa o `DATABASE_URL` e as variáveis do Neon Auth que o Neon injeta; nenhum segredo fica no repositório.
 
 ### Rotas da API
@@ -48,6 +48,10 @@ Site: https://aplsafe.netlify.app
 | `GET /ratings?kind=recipe` | opcional | Totais de avaliações de todas as receitas (e o voto de quem está logado) |
 | `GET /ratings?kind=product&ref=CODE` | opcional | Relatos de um produto |
 | `PUT /ratings` | sim | Vota `{kind, ref, value: 1, -1 ou 0}` |
+| `GET /profile` | sim | Perfil e últimas consultas da conta |
+| `PUT /profile` | sim | Salva `{name, may, lac, card_note}` |
+| `PUT /history` | sim | Troca as últimas consultas `{items: [{ref, name, lv, at}]}` (até 20) |
+| `DELETE /history` | sim | Apaga as últimas consultas |
 
 ## Rodar localmente
 

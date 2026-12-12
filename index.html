@@ -24,7 +24,9 @@
 --ok:#86cf9f;--okb:#1b2b21;--wa:#ecc56e;--wab:#2e2614;--no:#f08a82;--nob:#33191a;--nd:#c9bdb2;--ndb:#2a2521;
 --paper:#f4ece2;--paperink:#2b211a;
 --disp:"Bricolage Grotesque",system-ui,sans-serif;--body:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;
---safe-b:env(safe-area-inset-bottom,0px)}
+--safe-b:env(safe-area-inset-bottom,0px);
+--line2:var(--line2);--r-sm:10px;--r-md:16px;--r-lg:24px;
+--dur-fast:160ms;--dur:280ms;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -48,33 +50,33 @@ svg.i{width:22px;height:22px;flex:none}
 .brand{display:flex;align-items:center;gap:10px;font:800 21px var(--disp);background:none;border:0;padding:0;color:var(--ink)}
 .brand svg{flex:none}
 .nav{display:flex;gap:4px}
-.nav button{display:flex;align-items:center;gap:8px;border:0;background:transparent;border-radius:12px;padding:10px 14px;min-height:44px;font-weight:600;color:var(--mu)}
-.nav button[aria-current=page]{color:var(--ac);background:var(--s1)}
+.nav button{display:flex;align-items:center;gap:8px;border:0;background:transparent;border-radius:var(--r-sm);padding:10px 14px;min-height:44px;font-weight:600;color:var(--mu)}
+.nav button[aria-current=page]{color:var(--ac)}
 .nav .scanbtn{background:var(--ac);color:var(--acd)}
 .gsearch{flex:1;max-width:460px;margin-left:auto}
 .field{position:relative}
 .field>svg{position:absolute;left:14px;top:50%;translate:0 -50%;width:20px;height:20px;color:var(--mu);pointer-events:none}
-.search{width:100%;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 104px 12px 44px;min-height:52px;font-size:17px}
+.search{width:100%;background:var(--s1);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 104px 12px 44px;min-height:52px;font-size:17px}
 .search:focus,textarea:focus,input.txt:focus{border-color:var(--ac);outline:none}
-.field .go{position:absolute;right:6px;top:6px;bottom:6px;border:0;border-radius:10px;background:var(--ac);color:var(--acd);font-weight:700;padding:0 16px}
+.field .go{position:absolute;right:6px;top:6px;bottom:6px;border:0;border-radius:var(--r-sm);background:var(--ac);color:var(--acd);font-weight:700;padding:0 16px}
 main{padding:clamp(20px,3vw,40px) max(3vw,16px) 48px;max-width:1360px;margin:0 auto}
 .view>header{margin-bottom:20px}
 .view>header p{margin-top:8px;max-width:60ch}
 
 /* ---------- shared pieces ---------- */
-.card{background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2.2vw,26px)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ac);color:var(--acd);border:0;border-radius:14px;padding:12px 20px;min-height:48px;font-weight:700;text-decoration:none}
-.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:14px;padding:10px 16px;min-height:44px;font-weight:600;color:var(--ink);text-decoration:none}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(16px,2.2vw,26px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ac);color:var(--acd);border:0;border-radius:var(--r-md);padding:12px 20px;min-height:48px;font-weight:700;text-decoration:none}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 18px;min-height:48px;font-weight:600;color:var(--ink);text-decoration:none}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chip{border:1px solid var(--line);background:var(--s1);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
 .chip[aria-pressed=true]{background:var(--ac);color:var(--acd);border-color:var(--ac)}
-.seg{display:flex;gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:4px}
-.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;border-radius:12px;padding:8px 12px;min-height:44px;font-weight:600;color:var(--mu);white-space:nowrap}
+.seg{display:flex;gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:var(--r-md);padding:4px}
+.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;border-radius:var(--r-sm);padding:8px 12px;min-height:44px;font-weight:600;color:var(--mu);white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--s3);color:var(--ink)}
-textarea{width:100%;min-height:180px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:17px;line-height:1.5}
-input.txt{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;font-size:17px}
+textarea{width:100%;min-height:180px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;font-size:17px;line-height:1.5}
+input.txt{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 14px;min-height:48px;font-size:17px}
 label.lb{font-weight:700;display:block;margin-bottom:8px}
-.note{border-left:3px solid var(--ac);padding:10px 14px;background:var(--s1);border-radius:0 12px 12px 0;color:var(--mu);font-size:15px}
+.note{border-left:3px solid var(--ac);padding:10px 14px;background:var(--s1);border-radius:0 var(--r-sm) var(--r-sm) 0;color:var(--mu);font-size:15px}
 .note b{color:var(--ink)}
 .dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
 .dot.ok{background:var(--ok)}.dot.wa{background:var(--wa)}.dot.no{background:var(--no)}.dot.nd{background:transparent;border:2px solid var(--nd)}
@@ -82,25 +84,25 @@ label.lb{font-weight:700;display:block;margin-bottom:8px}
 .pill.ok{color:var(--ok);background:var(--okb)}.pill.wa{color:var(--wa);background:var(--wab)}.pill.no{color:var(--no);background:var(--nob)}.pill.nd{color:var(--nd);background:var(--ndb)}
 
 /* ---------- the verdict + printed label (the one bold thing) ---------- */
-.verdict{border-radius:20px 20px 0 0;padding:18px 20px;display:flex;gap:14px;align-items:center}
+.verdict{border-radius:var(--r-lg) var(--r-lg) 0 0;padding:18px 20px;display:flex;gap:14px;align-items:center}
 .verdict b{display:block;font:800 clamp(30px,3.6vw,40px)/1 var(--disp);letter-spacing:-.02em}
 .verdict p{margin-top:6px;color:var(--ink);opacity:.9;font-size:16px}
 .verdict svg{width:48px;height:48px;flex:none}
 .v-ok{background:var(--okb);color:var(--ok)}.v-wa{background:var(--wab);color:var(--wa)}.v-no{background:var(--nob);color:var(--no)}.v-nd,.v-idle{background:var(--s2);color:var(--nd)}
-.label{background:var(--paper);color:var(--paperink);border-radius:0 0 20px 20px;padding:18px 20px 20px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.6;position:relative}
+.label{background:var(--paper);color:var(--paperink);border-radius:0 0 var(--r-lg) var(--r-lg);padding:18px 20px 20px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.6;position:relative}
 .label::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,transparent 0 10px,#0000000f 10px 20px)}
 .label h4{margin:0 0 6px;font:700 13px var(--body);letter-spacing:.02em;color:#6d5a4b}
 .label.empty{color:#6d5a4b;font-style:italic}
 mark{border-radius:4px;padding:0 3px;color:inherit;font-weight:700}
 mark.no{background:#f3b1a9}mark.wa{background:#f3d996}mark.ok{background:#bfe3c9}
 .finds{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
-.finds li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;background:var(--s2);border-radius:14px;padding:12px 14px}
+.finds li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;background:var(--s2);border-radius:var(--r-md);padding:12px 14px}
 .finds .dot{margin-top:7px}
 .finds strong{display:block}
 .finds span{color:var(--mu);font-size:15px}
 
 /* ---------- home ---------- */
-.home{display:grid;gap:20px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"hero paste" "hist today"}
+.home{display:grid;gap:20px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"hero paste" "hist today";align-items:start}
 .hero{grid-area:hero;background:radial-gradient(120% 140% at 0 0,#3a2616 0,#1f1b18 62%);border-color:#4a3322;display:grid;gap:16px;align-content:start}
 .hero .lead{font-size:18px;max-width:46ch}
 .examples{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -110,7 +112,7 @@ mark.no{background:#f3b1a9}mark.wa{background:#f3d996}mark.ok{background:#bfe3c9
 .today{grid-area:today}
 .scanbig.scan-hero{display:none}
 .hist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
-.hist button{width:100%;text-align:left;background:var(--s2);border:0;border-radius:12px;padding:10px 14px;min-height:48px;display:flex;align-items:center;gap:10px}
+.hist button{width:100%;text-align:left;background:var(--s2);border:0;border-radius:var(--r-sm);padding:10px 14px;min-height:48px;display:flex;align-items:center;gap:10px}
 .side-hist .hist button{align-items:start;display:grid;grid-template-columns:11px minmax(0,1fr);gap:2px 10px}.side-hist .hist .dot{margin-top:7px}.side-hist .hist em{grid-column:2;margin:0}
 .hist em{margin-left:auto;font-style:normal;color:var(--mu);font-size:14px;white-space:nowrap}
 
@@ -120,42 +122,41 @@ mark.no{background:#f3b1a9}mark.wa{background:#f3d996}mark.ok{background:#bfe3c9
 .pv-side .seg{flex-direction:column}
 .pv-side .seg button{justify-content:flex-start}
 .pv-main{grid-area:main;display:grid;gap:14px;align-content:start}
-.pv-detail{grid-area:detail;position:sticky;top:96px;max-height:calc(100vh - 116px);overflow:auto;border-radius:22px;scrollbar-width:thin}
+.pv-detail{grid-area:detail;position:sticky;top:96px;max-height:calc(100vh - 116px);overflow:auto;border-radius:var(--r-lg);scrollbar-width:thin}
 .status{min-height:24px;font-size:15px;color:var(--mu)}
 .status.err{color:var(--no)}
 .res{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.pr{width:100%;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}
-.pr:hover{border-color:#5a4a3d}
+.pr{width:100%;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:var(--r-md);padding:10px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}
+.pr:hover{border-color:var(--line2)}
 .pr[aria-current=true]{border-color:var(--ac);background:#241d18}
-.thumb{width:64px;height:64px;border-radius:12px;background:#fff center/contain no-repeat;display:grid;place-items:center;overflow:hidden}
+.thumb{width:64px;height:64px;border-radius:var(--r-sm);background:#fff center/contain no-repeat;display:grid;place-items:center;overflow:hidden}
 .thumb.none{background:var(--s2);color:var(--mu)}
 .pr b{display:block;line-height:1.25;font-weight:700}
 .pr .meta{display:block;color:var(--mu);font-size:14px;margin:2px 0 6px}
-.detail-empty{padding:40px 24px;text-align:center;color:var(--mu);border:1px dashed var(--line);border-radius:22px;display:grid;gap:10px;justify-items:center}
-.detail-empty svg{width:56px;height:56px;color:#5a4a3d}
+.detail-empty{padding:40px 24px;text-align:center;color:var(--mu);border:1px dashed var(--line);border-radius:var(--r-lg);display:grid;gap:10px;justify-items:center}
+.detail-empty svg{width:56px;height:56px;color:var(--line2)}
 .dhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;margin-bottom:16px}
-.dhead .thumb{width:84px;height:84px;border-radius:16px}
+.dhead .thumb{width:84px;height:84px;border-radius:var(--r-md)}
 .dhead h2{font-size:24px}
 .dclose{display:none;background:var(--s2);border:0;border-radius:50%;width:44px;height:44px;font-size:24px;line-height:1;color:var(--ink)}
 .dsrc{margin-top:16px;display:grid;gap:10px}
 .dacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .codebox{display:grid;gap:16px}
-.scanbig{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;text-align:left;background:var(--ac);color:var(--acd);border:0;border-radius:20px;padding:18px 20px}
+.scanbig{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;text-align:left;background:var(--ac);color:var(--acd);border:0;border-radius:var(--r-lg);padding:18px 20px}
 .scanbig svg{width:44px;height:44px}
 .scanbig b{display:block;font:800 22px var(--disp)}
 .scanbig span{opacity:.8}
 .terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
-.terms div{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.terms div{background:var(--s1);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px}
 .terms b{color:var(--ac2)}
 .terms span{display:block;color:var(--mu);font-size:14px}
-.skel{height:84px;border-radius:16px;background:linear-gradient(90deg,var(--s1),var(--s2),var(--s1));background-size:200% 100%}
-@media(prefers-reduced-motion:no-preference){.skel{animation:sh 1.2s linear infinite}@keyframes sh{to{background-position:-200% 0}}}
+
 
 /* ---------- receitas ---------- */
 .rv{display:grid;gap:20px}
 .recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
-.rc{text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:0;overflow:hidden;display:flex;flex-direction:column}
-.rc:hover{border-color:#5a4a3d}
+.rc{text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:var(--r-lg);padding:0;overflow:hidden;display:flex;flex-direction:column}
+.rc:hover{border-color:var(--line2)}
 .rc[aria-current=true]{border-color:var(--ac)}
 .rc svg{display:block;width:100%;height:120px}
 .rc .in{padding:12px 16px 16px}
@@ -173,11 +174,11 @@ mark.no{background:#f3b1a9}mark.wa{background:#f3d996}mark.ok{background:#bfe3c9
 .rhead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
 .form{display:grid;gap:14px}
 .form .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.form select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;font-size:17px;color:var(--ink)}
+.form select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 14px;min-height:48px;font-size:17px;color:var(--ink)}
 .form textarea{min-height:130px}
 .hint{font-size:14px;color:var(--mu);margin-top:4px}
 .err{color:var(--no);font-size:15px;min-height:1px}
-.warnbox{border-radius:14px;padding:12px 14px;background:var(--wab);color:var(--ink)}
+.warnbox{border-radius:var(--r-md);padding:12px 14px;background:var(--wab);color:var(--ink)}
 .warnbox.no{background:var(--nob)}
 .ractions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .danger{border-color:#6b2a28;color:var(--no)}
@@ -194,7 +195,7 @@ mark.no{background:#f3b1a9}mark.wa{background:#f3d996}mark.ok{background:#bfe3c9
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mu)}
 .sw:checked{background:var(--ac);border-color:var(--ac)}.sw:checked::after{left:25px;background:var(--acd)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
-.stats div{background:var(--s2);border-radius:14px;padding:12px;text-align:center}
+.stats div{background:var(--s2);border-radius:var(--r-md);padding:12px;text-align:center}
 .stats b{display:block;font:800 28px var(--disp)}
 .stats span{font-size:14px;color:var(--mu)}
 
@@ -206,46 +207,46 @@ mark.no{background:#f3b1a9}mark.wa{background:#f3d996}mark.ok{background:#bfe3c9
 .dsave .ghost[aria-pressed=true] svg{fill:currentColor}
 .dsave svg,.ghost svg.i{width:20px;height:20px;flex:none}
 .saved{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
-.saved li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--s2);border-radius:14px;padding:8px 10px}
-.saved .thumb{width:48px;height:48px;border-radius:10px}
+.saved li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--s2);border-radius:var(--r-md);padding:8px 10px}
+.saved .thumb{width:48px;height:48px;border-radius:var(--r-sm)}
 .saved .open{background:none;border:0;padding:0;text-align:left;display:grid;gap:2px;min-height:44px}
 .saved .open b{font-weight:700;line-height:1.25}
 .saved .open span{color:var(--mu);font-size:14px}
-.saved .x{background:none;border:0;color:var(--mu);width:44px;height:44px;border-radius:12px;font-size:22px}
+.saved .x{background:none;border:0;color:var(--mu);width:44px;height:44px;border-radius:var(--r-sm);font-size:22px}
 .saved .x:hover{background:var(--s3);color:var(--ink)}
 .saved .chk{width:26px;height:26px;accent-color:var(--ac);margin:0 4px}
 .saved li.done .open b{text-decoration:line-through;color:var(--mu)}
 .saved .empty{display:block;background:none;padding:4px 0;color:var(--mu);font-size:15px}
 .offline{position:fixed;left:50%;translate:-50% 0;top:10px;z-index:50;background:var(--s3);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;box-shadow:0 6px 20px #0008}
 #odlg .dlg-body{padding-top:22px;display:grid;gap:14px}
-#odlg img{max-width:100%;max-height:220px;border-radius:14px;justify-self:start}
+#odlg img{max-width:100%;max-height:220px;border-radius:var(--r-md);justify-self:start}
 #odlg progress{width:100%;accent-color:var(--ac)}
 #odlg textarea{min-height:180px}
 .filebtn{position:relative;overflow:hidden}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.share{display:flex;gap:10px;align-items:flex-start;background:var(--s2);border-radius:14px;padding:12px 14px;font-size:15px}
+.share{display:flex;gap:10px;align-items:flex-start;background:var(--s2);border-radius:var(--r-md);padding:12px 14px;font-size:15px}
 .share input{width:22px;height:22px;accent-color:var(--ac);margin-top:2px;flex:none}
-.brand img{display:block;border-radius:10px}
+.brand img{display:block;border-radius:var(--r-sm)}
 
 /* ---------- substitutos, alertas, avaliações, cartão ---------- */
 .subs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-.subs button{width:100%;text-align:left;background:var(--s2);border:0;border-radius:14px;padding:8px 10px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;min-height:56px}
-.subs .thumb{width:48px;height:48px;border-radius:10px}
+.subs button{width:100%;text-align:left;background:var(--s2);border:0;border-radius:var(--r-md);padding:8px 10px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;min-height:56px}
+.subs .thumb{width:48px;height:48px;border-radius:var(--r-sm)}
 .subs b{display:block;font-weight:700;line-height:1.25}
 .subs .meta{color:var(--mu);font-size:14px}
-.block{margin-top:16px;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.block{margin-top:16px;background:var(--s1);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px}
 .block h3{font-size:18px;margin:0 0 4px}
 .votes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .votes .ghost[aria-pressed=true]{background:var(--s3);border-color:var(--ac);color:var(--ac2)}
-.changed{background:var(--wab);border-radius:16px;padding:12px 14px;margin-bottom:16px}
+.changed{background:var(--wab);border-radius:var(--r-md);padding:12px 14px;margin-bottom:16px}
 .alerts{margin-bottom:20px;border-color:var(--wa)}
 .alerts ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-.alerts li button{width:100%;text-align:left;background:var(--s2);border:0;border-radius:12px;padding:10px 14px;min-height:48px;display:grid;gap:2px}
+.alerts li button{width:100%;text-align:left;background:var(--s2);border:0;border-radius:var(--r-sm);padding:10px 14px;min-height:48px;display:grid;gap:2px}
 .alerts li span{color:var(--mu);font-size:14px}
 .tag.chg{color:var(--wa)}
 #cdlg{width:min(720px,calc(100vw - 16px))}
 #cdlg .dlg-body{padding-top:22px;display:grid;gap:14px}
-.acard{background:var(--paper);color:var(--paperink);border-radius:18px;padding:22px 24px;font-size:17px;line-height:1.5}
+.acard{background:var(--paper);color:var(--paperink);border-radius:var(--r-md);padding:22px 24px;font-size:17px;line-height:1.5}
 .acard h2{color:#8a2d1d;font-size:26px;line-height:1.1;margin:0 0 10px}
 .acard h3{font-size:17px;margin:16px 0 6px;color:var(--paperink)}
 .acard ul{margin:0;padding-left:20px}
@@ -262,14 +263,14 @@ mark.no{background:#f3b1a9}mark.wa{background:#f3d996}mark.ok{background:#bfe3c9
 }
 
 /* ---------- dialogs ---------- */
-dialog{background:var(--s1);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100% - 24px)}
+dialog{background:var(--s1);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-lg);padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100% - 24px)}
 dialog::backdrop{background:#000a}
 .dlg-x{position:absolute;top:12px;right:12px;background:#000a;border:0;border-radius:50%;width:44px;height:44px;font-size:24px;color:#fff;z-index:2}
 .dlg-body{padding:0 24px 24px}
 #scan{width:min(560px,calc(100vw - 24px))}
-.cam{position:relative;background:#000;aspect-ratio:4/3;border-radius:24px 24px 0 0;overflow:hidden}
+.cam{position:relative;background:#000;aspect-ratio:4/3;border-radius:var(--r-lg) var(--r-lg) 0 0;overflow:hidden}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
-.cam .aim{position:absolute;left:12%;right:12%;top:32%;bottom:32%;border:3px solid var(--ac);border-radius:14px;box-shadow:0 0 0 999px #0007}
+.cam .aim{position:absolute;left:12%;right:12%;top:32%;bottom:32%;border:3px solid var(--ac);border-radius:var(--r-md);box-shadow:0 0 0 999px #0007}
 .cam .msg{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 4px #000}
 .scan-body{padding:18px 20px 22px;display:grid;gap:14px}
 
@@ -280,7 +281,7 @@ dialog::backdrop{background:#000a}
  .brand{justify-content:center;font-size:0;gap:0}
  .nav{flex-direction:column;gap:6px}
  .nav button{flex-direction:column;gap:4px;font-size:13px;padding:10px 4px;min-height:64px}
- .nav .scanbtn{order:-1;border-radius:20px;min-height:72px;margin-bottom:8px}
+ .nav .scanbtn{order:-1;border-radius:var(--r-lg);min-height:72px;margin-bottom:8px}
  .gsearch{display:none}
  main{padding:28px 28px 48px}
  .home{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hero hero" "paste hist" "today today"}
@@ -315,8 +316,7 @@ dialog::backdrop{background:#000a}
  .nav .scanbtn svg{width:26px;height:26px;margin-top:-12px}
  .nav .scanbtn span{color:var(--ac);margin-top:16px}
  main{padding:18px 16px 32px}
- .home{grid-template-columns:minmax(0,1fr);grid-template-areas:"scan" "hero" "hist" "today";gap:16px}
- .scanbig.scan-hero{display:grid;grid-area:scan}
+ .home{grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "hist" "today";gap:16px}
  .paste{display:none}
  .hero{background:var(--s1);border-color:var(--line)}
  .hero h1{font-size:28px}
@@ -339,7 +339,7 @@ dialog::backdrop{background:#000a}
  #rdlg{width:100vw;max-width:100vw;height:100%;max-height:100%;margin:0;border-radius:0;border:0}
  #scan{width:100vw;max-width:100vw;height:100%;max-height:100%;margin:0;border-radius:0;border:0;background:#000}
  #scan .cam{border-radius:0;aspect-ratio:auto;height:62vh}
- #scan .scan-body{background:var(--s1);border-radius:22px 22px 0 0;margin-top:-20px;position:relative}
+ #scan .scan-body{background:var(--s1);border-radius:var(--r-lg) var(--r-lg) 0 0;margin-top:-20px;position:relative}
 }
 @media (max-width:699px) and (prefers-reduced-motion:no-preference){.pv-detail{transition:translate .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s}.pv-detail.open{transition:translate .28s cubic-bezier(.2,.8,.2,1)}}
 
@@ -347,8 +347,180 @@ dialog::backdrop{background:#000a}
 @media (min-width:1180px){
  .nav{margin-left:8px}
  .nav .scanbtn{order:5;margin-left:8px}
- body[data-view=inicio] .gsearch{visibility:hidden}
 }
+
+/* ---------- utilitários (escala 4·8·12·16·24) ---------- */
+.stack{display:grid;gap:16px}.stack.mid{gap:12px}.stack.tight{gap:8px}
+.m0{margin:0!important}.mt-4{margin-top:4px!important}.mt-8{margin-top:8px!important}.mt-12{margin-top:12px!important}.mt-16{margin-top:16px!important}.mt-24{margin-top:24px!important}
+.mb-8{margin-bottom:8px!important}.mb-12{margin-bottom:12px!important}.mb-24{margin-bottom:24px!important}.pull-up{margin-top:-4px!important}
+.pr-16{padding-right:16px!important}.between{justify-content:space-between}.nowrap{flex-wrap:nowrap}.g16{gap:16px}.grow{flex:1}
+.measure{max-width:60ch}.ico20{width:20px!important;height:20px!important}.short{min-height:80px!important}.sum{cursor:pointer;font-weight:700}
+.span2{grid-column:1/3}.fs13{font-size:13px}.ink{color:var(--ink)}.c-wa{color:var(--wa)}.one-col{grid-template-columns:minmax(0,1fr)!important}
+.rounded{border-radius:var(--r-lg)!important}.pre{white-space:pre-line}
+.tag.mu{color:var(--mu)}
+
+/* ---------- movimento: páginas, aba ativa, diálogos, listas ---------- */
+@media (min-width:700px){.nav{position:relative}}
+.nav button{position:relative;z-index:1}
+.navind{position:absolute;left:0;top:0;width:0;height:0;border-radius:12px;background:var(--s1);opacity:0;pointer-events:none;z-index:0;transition:transform var(--dur) var(--ease),width var(--dur) var(--ease),height var(--dur) var(--ease),opacity var(--dur-fast)}
+main{view-transition-name:page}
+.top{view-transition-name:top}
+::view-transition-group(root),::view-transition-group(top),::view-transition-group(bnav){animation:none}
+::view-transition-old(top),::view-transition-old(bnav){display:none}
+::view-transition-new(top),::view-transition-new(bnav){animation:none}
+::view-transition-old(page){animation:vt-out var(--dur-fast) cubic-bezier(.4,0,1,1) both}
+::view-transition-new(page){animation:vt-in var(--dur) var(--ease) 60ms both}
+html[data-dir=back]::view-transition-old(page){animation-name:vt-out-back}
+html[data-dir=back]::view-transition-new(page){animation-name:vt-in-back}
+html[data-dir=none]::view-transition-old(page){animation-name:fade-out}
+html[data-dir=none]::view-transition-new(page){animation-name:fade-in}
+@keyframes vt-out{to{opacity:0;transform:translateX(-24px)}}
+@keyframes vt-in{from{opacity:0;transform:translateX(32px)}}
+@keyframes vt-out-back{to{opacity:0;transform:translateX(24px)}}
+@keyframes vt-in-back{from{opacity:0;transform:translateX(-32px)}}
+@keyframes fade-in{from{opacity:0}}
+@keyframes fade-out{to{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes dlg-in{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@keyframes dlg-out{to{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes sheet-in{from{transform:translateY(100%)}}
+@keyframes sheet-out{to{transform:translateY(100%)}}
+@media (prefers-reduced-motion:no-preference){
+ .view.enter{animation:fade-in var(--dur) var(--ease)}
+ .res>li,.recipes>*,.subs>li{animation:rise var(--dur) var(--ease) both}
+ .res>li:nth-child(2),.recipes>:nth-child(2),.subs>li:nth-child(2){animation-delay:20ms}
+ .res>li:nth-child(3),.recipes>:nth-child(3),.subs>li:nth-child(3){animation-delay:40ms}
+ .res>li:nth-child(4),.recipes>:nth-child(4),.subs>li:nth-child(4){animation-delay:60ms}
+ .res>li:nth-child(5),.recipes>:nth-child(5),.subs>li:nth-child(5){animation-delay:80ms}
+ .res>li:nth-child(6),.recipes>:nth-child(6),.subs>li:nth-child(6){animation-delay:100ms}
+ .res>li:nth-child(7),.recipes>:nth-child(7){animation-delay:120ms}
+ .res>li:nth-child(n+8),.recipes>:nth-child(n+8){animation-delay:140ms}
+ .pv-detail>*{animation:fade-in var(--dur-fast) var(--ease)}
+ dialog[open]{animation:dlg-in var(--dur) var(--ease)}
+ dialog[open]::backdrop{animation:fade-in var(--dur) var(--ease)}
+ dialog.closing{animation:dlg-out var(--dur-fast) cubic-bezier(.4,0,1,1) forwards}
+ dialog.closing::backdrop{animation:fade-out var(--dur-fast) linear forwards}
+ .chip,.seg button,.ghost,.btn,.pr,.rc,.sw,.sw::after{transition:background-color var(--dur-fast),border-color var(--dur-fast),color var(--dur-fast),left var(--dur-fast) var(--ease)}
+ .auth-form .swapin{animation:rise var(--dur) var(--ease)}
+}
+@media (max-width:699px) and (prefers-reduced-motion:no-preference){
+ dialog[open]{animation-name:sheet-in}
+ dialog.closing{animation-name:sheet-out}
+}
+
+/* ---------- estado vazio de uma linha ---------- */
+.empty-line{display:flex!important;gap:10px;align-items:center;color:var(--mu);font-size:15px;padding:8px 0;background:none!important}
+.empty-line svg{width:20px;height:20px;flex:none;color:var(--line2)}
+
+/* ---------- inicial da conta no item Perfil do menu ---------- */
+.navav{width:24px;height:24px;flex:none;border-radius:50%;background:var(--ac);color:var(--acd);display:grid;place-items:center;font:800 13px/1 var(--disp)}
+.nav button:not([aria-current]) .navav{background:var(--mu);color:var(--bg)}
+
+/* ---------- conta no Perfil ---------- */
+.acct{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
+.acct .av{width:56px;height:56px;font-size:24px}
+.acct p{margin-top:4px}
+
+/* ---------- página Entrar ---------- */
+.auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(32px,5vw,80px);align-items:center;max-width:1080px;margin:0 auto;min-height:calc(100vh - 200px)}
+.auth-art{display:grid;gap:24px;align-content:center}
+.auth-art h1{max-width:14ch}
+.auth-perks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.auth-perks li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;color:var(--mu)}
+.auth-perks li b{color:var(--ink);display:block}
+.auth-perks svg{width:24px;height:24px;color:var(--ac)}
+.auth-demo{max-width:400px;rotate:-2deg;box-shadow:0 24px 48px #0006;border-radius:var(--r-lg)}
+.auth-demo .verdict{padding:14px 16px}
+.auth-demo .verdict b{font-size:26px}
+.auth-demo .verdict svg{width:36px;height:36px}
+.auth-demo .label{font-size:14px;padding:14px 16px 16px}
+.auth-panel{display:grid;gap:16px;padding:clamp(20px,3vw,32px)}
+.auth-panel h2{font-size:30px}
+.auth-back{justify-self:start;display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--mu);font-weight:600;padding:8px 0;min-height:44px}
+.auth-back:hover{color:var(--ink)}
+.sso{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;border-radius:var(--r-md);background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700;font-size:17px;padding:0 20px}
+.sso svg{width:20px;height:20px;flex:none}
+.sso:disabled{opacity:.7;cursor:progress}
+.or{display:flex;align-items:center;gap:12px;color:var(--mu);font-size:14px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.auth-form{display:grid;gap:16px}
+.auth-form .btn{width:100%}
+.auth-swap{text-align:center;color:var(--mu);font-size:15px}
+.auth-swap button{background:none;border:0;color:var(--ac2);font-weight:700;padding:8px 4px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.auth-legal{font-size:13px;color:var(--mu);text-align:center}
+@media (min-width:700px) and (max-width:1179px){
+ .auth{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;min-height:calc(100vh - 80px)}
+ .auth-demo{display:none}
+ .pv:not(.has-detail){grid-template-areas:"side side" "main main"}
+ .pv:not(.has-detail) .pv-detail{display:none}
+}
+@media (max-width:699px){
+ .navind{background:var(--s3);border-radius:999px}
+ .nav{view-transition-name:bnav}
+ body[data-view=entrar]{padding-bottom:var(--safe-b)}
+ body[data-view=entrar] .nav{display:none}
+ .auth{grid-template-columns:minmax(0,1fr);min-height:0;gap:16px}
+ .auth-art{gap:12px}
+ .auth-art h1{font-size:28px}
+ .auth-demo,.auth-perks{display:none}
+ .auth-panel{padding:20px;order:1}
+ .auth-panel h2{font-size:26px}
+ .acct{grid-template-columns:auto minmax(0,1fr)}
+ .acct>.ghost,.acct>.btn{grid-column:1/-1}
+}
+
+/* ---------- skeletons ---------- */
+.sk{display:block;background:var(--s2);border-radius:var(--r-sm);position:relative;overflow:hidden}
+.sk::after{content:"";position:absolute;inset:0;translate:-100% 0;background:linear-gradient(90deg,transparent,#ffffff10,transparent)}
+@media (prefers-reduced-motion:no-preference){.sk::after{animation:shimmer 1.4s ease-in-out infinite}}
+@keyframes shimmer{to{translate:100% 0}}
+.sk-line{height:14px;border-radius:999px}
+.sk-line.lg{height:22px}
+.sk-pill{width:92px;height:22px;border-radius:999px}
+.w40{width:40%}.w60{width:60%}.w80{width:80%}.w90{width:90%}
+.sk-row{pointer-events:none}
+.sk-row .stack{align-content:center}
+.sk-verdict{height:84px;border-radius:var(--r-lg) var(--r-lg) 0 0}
+.sk-label{background:#f4ece20f;border-radius:0 0 var(--r-lg) var(--r-lg);padding:18px 20px 22px;display:grid;gap:12px}
+.sk-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.sk-btns .sk{height:48px;border-radius:var(--r-md)}
+.subs .sk-row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;background:var(--s2);border-radius:var(--r-md);padding:8px 10px;min-height:56px}
+.subs .sk-row .sk,.saved .sk-row .sk{background:var(--s3)}
+.saved .sk-row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;background:var(--s2);border-radius:var(--r-md);padding:8px 10px}
+.saved .sk-row .thumb,.subs .sk-row .thumb{width:48px;height:48px;border-radius:var(--r-sm)}
+
+/* ---------- aviso rápido ---------- */
+.toast{position:fixed;inset:auto 0 24px 0;margin:0 auto;width:max-content;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:12px;background:var(--s3);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-md);padding:10px 10px 10px 16px;min-height:52px;box-shadow:0 12px 32px #000a;font-size:15px;font-weight:600;z-index:60;overflow:visible}
+.toast:not(:popover-open):not(.show){display:none}
+.toast .dot{background:var(--ac)}
+.toast.ok .dot{background:var(--ok)}.toast.no .dot{background:var(--no)}
+.toast button{background:none;border:0;color:var(--ac2);font-weight:700;padding:8px 10px;min-height:40px;border-radius:var(--r-sm)}
+.toast button:hover{background:var(--s2)}
+.toast:not(:has(button)){padding-right:16px}
+@media (prefers-reduced-motion:no-preference){.toast.show{animation:rise var(--dur) var(--ease)}.toast.out{animation:fade-out var(--dur-fast) linear forwards}}
+@media (max-width:699px){.toast{bottom:calc(96px + var(--safe-b))}body[data-view=entrar] .toast{bottom:calc(16px + var(--safe-b))}}
+
+/* ---------- botões: carregando, toque, passar o mouse ---------- */
+button[aria-busy=true]{cursor:progress}
+button[aria-busy=true]::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+@media (hover:hover){
+ .btn:hover,.scanbig:hover,.field .go:hover{filter:brightness(1.07)}
+ .ghost:hover,.chip:not([aria-pressed=true]):hover,.seg button:not([aria-pressed=true]):hover{border-color:var(--line2);color:var(--ink)}
+ .sso:hover{background:#f2f2f2}
+}
+@media (prefers-reduced-motion:no-preference){
+ .btn,.ghost,.chip,.sso,.scanbig,.pr,.rc,.hist button,.subs button,.saved .open,.nav button{transition:transform 120ms var(--ease),background-color var(--dur-fast),border-color var(--dur-fast),color var(--dur-fast),filter var(--dur-fast)}
+ .btn:active,.ghost:active,.chip:active,.sso:active,.scanbig:active,.pr:active,.rc:active,.hist button:active,.subs button:active,.nav button:active,.field .go:active{transform:scale(.97)}
+}
+.thumb{transition:opacity var(--dur)}
+
+/* ---------- campo de arquivo no estilo do app ---------- */
+input[type=file]{color:var(--mu);font-size:15px;max-width:100%}
+input[type=file]::file-selector-button{font:inherit;font-weight:600;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:var(--r-md);padding:10px 16px;min-height:44px;margin-right:12px;cursor:pointer}
+input[type=file]::file-selector-button:hover{border-color:var(--line2)}
+.empty-line{align-items:flex-start!important}
+.empty-line svg{margin-top:2px}
 </style>
 </head>
 <body data-view="inicio">
@@ -363,6 +535,10 @@ dialog::backdrop{background:#000a}
  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
  <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></g></symbol>
  <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></g></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-google" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></symbol>
+ <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.37 12.73c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-2.99-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.89 1.15 9.14.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.78.74 2.99.72 1.24-.02 2.02-1.12 2.77-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.42-3.66zM14.1 5.98c.63-.77 1.06-1.83.94-2.9-.91.04-2.02.61-2.67 1.37-.58.67-1.09 1.76-.96 2.8 1.02.08 2.05-.52 2.69-1.27z"/></symbol>
  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -372,11 +548,12 @@ dialog::backdrop{background:#000a}
   <span>APLsafe</span>
  </button>
  <nav class="nav" aria-label="Navegação principal">
+  <span class="navind" aria-hidden="true"></span>
   <button data-go="inicio"><svg class="i"><use href="#i-home"/></svg><span>Início</span></button>
   <button data-go="produtos"><svg class="i"><use href="#i-bag"/></svg><span>Produtos</span></button>
   <button class="scanbtn" data-scan><svg class="i"><use href="#i-scan"/></svg><span>Escanear</span></button>
   <button data-go="receitas"><svg class="i"><use href="#i-pot"/></svg><span>Receitas</span></button>
-  <button data-go="perfil"><svg class="i"><use href="#i-user"/></svg><span>Perfil</span></button>
+  <button data-go="perfil" id="navp"><svg class="i"><use href="#i-user"/></svg><span>Perfil</span></button>
  </nav>
  <form class="gsearch field" role="search" data-search>
   <svg aria-hidden="true"><use href="#i-search"/></svg>
@@ -408,14 +585,14 @@ dialog::backdrop{background:#000a}
    <h2>Tem o rótulo na mão?</h2>
    <p class="small">Cole ou digite a lista de ingredientes. Serve para qualquer produto, mesmo fora da base.</p>
    <textarea id="qtxt" spellcheck="false" placeholder="Ex.: farinha de trigo, açúcar, soro de leite em pó…" aria-label="Ingredientes do rótulo"></textarea>
-   <div><button class="btn" id="qgo">Verificar ingredientes</button></div>
+   <div><button class="ghost" id="qgo">Verificar ingredientes</button></div>
   </div>
   <div class="card hist-card">
    <h2>Últimas consultas</h2>
    <ul class="hist" id="hist"></ul>
   </div>
   <div class="today">
-   <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Receita do dia</h2><button class="ghost" data-go="receitas">Ver todas as receitas</button></div>
+   <div class="row between mb-12"><h2>Receita do dia</h2><button class="ghost" data-go="receitas">Ver todas as receitas</button></div>
    <div id="today"></div>
   </div>
  </div>
@@ -445,7 +622,7 @@ dialog::backdrop{background:#000a}
      <input class="search" id="pq" type="search" name="q" placeholder="Nome do produto ou marca" aria-label="Buscar produto" autocomplete="off">
      <button class="go">Buscar</button>
     </form>
-    <p class="status" id="st" role="status" style="margin:12px 0 8px"></p>
+    <p class="status mt-12 mb-8" id="st" role="status"></p>
     <ul class="res" id="res"></ul>
    </div>
 
@@ -454,37 +631,37 @@ dialog::backdrop{background:#000a}
      <svg aria-hidden="true"><use href="#i-scan"/></svg>
      <span><b>Abrir câmera</b><span>Leia o código de barras da embalagem</span></span>
     </button>
-    <form class="card" id="cf" style="display:grid;gap:10px">
+    <form class="card stack mid" id="cf">
      <label class="lb" for="cd">Ou digite os números do código</label>
-     <div class="row" style="flex-wrap:nowrap"><input class="txt" id="cd" inputmode="numeric" pattern="[0-9 ]*" placeholder="Ex.: 7891000051351" autocomplete="off"><button class="btn">Conferir</button></div>
+     <div class="row nowrap"><input class="txt" id="cd" inputmode="numeric" pattern="[0-9 ]*" placeholder="Ex.: 7891000051351" autocomplete="off"><button class="btn">Conferir</button></div>
      <p class="small">São os 8 a 13 números embaixo das barras.</p>
     </form>
-    <div class="card" style="display:grid;gap:10px">
-     <label class="lb" for="ph" style="margin:0">Ou envie uma foto do código</label>
+    <div class="card stack mid">
+     <label class="lb m0" for="ph">Ou envie uma foto do código</label>
      <input type="file" id="ph" accept="image/*" capture="environment">
      <p class="small" id="phst">Funciona com foto nítida e bem iluminada.</p>
     </div>
    </div>
 
-   <div id="m-rotulo" hidden style="display:grid;gap:14px">
-    <div class="card" style="display:grid;gap:12px">
-     <label class="lb" for="txt" style="margin:0">Ingredientes do rótulo</label>
+   <div class="stack" id="m-rotulo" hidden>
+    <div class="card stack mid">
+     <label class="lb m0" for="txt">Ingredientes do rótulo</label>
      <textarea id="txt" spellcheck="false" placeholder="Ex.: farinha de trigo, açúcar, gordura vegetal, soro de leite em pó…"></textarea>
      <div class="row"><button class="btn" id="go">Verificar ingredientes</button><button class="ghost" data-ocr><svg class="i" aria-hidden="true"><use href="#i-cam"/></svg>Ler foto do rótulo</button><button class="ghost" id="clear">Limpar</button></div>
     </div>
     <details class="card">
-     <summary style="cursor:pointer;font-weight:700">Nomes que escondem leite</summary>
-     <div class="terms" id="terms" style="margin-top:12px"></div>
+     <summary class="sum">Nomes que escondem leite</summary>
+     <div class="terms mt-12" id="terms"></div>
     </details>
    </div>
 
-   <div id="m-salvos" hidden style="display:grid;gap:14px">
+   <div class="stack" id="m-salvos" hidden>
     <div class="card">
-     <div class="row" style="justify-content:space-between"><h2 style="font-size:22px">Lista de compras</h2><button class="ghost" id="sclear" hidden>Tirar os comprados</button></div>
+     <div class="row between"><h2>Lista de compras</h2><button class="ghost" id="sclear" hidden>Tirar os comprados</button></div>
      <ul class="saved" id="slist"></ul>
     </div>
     <div class="card">
-     <h2 style="font-size:22px">Favoritos</h2>
+     <h2>Favoritos</h2>
      <ul class="saved" id="sfav"></ul>
     </div>
     <p class="small" id="ssync"></p>
@@ -498,49 +675,83 @@ dialog::backdrop{background:#000a}
 <!-- ================= RECEITAS ================= -->
 <section class="view" id="v-receitas" hidden>
  <div class="rv">
-  <header class="rhead"><div><h1>Receitas sem leite</h1><p class="mu" style="margin-top:8px;max-width:60ch">Pratos brasileiros que já não levam leite ou trocam por coco, azeite ou água. Você também pode guardar as suas, que só você vê.</p></div><button class="btn" id="newrec">Nova receita</button></header>
-  <div class="filters" style="display:grid;gap:12px">
-   <div class="field"><svg aria-hidden="true"><use href="#i-search"/></svg><input class="search" id="rq" type="search" placeholder="Buscar receita ou ingrediente" aria-label="Buscar receita" style="padding-right:16px"></div>
+  <header class="rhead"><div><h1>Receitas sem leite</h1><p class="mu mt-8 measure">Pratos brasileiros que já não levam leite ou trocam por coco, azeite ou água. Você também pode guardar as suas, que só você vê.</p></div><button class="btn" id="newrec">Nova receita</button></header>
+  <div class="filters stack mid">
+   <div class="field"><svg aria-hidden="true"><use href="#i-search"/></svg><input class="search pr-16" id="rq" type="search" placeholder="Buscar receita ou ingrediente" aria-label="Buscar receita"></div>
    <div class="row" id="cats"></div>
   </div>
   <div>
    <div class="recipes" id="rlist"></div>
-   <p class="mu" id="rnone" hidden style="padding:20px 0">Nenhuma receita com esse nome. Tente um ingrediente, como “coco” ou “frango”.</p>
+   <p class="empty-line" id="rnone" hidden>Nenhuma receita com esse nome. Tente um ingrediente, como “coco” ou “frango”.</p>
   </div>
   <aside class="rdetail" id="rdetail"></aside>
  </div>
- <p class="note" style="margin-top:24px"><b>Receitas do APLsafe</b> com quantidades aproximadas. As marcadas “Em revisão” ainda não foram testadas em cozinha. Confira sempre o rótulo dos ingredientes industrializados.</p>
+ <p class="note mt-24"><b>Receitas do APLsafe</b> com quantidades aproximadas. As marcadas “Em revisão” ainda não foram testadas em cozinha. Confira sempre o rótulo dos ingredientes industrializados.</p>
 </section>
 
 <!-- ================= PERFIL ================= -->
 <section class="view" id="v-perfil" hidden>
- <header><h1>Perfil</h1><p class="mu">Ajuste como o app avalia os rótulos. Fica salvo só neste aparelho.</p></header>
- <div class="card" id="acct" style="margin-bottom:20px"></div>
- <div class="card" id="inst" style="margin-bottom:20px" hidden></div>
- <div class="card" style="margin-bottom:20px"><div class="row" style="justify-content:space-between;gap:16px"><div><h2>Cartão de alergia</h2><p class="mu" style="margin-top:6px;max-width:60ch">Para mostrar no restaurante ou entregar na escola. Explica o que não pode e os nomes escondidos do leite. Usa o nome e o nível de rigor deste perfil.</p></div><button class="btn" id="cardgo">Abrir cartão</button></div></div>
+ <header><h1>Perfil</h1><p class="mu" id="psub">Ajuste como o app avalia os rótulos. Sem conta, fica salvo só neste aparelho.</p></header>
+ <div class="card mb-24" id="acct"></div>
+ <div class="card mb-24" id="inst" hidden></div>
+ <div class="card mb-24"><div class="row between g16"><div><h2>Cartão de alergia</h2><p class="mu mt-8 measure">Para mostrar no restaurante ou entregar na escola. Explica o que não pode e os nomes escondidos do leite. Usa o nome e o nível de rigor deste perfil.</p></div><button class="ghost" id="cardgo">Abrir cartão</button></div></div>
  <div class="prof">
   <div class="card">
-   <div class="row" style="gap:16px;flex-wrap:nowrap">
+   <div class="row g16 nowrap">
     <div class="av" id="av" aria-hidden="true">A</div>
-    <div style="flex:1"><label class="lb" for="nm">Nome de quem tem APLV</label><input class="txt" type="text" id="nm" placeholder="Ex.: Ana" autocomplete="off"></div>
+    <div class="grow"><label class="lb" for="nm">Nome de quem tem APLV</label><input class="txt" type="text" id="nm" placeholder="Ex.: Ana" autocomplete="off"></div>
    </div>
    <div class="stats" id="stats"></div>
   </div>
   <div class="card">
-   <h2 style="margin-bottom:6px">Nível de rigor</h2>
+   <h2 class="mb-8">Nível de rigor</h2>
    <div class="tg"><div><b>Tratar “pode conter leite” como não seguro</b><span>Ligado, risco de contaminação cruzada conta como proibido, e não como atenção.</span></div><input type="checkbox" class="sw" id="o-may" aria-label="Tratar pode conter leite como não seguro"></div>
    <div class="tg"><div><b>Tratar lactose como não seguro</b><span>Desligue só se o médico liberar lactose neste caso.</span></div><input type="checkbox" class="sw" id="o-lac" aria-label="Tratar lactose como não seguro"></div>
-   <div class="row" style="margin-top:16px"><button class="ghost" id="clrh">Apagar histórico</button></div>
+   <div class="row mt-16"><button class="ghost" id="clrh">Apagar histórico</button></div>
   </div>
  </div>
- <p class="note" style="margin-top:24px"><b>Sobre os resultados.</b> Os dados de produtos vêm do Open Food Facts, uma base aberta preenchida por voluntários, e podem estar incompletos ou desatualizados. O APLsafe não substitui a leitura da embalagem nem a orientação do seu médico ou nutricionista. Na dúvida, fale com o SAC do fabricante.</p>
+ <p class="note mt-24"><b>Sobre os resultados.</b> Os dados de produtos vêm do Open Food Facts, uma base aberta preenchida por voluntários, e podem estar incompletos ou desatualizados. O APLsafe não substitui a leitura da embalagem nem a orientação do seu médico ou nutricionista. Na dúvida, fale com o SAC do fabricante.</p>
+</section>
+<!-- ================= ENTRAR ================= -->
+<section class="view" id="v-entrar" hidden>
+ <div class="auth">
+  <div class="auth-art">
+   <h1>Sua conta no APLsafe</h1>
+   <p class="mu measure">Entrar é opcional. O verificador funciona sem conta. Com ela, o que você guarda vai junto para o celular, o tablet e o computador.</p>
+   <ul class="auth-perks">
+    <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Suas receitas</b>Guardadas só para você.</span></li>
+    <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Favoritos e lista de compras</b>Com aviso quando um favorito muda de receita.</span></li>
+    <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Perfil e últimas consultas</b>Nome, nível de rigor e cartão de alergia em todos os aparelhos.</span></li>
+   </ul>
+   <div class="auth-demo" aria-hidden="true">
+    <div class="verdict v-ok"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="currentColor"/><path d="m12 20.5 5.5 5.5L28.5 15" stroke="#151210" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Seguro</b><p>Nenhum ingrediente com leite.</p></div></div>
+    <div class="label"><h4>INGREDIENTES</h4>Farinha de trigo, açúcar, <mark class="ok">leite de coco</mark>, óleo vegetal, cacau, sal.</div>
+   </div>
+  </div>
+  <div class="card auth-panel">
+   <button class="auth-back" id="aback"><svg class="i ico20" aria-hidden="true"><use href="#i-back"/></svg>Voltar</button>
+   <div><h2 id="atitle">Entrar</h2><p class="mu mt-8" id="anote">Escolha como prefere entrar.</p></div>
+   <button class="sso" data-sso="google"><svg aria-hidden="true"><use href="#i-google"/></svg><span>Continuar com Google</span></button>
+   <button class="sso" data-sso="apple"><svg aria-hidden="true"><use href="#i-apple"/></svg><span>Continuar com Apple</span></button>
+   <p class="or">ou com e-mail</p>
+   <form class="auth-form" id="af" novalidate>
+    <div id="a-nw" hidden><label class="lb" for="a-n">Seu nome</label><input class="txt" id="a-n" autocomplete="name" placeholder="Ex.: Victor"></div>
+    <div><label class="lb" for="a-e">E-mail</label><input class="txt" id="a-e" type="email" autocomplete="email" required></div>
+    <div><label class="lb" for="a-p">Senha</label><input class="txt" id="a-p" type="password" autocomplete="current-password" minlength="8" required><p class="hint" id="a-ph" hidden>Pelo menos 8 caracteres.</p></div>
+    <p class="err" id="aerr" role="alert"></p>
+    <button class="btn" id="ago">Entrar</button>
+   </form>
+   <p class="auth-swap"><span id="aswapq">Ainda não tem conta?</span> <button type="button" id="aswap">Criar uma conta</button></p>
+   <p class="auth-legal">Usamos sua conta só para guardar o que você salva no app.</p>
+  </div>
+ </div>
 </section>
 </main>
 
 <dialog id="edlg" aria-labelledby="etitle"><button class="dlg-x" id="edx" aria-label="Fechar">×</button>
  <form class="form dlg-body" id="ef" novalidate>
   <h2 id="etitle">Nova receita</h2>
-  <p class="small" style="margin-top:-6px">Só você vê as receitas que guardar.</p>
+  <p class="small pull-up">Só você vê as receitas que guardar.</p>
   <div><label class="lb" for="e-n">Nome</label><input class="txt" id="e-n" maxlength="160" required placeholder="Ex.: Panqueca de banana"></div>
   <div class="two">
    <div><label class="lb" for="e-c">Tipo</label><select id="e-c"><option value="salgado">Salgado</option><option value="doce">Doce</option><option value="cafe">Café da manhã</option></select></div>
@@ -560,14 +771,14 @@ dialog::backdrop{background:#000a}
 
 <dialog id="odlg" aria-labelledby="otitle"><button class="dlg-x" id="odx" aria-label="Fechar">×</button>
  <div class="dlg-body form">
-  <div><h2 id="otitle">Ler o rótulo pela foto</h2><p class="mu" id="osub" style="margin-top:6px">Fotografe só a lista de ingredientes, de perto e com boa luz. A leitura é feita no seu aparelho.</p></div>
+  <div><h2 id="otitle">Ler o rótulo pela foto</h2><p class="mu mt-8" id="osub">Fotografe só a lista de ingredientes, de perto e com boa luz. A leitura é feita no seu aparelho.</p></div>
   <div class="row" id="opick">
-   <label class="btn filebtn"><svg class="i" aria-hidden="true" style="width:20px;height:20px"><use href="#i-cam"/></svg>Tirar foto<input type="file" id="ocam" accept="image/*" capture="environment"></label>
+   <label class="btn filebtn"><svg class="i ico20" aria-hidden="true"><use href="#i-cam"/></svg>Tirar foto<input type="file" id="ocam" accept="image/*" capture="environment"></label>
    <label class="ghost filebtn">Escolher da galeria<input type="file" id="ogal" accept="image/*"></label>
   </div>
   <img id="oimg" alt="Foto escolhida do rótulo" hidden>
   <div id="oprog" hidden><p class="small" id="ost" role="status">Preparando a leitura…</p><progress id="obar" max="1" value="0"></progress></div>
-  <div id="oedit" hidden style="display:grid;gap:14px">
+  <div class="stack" id="oedit" hidden>
    <div><label class="lb" for="otxt">Texto lido</label><textarea id="otxt" spellcheck="false"></textarea><p class="hint">Confira com a embalagem na mão e corrija o que saiu errado. Um erro de leitura pode esconder o leite.</p></div>
    <div id="oname-w" hidden><label class="lb" for="oname">Nome do produto</label><input class="txt" id="oname" maxlength="200" placeholder="Ex.: Biscoito recheado sabor morango"></div>
    <div id="oshare"></div>
@@ -582,20 +793,21 @@ dialog::backdrop{background:#000a}
   <h2 id="ctitle">Cartão de alergia</h2>
   <div class="seg" role="group" aria-label="Idioma do cartão" id="clang"><button data-l="pt" aria-pressed="true">Português</button><button data-l="en" aria-pressed="false">English</button><button data-l="es" aria-pressed="false">Español</button></div>
   <div id="cprev"></div>
-  <div><label class="lb" for="c-note">Em caso de reação (opcional)</label><textarea id="c-note" style="min-height:80px" maxlength="400" placeholder="Ex.: Ligar para Maria (mãe): (11) 90000-0000. Usar o antialérgico que está na mochila."></textarea><p class="hint">Fica salvo só neste aparelho.</p></div>
+  <div><label class="lb" for="c-note">Em caso de reação (opcional)</label><textarea class="short" id="c-note" maxlength="400" placeholder="Ex.: Ligar para Maria (mãe): (11) 90000-0000. Usar o antialérgico que está na mochila."></textarea><p class="hint" id="cnhint">Fica salvo só neste aparelho.</p></div>
   <div class="row"><button class="btn" id="cprint">Imprimir</button><button class="ghost" id="cshare">Compartilhar texto</button><button class="ghost" id="cfull">Mostrar em tela cheia</button></div>
   <p class="small" id="cmsg" role="status"></p>
  </div>
 </dialog>
 <div id="printarea"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 
 <dialog id="scan" aria-label="Escanear código de barras">
  <button class="dlg-x" id="sx" aria-label="Fechar câmera">×</button>
  <div class="cam" id="cam"><video id="vid" playsinline muted></video><div class="aim" aria-hidden="true"></div><p class="msg" id="smsg">Abrindo a câmera…</p></div>
  <div class="scan-body">
-  <form id="scf" style="display:grid;gap:8px">
-   <label class="lb" for="scd" style="margin:0">Não leu? Digite os números</label>
-   <div class="row" style="flex-wrap:nowrap"><input class="txt" id="scd" inputmode="numeric" placeholder="Ex.: 7891000051351" autocomplete="off"><button class="btn">Conferir</button></div>
+  <form class="stack tight" id="scf">
+   <label class="lb m0" for="scd">Não leu? Digite os números</label>
+   <div class="row nowrap"><input class="txt" id="scd" inputmode="numeric" placeholder="Ex.: 7891000051351" autocomplete="off"><button class="btn">Conferir</button></div>
   </form>
  </div>
 </dialog>
@@ -764,9 +976,27 @@ function setMode(m){
  if(m=='rotulo'&&!mqPhone.matches)runLabel(false);
  if(m!='rotulo'&&current==='label')showEmpty();
 }
+const SK={
+ line:(w,lg)=>`<span class="sk sk-line ${w}${lg?' lg':''}"></span>`,
+ pr:n=>Array.from({length:n},(_,i)=>`<li class="pr sk-row" aria-hidden="true"><span class="sk thumb"></span><span class="stack tight">${SK.line(i%2?'w60':'w80')}${SK.line('w40')}<span class="sk sk-pill"></span></span></li>`).join(''),
+ row:n=>Array.from({length:n},(_,i)=>`<li class="sk-row" aria-hidden="true"><span class="sk thumb"></span><span class="stack tight">${SK.line(i%2?'w60':'w80')}${SK.line('w40')}</span></li>`).join(''),
+ detail:()=>`<p class="vh">Carregando o produto…</p><div aria-hidden="true"><div class="dhead"><span class="sk thumb"></span><div class="stack tight">${SK.line('w80',1)}${SK.line('w40')}</div></div><div class="sk sk-verdict"></div><div class="sk-label">${SK.line('w40')}${SK.line('w90')}${SK.line('w80')}${SK.line('w60')}</div><div class="sk-btns"><span class="sk"></span><span class="sk"></span></div></div>`,
+ votes:()=>`<h3>Relatos de quem consumiu</h3><div class="stack tight mt-8" aria-hidden="true">${SK.line('w90')}${SK.line('w60')}</div>`
+};
+function busy(b,on,text){if(!b)return;b.disabled=on;on?b.setAttribute('aria-busy','true'):b.removeAttribute('aria-busy');if(text!=null){const t=b.querySelector('span')||b;t.textContent=text}}
+let toastT=0;
+function toast(msg,{kind='',action,onAction,ms}={}){
+ const t=$('#toast');clearTimeout(toastT);
+ t.className='toast '+kind;t.innerHTML=`<i class="dot" aria-hidden="true"></i><span>${esc(msg)}</span>${action?`<button type="button">${esc(action)}</button>`:''}`;
+ if(action)t.querySelector('button').onclick=()=>{hide();onAction&&onAction()};
+ if(t.showPopover){try{t.hidePopover()}catch(e){}t.showPopover()}
+ void t.offsetWidth;t.classList.add('show');
+ function hide(){clearTimeout(toastT);t.classList.add('out');setTimeout(()=>{t.classList.remove('show','out');if(t.hidePopover)try{t.hidePopover()}catch(e){}},160)}
+ toastT=setTimeout(hide,ms||(action?5000:3200));
+}
 function showEmpty(){
- current=null;
- $('#detail').innerHTML=`<div class="detail-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-box"/></svg><b style="color:var(--ink)">Escolha um produto</b><span>O resultado aparece aqui, com os ingredientes que indicam leite destacados.</span></div>`;
+ current=null;$('.pv').classList.remove('has-detail');
+ $('#detail').innerHTML=`<div class="detail-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-box"/></svg><b class="ink">Escolha um produto</b><span>O resultado aparece aqui, com os ingredientes que indicam leite destacados.</span></div>`;
 }
 function openSheet(){if(mqPhone.matches){$('#detail').classList.add('open');$('#detail').scrollTop=0;document.body.style.overflow='hidden';setTimeout(()=>$('#dx')?.focus(),50)}}
 function closeSheet(){$('#detail').classList.remove('open');document.body.style.overflow=''}
@@ -777,7 +1007,7 @@ async function doSearch(q){
  searchQ=q;$('#pq').value=q;for(const f of $$('[data-search] input'))f.value=q;
  go('produtos');setMode('nome');
  $('#st').className='status';$('#st').textContent=`Buscando “${q}” no Open Food Facts…`;
- $('#res').innerHTML='<li class="skel"></li><li class="skel"></li><li class="skel"></li>';
+ $('#res').innerHTML=SK.pr(4);
  try{
   results=await searchOFF(q);
   if(q!==searchQ)return;
@@ -804,9 +1034,9 @@ function renderProduct(p,{loading=false}={}){
  const meta=[brandOf(p),p.quantity].filter(Boolean).join(', ');
  const offUrl=`https://br.openfoodfacts.org/produto/${encodeURIComponent(p.code)}`;
  let actions='';
- const ocrBtn=(cls,label)=>`<button class="${cls}" data-ocr data-code="${esc(p.code)}" data-name="${esc(p._user||p.product_name||p.product_name_pt?nameOf(p):'')}"><svg class="i" aria-hidden="true" style="width:20px;height:20px"><use href="#i-cam"/></svg>${label}</button>`;
- const subs=(ev.lv=='no'||ev.lv=='wa')&&!loading?`<div class="block"><h3>Procurando outra opção?</h3><div id="subs"></div><button class="btn" id="subsgo" style="margin-top:6px">Ver opções seguras parecidas</button></div>`:'';
- if(ev.lv=='nd'&&!ev.text)actions=`<div class="dacts">${ocrBtn('btn','Fotografar o rótulo')}<button class="ghost" data-to="rotulo" data-name="${esc(nameOf(p))}">Colar o rótulo</button><a class="ghost" href="${offUrl}" target="_blank" rel="noopener">Completar no Open Food Facts</a></div><p class="small" style="margin-top:8px">O texto lido da foto fica guardado para quem buscar este produto depois.</p>`;
+ const ocrBtn=(cls,label)=>`<button class="${cls}" data-ocr data-code="${esc(p.code)}" data-name="${esc(p._user||p.product_name||p.product_name_pt?nameOf(p):'')}"><svg class="i ico20" aria-hidden="true"><use href="#i-cam"/></svg>${label}</button>`;
+ const subs=(ev.lv=='no'||ev.lv=='wa')&&!loading?`<div class="block"><h3>Procurando outra opção?</h3><div id="subs"></div><button class="btn mt-8" id="subsgo">Ver opções seguras parecidas</button></div>`:'';
+ if(ev.lv=='nd'&&!ev.text)actions=`<div class="dacts">${ocrBtn('btn','Fotografar o rótulo')}<button class="ghost" data-to="rotulo" data-name="${esc(nameOf(p))}">Colar o rótulo</button><a class="ghost" href="${offUrl}" target="_blank" rel="noopener">Completar no Open Food Facts</a></div><p class="small mt-8">O texto lido da foto fica guardado para quem buscar este produto depois.</p>`;
  else if(ev.fromUser)actions=`<div class="dacts">${ocrBtn('ghost','Corrigir com nova foto')}</div>`;
  const userNote=ev.fromUser?`<p class="note"><b>${p._user.mine?'Texto que você leu da foto.':`Ingredientes enviados por ${p._user.sources>1?'usuários':'um usuário'} do APLsafe${p._user.updated_at?` em ${new Date(p._user.updated_at).toLocaleDateString('pt-BR')}`:''}.`}</b> Foram lidos de uma foto do rótulo e podem ter erros. Confira na embalagem.</p>`:'';
  syncSavedVerdict(p,ev.lv);
@@ -834,7 +1064,7 @@ async function openCode(code,seed){
  code=String(code).replace(/\D/g,'');
  if(code.length<8||code.length>14){toastDetail('nd','Código incompleto',`“${code||'vazio'}” não parece um código de barras. Ele tem de 8 a 13 números.`);return}
  if(seed){renderProduct(seed,{loading:true});openSheet()}
- else{$('#detail').innerHTML='<div class="skel" style="height:90px;margin-bottom:12px"></div><div class="skel" style="height:260px"></div>';openSheet()}
+ else{$('#detail').innerHTML=SK.detail();openSheet()}
  try{
   let p=await productOFF(code);
   if(!p||!(p.ingredients_text_pt||p.ingredients_text)){
@@ -852,8 +1082,8 @@ async function openCode(code,seed){
 function toastDetail(lv,title,msg,code){
  current=null;
  $('#detail').innerHTML=`<div class="dhead"><span class="thumb none"><svg width="28" height="28" aria-hidden="true"><use href="#i-box"/></svg></span><div><h2>${esc(title)}</h2></div><button class="dclose" id="dx" aria-label="Fechar resultado">×</button></div>
- <div class="verdict v-nd" style="border-radius:20px"><svg viewBox="0 0 40 40" aria-hidden="true">${ICON.nd}</svg><div><p style="margin:0">${esc(msg)}</p></div></div>
- <div class="dacts">${code?`<button class="btn" data-ocr data-code="${esc(code)}" data-name=""><svg class="i" aria-hidden="true" style="width:20px;height:20px"><use href="#i-cam"/></svg>Fotografar o rótulo</button><button class="ghost" data-to="rotulo">Colar o rótulo</button>`:'<button class="btn" data-to="rotulo">Colar o rótulo</button>'}<button class="ghost" data-scan>Escanear de novo</button>${code?`<a class="ghost" href="https://world.openfoodfacts.org/cgi/product.pl?type=search_or_add&code=${encodeURIComponent(code)}" target="_blank" rel="noopener">Cadastrar no Open Food Facts</a>`:''}</div>`;
+ <div class="verdict v-nd rounded"><svg viewBox="0 0 40 40" aria-hidden="true">${ICON.nd}</svg><div><p class="m0">${esc(msg)}</p></div></div>
+ <div class="dacts">${code?`<button class="btn" data-ocr data-code="${esc(code)}" data-name=""><svg class="i ico20" aria-hidden="true"><use href="#i-cam"/></svg>Fotografar o rótulo</button><button class="ghost" data-to="rotulo">Colar o rótulo</button>`:'<button class="btn" data-to="rotulo">Colar o rótulo</button>'}<button class="ghost" data-scan>Escanear de novo</button>${code?`<a class="ghost" href="https://world.openfoodfacts.org/cgi/product.pl?type=search_or_add&code=${encodeURIComponent(code)}" target="_blank" rel="noopener">Cadastrar no Open Food Facts</a>`:''}</div>`;
  openSheet();
 }
 $('#res').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=results[b.dataset.i];renderProduct(p,{loading:true});openSheet();openCode(p.code,p)});
@@ -868,9 +1098,9 @@ for(const b of $$('[data-m]'))b.addEventListener('click',()=>setMode(b.dataset.m
 function runLabel(save){
  const t=$('#txt').value;store.set('txt',t);
  current='label';
- if(!t.trim()){$('#detail').innerHTML=`<div class="dhead"><div style="grid-column:1/3"><h2>Rótulo colado</h2></div><button class="dclose" id="dx" aria-label="Fechar resultado">×</button></div>${verdictHTML('idle')}<div class="label empty"><h4>Ingredientes</h4>Cole a lista de ingredientes ao lado.</div>`;return}
+ if(!t.trim()){$('#detail').innerHTML=`<div class="dhead"><div class="span2"><h2>Rótulo colado</h2></div><button class="dclose" id="dx" aria-label="Fechar resultado">×</button></div>${verdictHTML('idle')}<div class="label empty"><h4>Ingredientes</h4>Cole a lista de ingredientes ao lado.</div>`;return}
  const hits=analyze(t),lv=worst(hits);
- $('#detail').innerHTML=`<div class="dhead"><div style="grid-column:1/3"><h2>Rótulo colado</h2><p class="small">Resultado do texto que você colou.</p></div><button class="dclose" id="dx" aria-label="Fechar resultado">×</button></div>${verdictHTML(lv,msgFor(lv,hits,[]))}${labelHTML(t,hits)}${findsHTML(t,hits)}<p class="note" style="margin-top:16px"><b>A lista de termos não é completa.</b> Na dúvida, fale com o SAC do fabricante.</p>`;
+ $('#detail').innerHTML=`<div class="dhead"><div class="span2"><h2>Rótulo colado</h2><p class="small">Resultado do texto que você colou.</p></div><button class="dclose" id="dx" aria-label="Fechar resultado">×</button></div>${verdictHTML(lv,msgFor(lv,hits,[]))}${labelHTML(t,hits)}${findsHTML(t,hits)}<p class="note mt-16"><b>A lista de termos não é completa.</b> Na dúvida, fale com o SAC do fabricante.</p>`;
  if(save){addHist('Rótulo: '+t.split(/[,\n]/)[0].trim().slice(0,36),lv,'t');openSheet()}
 }
 $('#go').addEventListener('click',()=>runLabel(true));
@@ -943,13 +1173,14 @@ function svSet(code,patch,info){
 }
 async function syncSaved(){
  if(!me)return;
+ if(!Object.keys(SV).length){$('#slist').innerHTML=SK.row(2);$('#sfav').innerHTML=SK.row(3)}
  try{
   for(const c of [...SVDEL])if(!SV[c])await svPush(c);
   const j=await api('/saved');const srv={};for(const x of j.items||[])srv[x.code]=x;
   const push=[];
   for(const [c,it] of Object.entries(SV)){const x=srv[c];if(!x||new Date(it.updated_at||0)>new Date(x.updated_at)){srv[c]=it;push.push(c)}}
   SV=srv;svStore();for(const c of push)await svPush(c);
- }catch(e){console.warn(e)}
+ }catch(e){console.warn(e);renderSaved()}
 }
 function syncSavedVerdict(p,lv){const it=SV[p.code];if(it&&lv&&(it.verdict!=lv||it.name!=nameOf(p)))svSet(p.code,{verdict:lv,name:nameOf(p)})}
 function dsaveHTML(code){
@@ -958,18 +1189,20 @@ function dsaveHTML(code){
 }
 $('#detail').addEventListener('click',e=>{
  const b=e.target.closest('[data-sv]');if(!b||!current||current==='label')return;
- const p=current,k=b.dataset.sv,lv=evaluate(p).lv;
- svSet(p.code,{[k]:!SV[p.code]?.[k]},svInfo(p,lv));
+ const p=current,k=b.dataset.sv,lv=evaluate(p).lv,on=!SV[p.code]?.[k];
+ svSet(p.code,{[k]:on},svInfo(p,lv));
  $('#dsave').outerHTML=dsaveHTML(p.code);
+ const what=k=='favorite'?(on?'Salvo nos favoritos':'Tirado dos favoritos'):(on?'Posto na lista de compras':'Tirado da lista de compras');
+ toast(what+'.',{kind:on?'ok':'',action:'Desfazer',onAction:()=>{svSet(p.code,{[k]:!on},svInfo(p,lv));if(current===p&&$('#dsave'))$('#dsave').outerHTML=dsaveHTML(p.code)}});
 });
 function renderSaved(){
  const all=Object.values(SV).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));
  const list=all.filter(x=>x.in_list).sort((a,b)=>a.checked-b.checked),fav=all.filter(x=>x.favorite);
- const row=(x,k)=>`<li class="${k=='in_list'&&x.checked?'done':''}">${k=='in_list'?`<input type="checkbox" class="chk" data-chk="${esc(x.code)}" ${x.checked?'checked':''} aria-label="Já comprei ${esc(x.name)}">`:thumb({image_front_small_url:x.image})}<button class="open" data-open="${esc(x.code)}"><b>${esc(x.name)}</b>${x.alert?`<span class="m" style="color:var(--wa)">${esc(x.alert)}</span>`:''}<span class="m">${x.brand?esc(x.brand)+' ':''}<span class="pill ${x.verdict}" style="font-size:13px"><i class="dot ${x.verdict}"></i>${W[x.verdict]}</span></span></button><button class="x" data-rm="${esc(x.code)}" data-k="${k}" aria-label="Tirar ${esc(x.name)} ${k=='favorite'?'dos favoritos':'da lista'}">×</button></li>`;
- $('#slist').innerHTML=list.length?list.map(x=>row(x,'in_list')).join(''):'<li class="empty">Sua lista está vazia. Abra um produto e toque em “Pôr na lista”.</li>';
- $('#sfav').innerHTML=fav.length?fav.map(x=>row(x,'favorite')).join(''):'<li class="empty">Nenhum favorito ainda. Abra um produto e toque em “Favoritar”.</li>';
+ const row=(x,k)=>`<li class="${k=='in_list'&&x.checked?'done':''}">${k=='in_list'?`<input type="checkbox" class="chk" data-chk="${esc(x.code)}" ${x.checked?'checked':''} aria-label="Já comprei ${esc(x.name)}">`:thumb({image_front_small_url:x.image})}<button class="open" data-open="${esc(x.code)}"><b>${esc(x.name)}</b>${x.alert?`<span class="m c-wa">${esc(x.alert)}</span>`:''}<span class="m">${x.brand?esc(x.brand)+' ':''}<span class="pill ${x.verdict} fs13"><i class="dot ${x.verdict}"></i>${W[x.verdict]}</span></span></button><button class="x" data-rm="${esc(x.code)}" data-k="${k}" aria-label="Tirar ${esc(x.name)} ${k=='favorite'?'dos favoritos':'da lista'}">×</button></li>`;
+ $('#slist').innerHTML=list.length?list.map(x=>row(x,'in_list')).join(''):'<li class="empty-line"><svg aria-hidden="true"><use href="#i-list"/></svg>Sua lista está vazia. Abra um produto e toque em “Pôr na lista”.</li>';
+ $('#sfav').innerHTML=fav.length?fav.map(x=>row(x,'favorite')).join(''):'<li class="empty-line"><svg aria-hidden="true"><use href="#i-star"/></svg>Nenhum favorito ainda. Abra um produto e toque em “Favoritar”.</li>';
  $('#sclear').hidden=!list.some(x=>x.checked);
- $('#ssync').textContent=me?'Sincronizado com a sua conta, em todos os aparelhos.':'Guardado só neste aparelho. Entre na sua conta, na aba Perfil, para ver em outros aparelhos.';
+ $('#ssync').textContent=me?'Sincronizado com a sua conta, em todos os aparelhos.':'Guardado só neste aparelho. Entre na sua conta para ver em outros aparelhos.';
  const n=list.filter(x=>!x.checked).length,sb=$('[data-m="salvos"]');
  sb.lastChild.textContent=n?`Salvos (${n})`:'Salvos';
 }
@@ -1026,7 +1259,7 @@ async function runOCR(file){
 function renderShare(){
  const el=$('#oshare');
  if(!ocrCtx?.code){el.innerHTML='';return}
- el.innerHTML=me?`<label class="share"><input type="checkbox" id="oshr" checked><span>Compartilhar este texto com quem buscar este produto. Seu nome e e-mail não aparecem.</span></label>`:`<p class="note"><b>Quer ajudar outras famílias?</b> Entre na sua conta, na aba Perfil, para compartilhar este texto com quem buscar o mesmo produto. Sem conta, você vê o resultado só agora.</p>`;
+ el.innerHTML=me?`<label class="share"><input type="checkbox" id="oshr" checked><span>Compartilhar este texto com quem buscar este produto. Seu nome e e-mail não aparecem.</span></label>`:`<p class="note"><b>Quer ajudar outras famílias?</b> <a href="#entrar">Entre na sua conta</a> para compartilhar este texto com quem buscar o mesmo produto. Sem conta, você vê o resultado só agora.</p>`;
 }
 for(const id of ['#ocam','#ogal'])$(id).addEventListener('change',e=>{runOCR(e.target.files[0]);e.target.value=''});
 $('#ogo').addEventListener('click',async()=>{
@@ -1036,10 +1269,10 @@ $('#ogo').addEventListener('click',async()=>{
  const code=ocrCtx.code,name=ocrCtx.name||$('#oname').value.trim()||null;
  let L={ingredients_text:text,product_name:name,updated_at:new Date().toISOString(),mine:true,sources:1},warn='';
  if(me&&$('#oshr')?.checked){
-  const b=$('#ogo');b.disabled=true;b.textContent='Enviando…';
+  const b=$('#ogo');busy(b,true,'Enviando…');
   try{const j=await api('/labels',{method:'POST',body:JSON.stringify({code,ingredients_text:text,product_name:name})});L={...j.label,mine:true,sources:1};keepLabel(code,L);LBLF.add(code)}
   catch(err){warn=err.message}
-  b.disabled=false;b.textContent='Verificar ingredientes';
+  busy(b,false,'Verificar ingredientes');
  }
  $('#odlg').close();
  const base=current&&current!=='label'&&current.code==code?current:(cache.get(code)||{code,product_name:name||'Produto sem nome',_userOnly:true});
@@ -1060,7 +1293,7 @@ function renderInstall(){
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
  if(standalone||(!installEv&&!ios)){el.hidden=true;return}
  el.hidden=false;
- el.innerHTML=installEv?`<div class="row" style="justify-content:space-between;gap:16px"><div><h2>Instalar o APLsafe</h2><p class="mu" style="margin-top:6px">Abra direto da tela inicial, como um app. Receitas e produtos salvos funcionam sem internet.</p></div><button class="btn" id="instgo">Instalar app</button></div>`:`<h2>Instalar o APLsafe</h2><p class="mu" style="margin-top:6px">No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. Receitas e produtos salvos funcionam sem internet.</p>`;
+ el.innerHTML=installEv?`<div class="row between g16"><div><h2>Instalar o APLsafe</h2><p class="mu mt-8">Abra direto da tela inicial, como um app. Receitas e produtos salvos funcionam sem internet.</p></div><button class="btn" id="instgo">Instalar app</button></div>`:`<h2>Instalar o APLsafe</h2><p class="mu mt-8">No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. Receitas e produtos salvos funcionam sem internet.</p>`;
 }
 $('#inst').addEventListener('click',async e=>{if(e.target.id!='instgo'||!installEv)return;installEv.prompt();await installEv.userChoice.catch(()=>{});installEv=null;renderInstall()});
 if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
@@ -1082,14 +1315,14 @@ async function findSubs(p){
 const subsSeed=new Map();
 $('#detail').addEventListener('click',async e=>{
  const b=e.target.closest('#subsgo');if(!b||!current||current==='label')return;
- const p=current,box=$('#subs');b.disabled=true;b.textContent='Procurando opções seguras…';
+ const p=current,box=$('#subs');busy(b,true,'Procurando opções seguras…');box.innerHTML=`<ul class="subs">${SK.row(3)}</ul>`;
  try{
   const {cats,items}=await findSubs(p);
   if(current!==p)return;
   if(!cats.length){box.innerHTML='<p class="small">A base não informa a categoria deste produto, então não dá para sugerir parecidos. Tente buscar pelo tipo de produto, como “biscoito recheado”.</p>';return}
   if(!items.length){box.innerHTML='<p class="small">Não achamos na base opções seguras da mesma categoria, com ingredientes informados. Tente buscar outra marca pelo nome.</p>';return}
   for(const x of items)subsSeed.set(x.p.code,x.p);
-  box.innerHTML=`<p class="small">Da mesma categoria, com ingredientes na base e sem leite pelo verificador. Confira sempre a embalagem.</p><ul class="subs">${items.map(x=>`<li><button data-sub="${esc(x.p.code)}">${thumb(x.p)}<span><b>${esc(nameOf(x.p))}</b><span class="meta">${esc(brandOf(x.p)||'Marca não informada')} </span><span class="pill ok" style="font-size:13px"><i class="dot ok"></i>Seguro</span></span></button></li>`).join('')}</ul>`;
+  box.innerHTML=`<p class="small">Da mesma categoria, com ingredientes na base e sem leite pelo verificador. Confira sempre a embalagem.</p><ul class="subs">${items.map(x=>`<li><button data-sub="${esc(x.p.code)}">${thumb(x.p)}<span><b>${esc(nameOf(x.p))}</b><span class="meta">${esc(brandOf(x.p)||'Marca não informada')} </span><span class="pill ok fs13"><i class="dot ok"></i>Seguro</span></span></button></li>`).join('')}</ul>`;
  }catch(err){box.innerHTML=`<p class="small err">${esc(err.message)}</p>`}
  finally{b.remove()}
 });
@@ -1125,7 +1358,7 @@ async function checkFavorites(){
 function renderAlerts(){
  const al=Object.values(SV).filter(x=>x.alert);
  const el=$('#alerts');el.hidden=!al.length;
- if(al.length)el.innerHTML=`<h2>${al.length>1?'Produtos favoritos mudaram':'Um produto favorito mudou'}</h2><p class="small" style="margin-top:4px">Confira de novo antes de comprar.</p><ul>${al.map(x=>`<li><button data-open="${esc(x.code)}"><b>${esc(x.name)}</b><span>${esc(x.alert)}</span></button></li>`).join('')}</ul>`;
+ if(al.length)el.innerHTML=`<h2>${al.length>1?'Produtos favoritos mudaram':'Um produto favorito mudou'}</h2><p class="small mt-4">Confira de novo antes de comprar.</p><ul>${al.map(x=>`<li><button data-open="${esc(x.code)}"><b>${esc(x.name)}</b><span>${esc(x.alert)}</span></button></li>`).join('')}</ul>`;
 }
 $('#alerts').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){go('produtos');openCode(b.dataset.open)}});
 function changedHTML(p){
@@ -1153,13 +1386,13 @@ function productVotesHTML(code,x){
 }
 async function loadProductVotes(code){
  const el=$('#prate');if(!el)return;
- el.innerHTML=productVotesHTML(code);
- try{const j=await api('/ratings?kind=product&ref='+code);const x=(j.ratings||[])[0];if($('#prate')?.dataset.ref==code)$('#prate').innerHTML=productVotesHTML(code,x)}catch(e){}
+ el.innerHTML=SK.votes();
+ try{const j=await api('/ratings?kind=product&ref='+code);const x=(j.ratings||[])[0];if($('#prate')?.dataset.ref==code)$('#prate').innerHTML=productVotesHTML(code,x)}catch(e){if($('#prate')?.dataset.ref==code)$('#prate').innerHTML=productVotesHTML(code)}
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-vote]');if(!b)return;
  const box=b.closest('[data-rk]'),kind=box.dataset.rk,ref=box.dataset.ref,msg=box.querySelector('.vmsg');
- if(!me){msg.innerHTML='Entre na sua conta, na aba Perfil, para avaliar.';return}
+ if(!me){msg.innerHTML='<a href="#entrar">Entre na sua conta</a> para avaliar.';return}
  const v=b.getAttribute('aria-pressed')=='true'?0:Number(b.dataset.vote);
  for(const x of box.querySelectorAll('[data-vote]'))x.disabled=true;
  try{
@@ -1195,7 +1428,7 @@ function cardParts(){
 }
 function cardHTML(){
  const {c,n,note,items}=cardParts();
- return `<div class="acard" lang="${clang}"><h2>${esc(c.t)}</h2><p class="big">${esc(c.who(n))}</p><h3>${esc(c.no)}</h3><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>${esc(c.care)}</h3><ul>${c.cares.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${note?`<h3>${esc(c.em)}</h3><p style="margin:0;white-space:pre-line">${esc(note)}</p>`:''}<p class="foot">${esc(c.foot)}</p></div>`;
+ return `<div class="acard" lang="${clang}"><h2>${esc(c.t)}</h2><p class="big">${esc(c.who(n))}</p><h3>${esc(c.no)}</h3><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>${esc(c.care)}</h3><ul>${c.cares.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${note?`<h3>${esc(c.em)}</h3><p class="m0 pre">${esc(note)}</p>`:''}<p class="foot">${esc(c.foot)}</p></div>`;
 }
 function cardText(){
  const {c,n,note,items}=cardParts();
@@ -1203,7 +1436,7 @@ function cardText(){
 }
 const cardRender=()=>{$('#cprev').innerHTML=cardHTML()};
 $('#cardgo').addEventListener('click',()=>{$('#c-note').value=store.get('cardnote','');$('#cmsg').textContent='';cardRender();$('#cdlg').showModal()});
-$('#c-note').addEventListener('input',()=>{store.set('cardnote',$('#c-note').value);cardRender()});
+$('#c-note').addEventListener('input',()=>{store.set('cardnote',$('#c-note').value);store.set('perfil-at',Date.now());cardRender();pushProfile()});
 $('#clang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;clang=b.dataset.l;for(const x of $$('#clang [data-l]'))x.setAttribute('aria-pressed',x==b);cardRender()});
 $('#cdx').addEventListener('click',()=>$('#cdlg').close());
 $('#cprint').addEventListener('click',()=>{$('#printarea').innerHTML=cardHTML();$('#cdlg').close();setTimeout(()=>{print();$('#cdlg').showModal()},50)});
@@ -1215,10 +1448,10 @@ $('#cshare').addEventListener('click',async()=>{
 $('#cfull').addEventListener('click',async()=>{const el=$('#cprev .acard');try{await el.requestFullscreen()}catch(e){$('#cmsg').textContent='Seu navegador não abre tela cheia. Gire o celular e mostre o cartão assim mesmo.'}});
 
 /* ================= histórico ================= */
-function addHist(name,lv,ref){H=[{name,lv,ref,at:Date.now()},...H.filter(x=>x.ref!=ref||x.name!=name)].slice(0,8);store.set('hist',H);renderHist()}
+function addHist(name,lv,ref){H=[{name,lv,ref,at:Date.now()},...H.filter(x=>x.ref!=ref||x.name!=name)].slice(0,8);store.set('hist',H);renderHist();pushHist()}
 function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} d`}
 function renderHist(){
- const html=H.length?H.map((h,i)=>`<li><button data-h="${i}"><i class="dot ${h.lv}"></i><span>${esc(h.name)}</span><em>${W[h.lv]}, ${ago(h.at)}</em></button></li>`).join(''):'<li class="small">Nenhuma consulta ainda. Busque um produto, leia um código ou cole um rótulo.</li>';
+ const html=H.length?H.map((h,i)=>`<li><button data-h="${i}"><i class="dot ${h.lv}"></i><span>${esc(h.name)}</span><em>${W[h.lv]}, ${ago(h.at)}</em></button></li>`).join(''):'<li class="empty-line"><svg aria-hidden="true"><use href="#i-search"/></svg>Nenhuma consulta ainda. Busque um produto, leia um código ou cole um rótulo.</li>';
  $('#hist').innerHTML=html;$('#hist2').innerHTML=html;
  const c={ok:0,wa:0,no:0,nd:0};for(const h of H)c[h.lv]++;
  $('#stats').innerHTML=[['ok','Seguros'],['wa','Atenção'],['no','Não seguros']].map(([k,l])=>`<div><b style="color:var(--${k})">${c[k]}</b><span>${l}</span></div>`).join('');
@@ -1286,7 +1519,7 @@ async function api(path,opts={}){
  const t=await bearer();
  let r;try{r=await fetch(API+path,{...opts,headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})}})}catch(e){throw new Error('Sem conexão com o servidor. Confira sua internet e tente de novo.')}
  const j=await r.json().catch(()=>({}));
- if(r.status==401&&me)throw new Error('Sua sessão expirou. Entre de novo na aba Perfil.');
+ if(r.status==401&&me)throw new Error('Sua sessão expirou. Entre de novo na sua conta.');
  if(!r.ok)throw new Error(j.error||`O servidor respondeu com erro (${r.status}).`);
  return j;
 }
@@ -1305,52 +1538,109 @@ const authMsg=e=>{const m=String(e?.message||e?.code||e||'');
  if(/password.*(short|least)|too_short/i.test(m))return 'A senha precisa ter pelo menos 8 caracteres.';
  if(/invalid email|invalid_email/i.test(m))return 'Esse e-mail não parece válido.';
  return 'Não foi possível entrar agora. Tente de novo em instantes.'};
-function renderAccount(note){
- const el=$('#acct');
- if(me){el.innerHTML=`<div class="row" style="justify-content:space-between;gap:16px"><div><h2>Sua conta</h2><p class="mu" style="margin-top:6px">Conectado como <b style="color:var(--ink)">${esc(me.email)}</b>. Suas receitas ficam guardadas só para você, em qualquer aparelho.</p></div><button class="ghost" id="aout">Sair da conta</button></div>`;return}
- const up=authMode=='up';
- el.innerHTML=`<form class="form" id="af" novalidate>
-  <div><h2>${up?'Criar conta':'Entrar'}</h2><p class="mu" style="margin-top:6px">${esc(note||'Com uma conta você guarda receitas que só você vê, em qualquer aparelho.')}</p></div>
-  <div class="two">
-   ${up?'<div><label class="lb" for="a-n">Seu nome</label><input class="txt" id="a-n" autocomplete="name" placeholder="Ex.: Victor"></div>':''}
-   <div><label class="lb" for="a-e">E-mail</label><input class="txt" id="a-e" type="email" autocomplete="email" required></div>
-   <div><label class="lb" for="a-p">Senha</label><input class="txt" id="a-p" type="password" autocomplete="${up?'new-password':'current-password'}" minlength="8" required>${up?'<p class="hint">Pelo menos 8 caracteres.</p>':''}</div>
-  </div>
-  <p class="err" id="aerr" role="alert"></p>
-  <div class="row"><button class="btn" id="ago">${up?'Criar conta':'Entrar'}</button><button type="button" class="ghost" id="aswap">${up?'Já tenho conta':'Criar uma conta'}</button></div>
- </form>`;
+const APPLE_READY=false;
+function renderAccount(){
+ const el=$('#acct'),np=$('#navp');
+ np.firstElementChild.outerHTML=me?`<i class="navav" aria-hidden="true">${esc(((me.name||me.email)[0]||'A').toUpperCase())}</i>`:'<svg class="i"><use href="#i-user"/></svg>';
+ if(me){
+  const nm=me.name||me.email.split('@')[0];
+  el.innerHTML=`<div class="acct"><div class="av" aria-hidden="true">${esc((nm[0]||'A').toUpperCase())}</div><div><h2>${esc(nm)}</h2><p class="mu">${esc(me.email)}. Receitas, salvos e perfil sincronizados em todos os seus aparelhos.</p></div><button class="ghost" id="aout">Sair da conta</button></div>`;
+ }else{
+  el.innerHTML=`<div class="acct"><div class="av" aria-hidden="true"><svg class="i"><use href="#i-user"/></svg></div><div><h2>Sem conta</h2><p class="mu">Entre para guardar receitas, favoritos e este perfil em qualquer aparelho.</p></div><button class="btn" data-go="entrar">Entrar ou criar conta</button></div>`;
+ }
+ $('#psub').textContent=me?'Ajuste como o app avalia os rótulos. Fica salvo na sua conta, em todos os aparelhos.':'Ajuste como o app avalia os rótulos. Sem conta, fica salvo só neste aparelho.';
+ $('#cnhint').textContent=me?'Fica salvo na sua conta.':'Fica salvo só neste aparelho.';
 }
+function setAuthMode(m,anim){
+ authMode=m;const up=m=='up';
+ $('#atitle').textContent=up?'Criar conta':'Entrar';
+ $('#a-nw').hidden=!up;$('#a-ph').hidden=!up;
+ $('#a-p').autocomplete=up?'new-password':'current-password';
+ $('#ago').textContent=up?'Criar conta':'Entrar';
+ $('#aswapq').textContent=up?'Já tem conta?':'Ainda não tem conta?';
+ $('#aswap').textContent=up?'Entrar':'Criar uma conta';
+ for(const b of $$('[data-sso] span'))b.textContent='Continuar com '+(b.parentNode.dataset.sso=='google'?'Google':'Apple');
+ $('#aerr').textContent='';
+ if(anim){const f=$('#af');f.classList.remove('swapin');void f.offsetWidth;f.classList.add('swapin')}
+}
+function openLogin(note){$('#anote').textContent=note||'Escolha como prefere entrar.';go('entrar')}
+$('#aswap').addEventListener('click',()=>{setAuthMode(authMode=='up'?'in':'up',true);(authMode=='up'?$('#a-n'):$('#a-e')).focus()});
+$('#aback').addEventListener('click',()=>{const b=sessionStorage.getItem('aplsafe-back');go(b&&b!='entrar'?b:'inicio')});
 $('#acct').addEventListener('click',async e=>{
- if(e.target.id=='aswap'){authMode=authMode=='up'?'in':'up';renderAccount();$('#a-e')?.focus()}
- if(e.target.id=='aout'){try{await (await getAuth()).signOut()}catch(_){}me=null;store.set('auth',false);store.set('me',null);store.set('rec-cache',null);REC=BUILTIN.map(r=>({...r,builtin:true}));renderAccount();loadRecipes();renderSaved()}
+ if(e.target.id!='aout')return;
+ try{await (await getAuth()).signOut()}catch(_){}
+ me=null;store.set('auth',false);store.set('me',null);store.set('rec-cache',null);REC=BUILTIN.map(r=>({...r,builtin:true}));renderAccount();loadRecipes();renderSaved();
+ toast('Você saiu da conta.');
 });
-$('#acct').addEventListener('submit',async e=>{
- e.preventDefault();const email=$('#a-e').value.trim(),password=$('#a-p').value,name=$('#a-n')?.value.trim()||email.split('@')[0];
+function afterLogin(){
+ store.set('auth',true);store.set('me',{email:me.email,name:me.name});renderAccount();loadRecipes();syncSaved();renderSaved();syncProfile();
+ const b=sessionStorage.getItem('aplsafe-back');sessionStorage.removeItem('aplsafe-back');
+ $('#a-p').value='';go(b&&b!='entrar'?b:'perfil');
+ toast('Você entrou como '+(me.name||me.email)+'.',{kind:'ok'});
+}
+$('#af').addEventListener('submit',async e=>{
+ e.preventDefault();const email=$('#a-e').value.trim(),password=$('#a-p').value,name=$('#a-n').value.trim()||email.split('@')[0];
  if(!email||!password){$('#aerr').textContent='Preencha e-mail e senha.';return}
  if(authMode=='up'&&password.length<8){$('#aerr').textContent='A senha precisa ter pelo menos 8 caracteres.';return}
- const b=$('#ago');b.disabled=true;b.textContent=authMode=='up'?'Criando conta…':'Entrando…';$('#aerr').textContent='';
+ const b=$('#ago');busy(b,true,authMode=='up'?'Criando conta…':'Entrando…');$('#aerr').textContent='';
  try{
   const a=await getAuth();
   const res=authMode=='up'?await a.signUp.email({email,password,name}):await a.signIn.email({email,password});
   if(res?.error)throw res.error;
   const s=await a.getSession();me=s?.data?.user||res?.data?.user||null;
   if(!me)throw new Error('sem sessão');
-  store.set('auth',true);store.set('me',{email:me.email,name:me.name});renderAccount();loadRecipes();syncSaved();renderSaved();
- }catch(err){console.warn(err);$('#aerr').textContent=authMsg(err);b.disabled=false;b.textContent=authMode=='up'?'Criar conta':'Entrar'}
+  busy(b,false);setAuthMode('in');afterLogin();
+ }catch(err){console.warn(err);$('#aerr').textContent=authMsg(err);busy(b,false,authMode=='up'?'Criar conta':'Entrar')}
+});
+$('#v-entrar').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-sso]');if(!b)return;
+ const p=b.dataset.sso,label=p=='google'?'Google':'Apple';
+ if(p=='apple'&&!APPLE_READY){$('#aerr').textContent='Entrar com a Apple ainda não está disponível. Por enquanto, use o Google ou seu e-mail.';return}
+ if(!navigator.onLine){$('#aerr').textContent='Sem internet agora. Conecte-se para entrar.';return}
+ $('#aerr').textContent='';busy(b,true,'Abrindo o '+label+'…');
+ try{
+  const a=await getAuth();
+  const r=await a.signIn.social({provider:p,callbackURL:location.origin+'/?entrou='+p,errorCallbackURL:location.origin+'/?erro-login='+p});
+  if(r?.error)throw r.error;
+ }catch(err){console.warn(err);busy(b,false,'Continuar com '+label);$('#aerr').textContent='Não foi possível abrir o '+label+'. Tente de novo ou use seu e-mail.'}
 });
 async function initSession(){
- if(store.get('auth',false)){
+ const q=new URLSearchParams(location.search),oauth=q.has('neon_auth_session_verifier')||q.has('entrou'),oerr=q.get('erro-login')||q.get('error');
+ if(store.get('auth',false)||oauth){
   if(!navigator.onLine)me=store.get('me',null);
-  else{try{const s=await (await getAuth()).getSession();me=s?.data?.user||null}catch(e){me=store.get('me',null)}if(!me)store.set('auth',false)}
+  else{try{const s=await (await getAuth()).getSession();me=s?.data?.user||null}catch(e){me=oauth?null:store.get('me',null)}if(!me)store.set('auth',false)}
  }
+ if(oauth||oerr)history.replaceState(null,'',location.pathname+location.hash);
  store.set('me',me?{email:me.email,name:me.name}:null);
  renderAccount();loadRecipes();renderSaved();syncSaved();
+ if(me&&oauth){afterLogin();return}
+ if(oerr||(oauth&&!me)){go('entrar');$('#aerr').textContent='Não foi possível entrar com essa conta agora. Tente de novo ou use seu e-mail.'}
+ if(me)syncProfile();
+ if(me&&curV=='entrar')go('perfil');
+}
+
+/* ---- perfil e histórico na conta (Neon) ---- */
+let profT=0,histT=0,profReady=false;
+function pushProfile(){if(!me||!profReady)return;clearTimeout(profT);profT=setTimeout(()=>api('/profile',{method:'PUT',body:JSON.stringify({name:S.nome,may:S.may,lac:S.lac,card_note:store.get('cardnote','')})}).catch(e=>console.warn(e)),800)}
+function pushHist(){if(!me||!profReady)return;clearTimeout(histT);histT=setTimeout(()=>api('/history',{method:'PUT',body:JSON.stringify({items:H})}).catch(e=>console.warn(e)),800)}
+async function syncProfile(){
+ if(!me)return;
+ try{
+  const j=await api('/profile');profReady=true;
+  const sp=j.profile,localAt=store.get('perfil-at',0);
+  if(sp&&new Date(sp.updated_at).getTime()>localAt){
+   S.nome=sp.name||'';S.may=!!sp.may;S.lac=sp.lac!==false;store.set('perfil',S);store.set('cardnote',sp.card_note||'');store.set('perfil-at',new Date(sp.updated_at).getTime());
+   $('#nm').value=S.nome;$('#o-may').checked=S.may;$('#o-lac').checked=S.lac;
+  }else pushProfile();
+  const seen=new Set(),all=[...H,...(j.history||[]).map(x=>({ref:x.ref,name:x.name,lv:x.lv,at:Number(x.at)}))].sort((a,b)=>b.at-a.at);
+  H=all.filter(x=>{const k=x.ref+'|'+x.name;if(seen.has(k))return false;seen.add(k);return true}).slice(0,8);store.set('hist',H);renderHist();pushHist();
+ }catch(e){console.warn(e)}
 }
 
 /* ---- editor ---- */
 let editing=null,warned=false;
 function openEditor(r){
- if(!me){go('perfil');renderAccount('Entre ou crie uma conta para guardar suas receitas.');setTimeout(()=>$('#a-e')?.focus(),50);return}
+ if(!me){openLogin('Entre ou crie uma conta para guardar suas receitas.');return}
  editing=r||null;warned=false;
  $('#etitle').textContent=r?'Editar receita':'Nova receita';$('#esave').textContent=r?'Salvar alterações':'Guardar receita';
  $('#e-n').value=r?.n||'';$('#e-c').value=r?.c||'salgado';$('#e-t').value=r?.t||'';$('#e-p').value=r?.p||'';
@@ -1371,13 +1661,13 @@ $('#ef').addEventListener('submit',async e=>{
   $('#ewarn').innerHTML=lv=='no'?`<b>Esta receita tem leite.</b> Encontramos “${esc(found.join('”, “'))}” nos ingredientes. Troque por uma opção sem leite ou guarde assim mesmo.`:`<b>Confira antes de guardar.</b> “${esc(found.join('”, “'))}” pode ter leite, dependendo da marca.`;
   warned=true;$('#esave').textContent='Guardar assim mesmo';return;
  }
- const b=$('#esave');b.disabled=true;$('#eerr').textContent='';
+ const b=$('#esave'),bt=b.textContent;busy(b,true,'Guardando…');$('#eerr').textContent='';
  try{
   const j=await api(editing?`/recipes/${editing.id}`:'/recipes',{method:editing?'PUT':'POST',body:JSON.stringify(body)});
   $('#edlg').close();rcat='mine';for(const x of $('#cats').children)x.setAttribute('aria-pressed',x.dataset.c=='mine');
-  rsel=String(j.recipe.id);await loadRecipes();showRec(rsel);
+  rsel=String(j.recipe.id);await loadRecipes();showRec(rsel);toast(editing?'Receita atualizada.':'Receita guardada.',{kind:'ok'});
  }catch(err){$('#eerr').textContent=err.message}
- b.disabled=false;
+ busy(b,false,bt);
 });
 $('#edx').addEventListener('click',()=>$('#edlg').close());
 $('#ecancel').addEventListener('click',()=>$('#edlg').close());
@@ -1386,17 +1676,17 @@ document.addEventListener('click',async e=>{
  const ed=e.target.closest('[data-edit]');if(ed){openEditor(REC.find(r=>r.id==ed.dataset.edit));return}
  const del=e.target.closest('[data-del]');if(!del)return;
  if(del.dataset.sure!='1'){del.dataset.sure='1';del.textContent='Toque de novo para apagar';setTimeout(()=>{if(del.isConnected){del.dataset.sure='';del.textContent='Apagar receita'}},4000);return}
- del.disabled=true;
- try{await api(`/recipes/${del.dataset.del}`,{method:'DELETE'});$('#rdlg').open&&$('#rdlg').close();rsel=null;$('#rdetail').innerHTML='';await loadRecipes()}
- catch(err){del.disabled=false;del.textContent=err.message}
+ busy(del,true,'Apagando…');
+ try{await api(`/recipes/${del.dataset.del}`,{method:'DELETE'});$('#rdlg').open&&$('#rdlg').close();rsel=null;$('#rdetail').innerHTML='';await loadRecipes();toast('Receita apagada.')}
+ catch(err){busy(del,false,err.message)}
 });
 $('#cats').innerHTML=[['all','Todas'],...Object.entries(C),['mine','Minhas receitas']].map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${k=='all'}">${v}</button>`).join('');
-const rtags=r=>`<span class="tag">${C[r.c]}</span>${r.mine?' <span class="tag">Privada</span>':r.reviewed?'':' <span class="tag" style="color:var(--mu)">Em revisão</span>'}`;
-const rcard=r=>`<button class="rc" data-r="${r.id}" aria-current="${rsel==r.id}">${dish(r,120)}<div class="in">${rtags(r)}${r.mine?(v=>` <span class="pill ${v}" style="font-size:12px"><i class="dot ${v}"></i>${W[v]}</span>`)(recVerdict(r)):''}<h3>${esc(r.n)}</h3><div class="rmeta"><span>${r.t}</span><span>${r.p}</span>${RAT[r.id]?.up?`<span>${RAT[r.id].up} ${RAT[r.id].up==1?'deu certo':'deram certo'}</span>`:''}</div></div></button>`;
+const rtags=r=>`<span class="tag">${C[r.c]}</span>${r.mine?' <span class="tag">Privada</span>':r.reviewed?'':' <span class="tag mu">Em revisão</span>'}`;
+const rcard=r=>`<button class="rc" data-r="${r.id}" aria-current="${rsel==r.id}">${dish(r,120)}<div class="in">${rtags(r)}${r.mine?(v=>` <span class="pill ${v} fs13"><i class="dot ${v}"></i>${W[v]}</span>`)(recVerdict(r)):''}<h3>${esc(r.n)}</h3><div class="rmeta"><span>${r.t}</span><span>${r.p}</span>${RAT[r.id]?.up?`<span>${RAT[r.id].up} ${RAT[r.id].up==1?'deu certo':'deram certo'}</span>`:''}</div></div></button>`;
 const recipeHTML=r=>{
  const v=r.mine?recVerdict(r):null;
  return `${dish(r,150)}<div class="recipe">${rtags(r)}<h2>${esc(r.n)}</h2><div class="rmeta"><span>${esc(r.t)}</span><span>${esc(r.p)}</span></div>`+
- (v&&v!='ok'?`<p class="warnbox ${v}" style="margin-top:14px">${v=='no'?'<b>Tem leite.</b> O verificador encontrou leite ou derivado nos ingredientes.':'<b>Confira os ingredientes.</b> Algum deles pode ter leite, dependendo da marca.'}</p>`:'')+
+ (v&&v!='ok'?`<p class="warnbox ${v} mt-16">${v=='no'?'<b>Tem leite.</b> O verificador encontrou leite ou derivado nos ingredientes.':'<b>Confira os ingredientes.</b> Algum deles pode ter leite, dependendo da marca.'}</p>`:'')+
  `<h3>Ingredientes</h3><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`+
  (r.m.length?`<h3>Modo de preparo</h3><ol>${r.m.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'')+
  (r.d?`<p class="note"><b>${r.mine?'Observações.':'Dica APLV.'}</b> ${esc(r.d)}</p>`:'')+
@@ -1405,7 +1695,7 @@ function rlist(){
  const q=norm($('#rq').value.trim());
  const rs=REC.filter(r=>(rcat=='all'||(rcat=='mine'?r.mine:r.c==rcat))&&(!q||norm(r.n+' '+r.i.join(' ')).includes(q)));
  $('#rlist').innerHTML=rs.map(rcard).join('');$('#rnone').hidden=rs.length>0;
- $('#rnone').innerHTML=rcat=='mine'?(me?'Você ainda não guardou receitas. Toque em “Nova receita” para guardar a primeira.':'Entre na sua conta, na aba Perfil, para guardar e ver suas receitas.'):'Nenhuma receita com esse nome. Tente um ingrediente, como “coco” ou “frango”.';
+ $('#rnone').innerHTML=rcat=='mine'?(me?'<svg aria-hidden="true"><use href="#i-pot"/></svg><span>Você ainda não guardou receitas. Toque em “Nova receita” para guardar a primeira.</span>':'<svg aria-hidden="true"><use href="#i-user"/></svg><span><a href="#entrar">Entre na sua conta</a> para guardar e ver suas receitas.</span>'):'<svg aria-hidden="true"><use href="#i-search"/></svg><span>Nenhuma receita com esse nome. Tente um ingrediente, como “coco” ou “frango”.</span>';
  if(mqTab.matches&&rs[0]){const keep=rsel&&rs.some(r=>r.id==rsel);showRec(keep?rsel:rs[0].id,true)}
 }
 function showRec(id,quiet){
@@ -1424,30 +1714,67 @@ mqPhone.addEventListener('change',()=>{if(!mqPhone.matches)closeSheet()});
 
 /* ================= início ================= */
 const now=new Date(),dayN=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
-function renderToday(){const pub=REC.filter(r=>!r.mine);if(pub.length)$('#today').innerHTML=`<div class="recipes" style="grid-template-columns:minmax(0,1fr)">${rcard(pub[dayN%pub.length])}</div>`}
+function renderToday(){const pub=REC.filter(r=>!r.mine);if(pub.length)$('#today').innerHTML=`<div class="recipes one-col">${rcard(pub[dayN%pub.length])}</div>`}
 renderToday();
 $('#ex').innerHTML=['Danix morango','Salsicha','Bebida de aveia','Requeijão'].map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join('');
 $('#ex').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)doSearch(b.dataset.w)});
 
 /* ================= perfil ================= */
 $('#nm').value=S.nome;$('#o-may').checked=S.may;$('#o-lac').checked=S.lac;
-function saveP(){S.nome=$('#nm').value;S.may=$('#o-may').checked;S.lac=$('#o-lac').checked;store.set('perfil',S);renderHist();if(results.length)renderResults();if(current&&current!=='label')renderProduct(current)}
+function saveP(){S.nome=$('#nm').value;S.may=$('#o-may').checked;S.lac=$('#o-lac').checked;store.set('perfil',S);store.set('perfil-at',Date.now());pushProfile();renderHist();if(results.length)renderResults();if(current&&current!=='label')renderProduct(current)}
 for(const id of ['#nm','#o-may','#o-lac'])$(id).addEventListener(id=='#nm'?'input':'change',saveP);
-$('#clrh').addEventListener('click',()=>{H=[];store.set('hist',H);renderHist()});
+$('#clrh').addEventListener('click',()=>{
+ if(!H.length){toast('O histórico já está vazio.');return}
+ const old=H;H=[];store.set('hist',H);renderHist();if(me)api('/history',{method:'DELETE'}).catch(e=>console.warn(e));
+ toast('Histórico apagado.',{action:'Desfazer',onAction:()=>{H=old;store.set('hist',H);renderHist();pushHist()}});
+});
 
 /* ================= navegação ================= */
-const VIEWS=['inicio','produtos','receitas','perfil'];
-function route(){
- const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
+const VIEWS=['inicio','produtos','receitas','perfil','entrar'],ORDER={inicio:0,produtos:1,receitas:2,perfil:3,entrar:4};
+const reduceMo=matchMedia('(prefers-reduced-motion: reduce)'),SCR={};let curV=null;
+if(document.startViewTransition)document.documentElement.classList.add('vt');
+function moveInd(){
+ const nav=$('.nav'),ind=$('.navind'),b=$('.nav [aria-current=page]');
+ if(!b||!b.offsetParent){ind.style.opacity=0;return}
+ const n=nav.getBoundingClientRect();let r=b.getBoundingClientRect();
+ if(mqPhone.matches){const i=b.firstElementChild.getBoundingClientRect();r={left:i.left+i.width/2-30,top:i.top+i.height/2-15,width:60,height:30}}
+ ind.style.cssText=`opacity:1;width:${r.width}px;height:${r.height}px;transform:translate(${r.left-n.left-nav.clientLeft}px,${r.top-n.top-nav.clientTop}px)`;
+}
+function applyView(v){
  for(const x of VIEWS)$('#v-'+x).hidden=x!=v;
  document.body.dataset.view=v;
  for(const b of $$('.nav [data-go]'))b.dataset.go==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
  if(v!='produtos')closeSheet();
  if(v=='receitas')rlist();
+ moveInd();
 }
-function go(v){if(location.hash=='#'+v)route();else location.hash=v;window.scrollTo(0,0)}
-for(const b of $$('[data-go]'))b.addEventListener('click',()=>go(b.dataset.go));
+function route(){
+ let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
+ if(v=='entrar'&&me){history.replaceState(null,'','#perfil');v='perfil'}
+ if(v==curV){applyView(v);return}
+ const prev=curV;if(prev)SCR[prev]=scrollY;curV=v;
+ if(v=='entrar'){if(prev&&prev!='entrar')sessionStorage.setItem('aplsafe-back',prev);setAuthMode(authMode)}
+ else $('#anote').textContent='Escolha como prefere entrar.';
+ const done=()=>{applyView(v);window.scrollTo(0,SCR[v]||0)};
+ if(!prev||reduceMo.matches){done();return}
+ const d=ORDER[v]-ORDER[prev];
+ if(document.startViewTransition){document.documentElement.dataset.dir=v=='entrar'||prev=='entrar'?'none':d>0?'fwd':'back';document.startViewTransition(done)}
+ else{done();const sec=$('#v-'+v);sec.classList.remove('enter');void sec.offsetWidth;sec.classList.add('enter')}
+}
+function go(v){if(location.hash=='#'+v){route();window.scrollTo({top:0,behavior:reduceMo.matches?'auto':'smooth'})}else location.hash=v}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 addEventListener('hashchange',route);
+addEventListener('resize',()=>requestAnimationFrame(moveInd));
+document.fonts?.ready.then(moveInd);
+
+/* diálogos entram e saem com animação */
+{const P=HTMLDialogElement.prototype,close=P.close,show=P.showModal;
+ P.close=function(v){if(!this.open||reduceMo.matches)return close.call(this,v);if(this._cl)return;this.classList.add('closing');this._cl=setTimeout(()=>{this._cl=0;this.classList.remove('closing');close.call(this,v)},150)};
+ P.showModal=function(){if(this._cl){clearTimeout(this._cl);this._cl=0;this.classList.remove('closing');return}return show.call(this)};
+ for(const d of $$('dialog'))d.addEventListener('cancel',e=>{e.preventDefault();d.close()});
+}
+/* tablet: o painel de resultado só divide a tela quando há resultado */
+new MutationObserver(()=>$('.pv').classList.toggle('has-detail',!$('#detail .detail-empty'))).observe($('#detail'),{childList:true});
 
 $('#txt').value=store.get('txt','');
 showEmpty();renderHist();renderSaved();renderAlerts();rlist();route();initSession();netUI();renderInstall();
