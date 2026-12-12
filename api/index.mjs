@@ -18,18 +18,23 @@
 //   PUT    /profile            salva o perfil {name, may, lac, other, card_note} (other = outras alergias, só avisos)
 //   PUT    /history            troca as últimas consultas {items: [{ref, name, lv, at}]} (até 20)
 //   DELETE /history            apaga as últimas consultas
-//   GET    /me                 {admin, share} do usuário logado
+//   GET    /me                 {admin} do usuário logado
 //   GET    /rules              última versão publicada das regras do verificador {version, published_at, rules}
 //   GET    /rules/history      versões publicadas (admin)
 //   POST   /rules              publica nova versão {rules, note} (admin)
 //   GET    /rules/tests        rótulos de teste (admin)
 //   POST   /rules/tests        adiciona rótulo de teste {name, text, expected} (admin)
 //   DELETE /rules/tests/:id    apaga rótulo de teste (admin)
-//   GET    /share              com quem a lista e o perfil são compartilhados
-//   POST   /share/invite       cria um convite de 6 letras (vale 7 dias)
-//   POST   /share/join         entra na lista de outra pessoa {code}
-//   DELETE /share              sai do compartilhamento (dono: desfaz com todos)
-// Lista compartilhada: quem entra num convite passa a usar os salvos e o perfil do dono (conta "efetiva").
+//   GET    /lists              listas do usuário (as dele e as que entrou por convite, no prazo), com itens e pessoas
+//                               (na 1ª vez cria "Lista de compras" com o que estava na lista antiga)
+//   POST   /lists              cria lista {name}
+//   PUT    /lists/:id          renomeia {name} (dono)          DELETE /lists/:id  apaga (dono)
+//   PUT    /lists/:id/items/:code   põe/atualiza item {name, brand, image, verdict, checked, added_by}
+//   DELETE /lists/:id/items/:code   tira item          POST /lists/:id/clear-checked  tira os comprados
+//   POST   /lists/:id/invite   convite de 6 letras (vale 7 dias) {days: 1|7|30|null = prazo do acesso} (dono)
+//   POST   /lists/join         entra numa lista {code}
+//   DELETE /lists/:id/members/:uid  dono tira a pessoa; uid "me" = sair da lista
+// Cada lista mostra os vereditos com o rigor de quem a criou (may/lac vêm no GET). Perfil e "Já compramos" são de cada um.
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://aplsafe.netlify.app').split(',');
 const CATS = new Set(['doce', 'salgado', 'cafe']);
 const OTHER = new Set(['trigo', 'ovo', 'soja', 'amendoim', 'castanhas', 'peixe', 'crustaceos', 'latex']);
@@ -277,7 +282,7 @@ const VERD = new Set(['ok', 'wa', 'no', 'nd']);
 async function saved(req, url) {
   const me = await userFrom(req);
   if (!me) return json(req, { error: 'Entre na sua conta para sincronizar seus produtos.' }, 401);
-  const user = await owner(me);
+  const user = me;
   const path = url.pathname.replace(/\/$/, '');
   if (req.method === 'GET' && path === '/saved') {
     return json(req, { items: await list(`select ${SCOLS} from saved_products where user_id = $1 order by updated_at desc`, [user]) });
@@ -318,8 +323,7 @@ async function profile(req, url) {
   const me = await userFrom(req);
   if (!me) return json(req, { error: 'Entre na sua conta para sincronizar o perfil.' }, 401);
   const path = url.pathname.replace(/\/$/, '');
-  // o perfil (nome e rigor de quem tem APLV) é o do dono da lista compartilhada; o histórico é de cada um
-  const user = path === '/profile' ? await owner(me) : me;
+  const user = me;
   if (path === '/profile' && req.method === 'GET') {
     const p = await list(`select allergic_name as name, may_contain_unsafe as may, lactose_unsafe as lac, other_allergens as other, card_note, updated_at from profiles where user_id = $1`, [user]);
     const h = await list(`select ref, name, verdict as lv, (extract(epoch from checked_at) * 1000)::bigint as at from history where user_id = $1 order by checked_at desc limit 20`, [me]);
@@ -358,52 +362,130 @@ async function profile(req, url) {
   return json(req, { error: 'Rota não encontrada.' }, 404);
 }
 
-/* ---------- conta efetiva (lista compartilhada) ---------- */
-async function owner(user) {
-  const r = await sql(`select owner_id from shares where member_id = $1`, [user]);
-  return r.length ? r[0].owner_id : user;
-}
 async function isAdmin(user) {
   return !!user && (await sql(`select 1 from admins where user_id = $1`, [user])).length > 0;
 }
-async function shareInfo(user) {
-  const asMember = await list(`select s.owner_id, u.name from shares s left join neon_auth."user" u on u.id::text = s.owner_id where s.member_id = $1`, [user]);
-  if (asMember.length) return { role: 'member', with: [asMember[0].name || 'Dono da lista'] };
-  const mem = await list(`select u.name from shares s left join neon_auth."user" u on u.id::text = s.member_id where s.owner_id = $1 order by s.created_at`, [user]);
-  return mem.length ? { role: 'owner', with: mem.map((m) => m.name || 'Sem nome') } : { role: null, with: [] };
-}
+
+/* ---------- listas de compras (várias, cada uma com convite e prazo) ---------- */
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-async function share(req, url) {
+const ICOLS = `code, name, brand, image, verdict, checked, added_by, updated_at`;
+// quem pode mexer numa lista: o dono ou quem entrou por convite e ainda está no prazo
+async function access(user, id) {
+  const r = await sql(
+    `select l.owner_id = $2 as own from shopping_lists l where l.id = $1 and (l.owner_id = $2 or exists (
+       select 1 from list_members m where m.list_id = l.id and m.user_id = $2 and (m.expires_at is null or m.expires_at > now())))`, [id, user]);
+  return r.length ? (r[0].own ? 'owner' : 'member') : null;
+}
+async function allLists(user) {
+  return list(
+    `select l.id, l.name, l.owner_id = $1 as mine, coalesce(ou.name, 'Sem nome') as owner_name,
+       coalesce(p.may_contain_unsafe, false) as may, coalesce(p.lactose_unsafe, true) as lac, p.allergic_name as for_name,
+       (select m.expires_at from list_members m where m.list_id = l.id and m.user_id = $1) as my_expires,
+       (select coalesce(json_agg(json_build_object('id', case when l.owner_id = $1 then m.user_id end, 'name', coalesce(u.name, 'Sem nome'), 'expires_at', m.expires_at) order by m.added_at), '[]'::json)
+          from list_members m left join neon_auth."user" u on u.id::text = m.user_id
+          where m.list_id = l.id and (m.expires_at is null or m.expires_at > now())) as members,
+       (select coalesce(json_agg(i order by i.checked, i.updated_at desc), '[]'::json)
+          from (select ${ICOLS} from list_items where list_id = l.id) i) as items,
+       l.updated_at
+     from shopping_lists l
+       left join neon_auth."user" ou on ou.id::text = l.owner_id
+       left join profiles p on p.user_id = l.owner_id
+     where l.owner_id = $1 or exists (select 1 from list_members m where m.list_id = l.id and m.user_id = $1 and (m.expires_at is null or m.expires_at > now()))
+     order by l.owner_id <> $1, l.created_at`, [user]);
+}
+async function lists(req, url) {
   const user = await userFrom(req);
-  if (!user) return json(req, { error: 'Entre na sua conta para compartilhar a lista.' }, 401);
+  if (!user) return json(req, { error: 'Entre na sua conta para usar listas na nuvem.' }, 401);
   const path = url.pathname.replace(/\/$/, '');
-  if (path === '/share' && req.method === 'GET') return json(req, { share: await shareInfo(user) });
-  if (path === '/share/invite' && req.method === 'POST') {
-    if ((await owner(user)) !== user) return json(req, { error: 'Você já usa a lista de outra pessoa. Saia dela para criar um convite.' }, 400);
-    const code = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => ABC[b % ABC.length]).join('');
-    await sql(`delete from share_invites where owner_id = $1 or expires_at < now()`, [user]);
-    await sql(`insert into share_invites (code, owner_id, expires_at) values ($1, $2, now() + interval '7 days')`, [code, user]);
-    return json(req, { code, expires_days: 7 }, 201);
+  const body = async () => req.json().catch(() => ({}));
+  if (path === '/lists' && req.method === 'GET') {
+    if (!(await sql(`select 1 from shopping_lists where owner_id = $1 limit 1`, [user])).length) {
+      // primeira vez: cria a lista padrão e traz o que estava na lista antiga (saved_products.in_list)
+      const [{ id }] = await sql(`insert into shopping_lists (owner_id, name) values ($1, 'Lista de compras') returning id`, [user]);
+      await sql(`insert into list_items (list_id, code, name, brand, image, verdict, checked, added_by, updated_at)
+        select $2, code, name, brand, image, verdict, checked, added_by, updated_at from saved_products where user_id = $1 and in_list
+        on conflict do nothing`, [user, id]);
+      await sql(`update saved_products set in_list = false, checked = false, favorite = true where user_id = $1 and in_list`, [user]);
+    }
+    return json(req, { lists: await allLists(user) });
   }
-  if (path === '/share/join' && req.method === 'POST') {
-    const b = await req.json().catch(() => ({}));
-    const code = str(b.code, 12).toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const inv = await sql(`select owner_id from share_invites where code = $1 and expires_at > now()`, [code]);
+  if (path === '/lists' && req.method === 'POST') {
+    const name = str((await body()).name, 60);
+    if (!name) return json(req, { error: 'Dê um nome para a lista.' }, 400);
+    const [{ n }] = await sql(`select count(*)::int as n from shopping_lists where owner_id = $1`, [user]);
+    if (n >= 20) return json(req, { error: 'Limite de 20 listas atingido.' }, 400);
+    const [{ id }] = await sql(`insert into shopping_lists (owner_id, name) values ($1, $2) returning id`, [user, name]);
+    return json(req, { id: Number(id), lists: await allLists(user) }, 201);
+  }
+  if (path === '/lists/join' && req.method === 'POST') {
+    const code = str((await body()).code, 12).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const inv = await sql(`select i.list_id, i.access_days, l.owner_id from list_invites i join shopping_lists l on l.id = i.list_id where i.code = $1 and i.expires_at > now()`, [code]);
     if (!inv.length) return json(req, { error: 'Convite não encontrado ou vencido. Peça um novo.' }, 404);
-    const own = inv[0].owner_id;
-    if (own === user) return json(req, { error: 'Esse convite é seu. Mande para a outra pessoa.' }, 400);
-    if ((await sql(`select 1 from shares where owner_id = $1`, [user])).length) return json(req, { error: 'Outras pessoas já usam a sua lista. Desfaça o compartilhamento antes de entrar em outra.' }, 400);
-    // o que a pessoa já tinha salvo vai junto para a lista compartilhada
-    await sql(`insert into saved_products (user_id, code, name, brand, image, verdict, favorite, in_list, checked, fingerprint, alert, added_by)
-      select $2, code, name, brand, image, verdict, favorite, in_list, checked, fingerprint, alert, added_by from saved_products where user_id = $1
-      on conflict (user_id, code) do update set in_list = saved_products.in_list or excluded.in_list, favorite = saved_products.favorite or excluded.favorite, updated_at = now()`, [user, own]);
-    await sql(`insert into shares (owner_id, member_id) values ($1, $2) on conflict (member_id) do update set owner_id = excluded.owner_id, created_at = now()`, [own, user]);
-    return json(req, { share: await shareInfo(user) });
+    const { list_id, access_days, owner_id } = inv[0];
+    if (owner_id === user) return json(req, { error: 'Essa lista é sua. Mande o convite para a outra pessoa.' }, 400);
+    await sql(`insert into list_members (list_id, user_id, expires_at) values ($1, $2, case when $3::int is null then null else now() + make_interval(days => $3::int) end)
+      on conflict (list_id, user_id) do update set expires_at = excluded.expires_at, added_at = now()`, [list_id, user, access_days]);
+    return json(req, { id: Number(list_id), lists: await allLists(user) });
   }
-  if (path === '/share' && req.method === 'DELETE') {
-    await sql(`delete from shares where member_id = $1 or owner_id = $1`, [user]);
-    await sql(`delete from share_invites where owner_id = $1`, [user]);
-    return json(req, { share: { role: null, with: [] } });
+  const m = path.match(/^\/lists\/(\d{1,12})(?:\/(items|members|invite|clear-checked)(?:\/([A-Za-z0-9-]{1,64}))?)?$/);
+  if (!m) return json(req, { error: 'Rota não encontrada.' }, 404);
+  const id = Number(m[1]), sub = m[2], arg = m[3];
+  const role = await access(user, id);
+  if (!role) return json(req, { error: 'Lista não encontrada ou o seu acesso venceu.' }, 404);
+  const ownerOnly = () => json(req, { error: 'Só quem criou a lista pode fazer isso.' }, 403);
+  if (!sub && req.method === 'PUT') {
+    if (role !== 'owner') return ownerOnly();
+    const name = str((await body()).name, 60);
+    if (!name) return json(req, { error: 'Dê um nome para a lista.' }, 400);
+    await sql(`update shopping_lists set name = $2, updated_at = now() where id = $1`, [id, name]);
+    return json(req, { ok: true });
+  }
+  if (!sub && req.method === 'DELETE') {
+    if (role !== 'owner') return ownerOnly();
+    await sql(`delete from shopping_lists where id = $1`, [id]);
+    return json(req, { ok: true });
+  }
+  if (sub === 'items' && arg && CODE.test(arg) && req.method === 'PUT') {
+    const b = await body();
+    const name = str(b.name, 200) || 'Produto sem nome';
+    const verdict = VERD.has(b.verdict) ? b.verdict : 'nd';
+    const image = /^https:\/\/[a-z0-9.-]*openfoodfacts\.org\//.test(b.image || '') ? str(b.image, 500) : null;
+    const [{ n }] = await sql(`select count(*)::int as n from list_items where list_id = $1`, [id]);
+    if (n >= 300) return json(req, { error: 'Limite de 300 produtos na lista.' }, 400);
+    const out = await list(
+      `insert into list_items (list_id, code, name, brand, image, verdict, checked, added_by) values ($1,$2,$3,$4,$5,$6,$7,$8)
+       on conflict (list_id, code) do update set name = excluded.name, brand = excluded.brand, image = coalesce(excluded.image, list_items.image),
+         verdict = excluded.verdict, checked = excluded.checked, added_by = coalesce(list_items.added_by, excluded.added_by), updated_at = now()
+       returning ${ICOLS}`,
+      [id, arg, name, str(b.brand, 200) || null, image, verdict, !!b.checked, str(b.added_by, 60) || null]);
+    await sql(`update shopping_lists set updated_at = now() where id = $1`, [id]);
+    return json(req, { item: out[0] });
+  }
+  if (sub === 'items' && arg && req.method === 'DELETE') {
+    await sql(`delete from list_items where list_id = $1 and code = $2`, [id, arg]);
+    return json(req, { ok: true });
+  }
+  if (sub === 'clear-checked' && req.method === 'POST') {
+    await sql(`delete from list_items where list_id = $1 and checked`, [id]);
+    return json(req, { ok: true });
+  }
+  if (sub === 'invite' && req.method === 'POST') {
+    if (role !== 'owner') return ownerOnly();
+    const d = (await body()).days;
+    const days = [1, 7, 30].includes(d) ? d : null;
+    const code = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => ABC[b % ABC.length]).join('');
+    await sql(`delete from list_invites where list_id = $1 or expires_at < now()`, [id]);
+    await sql(`insert into list_invites (code, list_id, access_days, expires_at) values ($1, $2, $3, now() + interval '7 days')`, [code, id, days]);
+    return json(req, { code, days, invite_days: 7 }, 201);
+  }
+  if (sub === 'members' && arg && req.method === 'DELETE') {
+    // "me" = sair da lista; outro id = o dono tirando a pessoa
+    const who = arg === 'me' ? user : arg;
+    if (who !== user && role !== 'owner') return ownerOnly();
+    if (who === user && role === 'owner') return json(req, { error: 'Você criou esta lista. Apague a lista em vez de sair.' }, 400);
+    await sql(`delete from list_members where list_id = $1 and user_id = $2`, [id, who]);
+    if (who !== user) await sql(`delete from list_invites where list_id = $1`, [id]);
+    return json(req, { ok: true });
   }
   return json(req, { error: 'Rota não encontrada.' }, 404);
 }
@@ -525,11 +607,11 @@ export default {
       if (url.pathname.replace(/\/$/, '') === '/ratings') return await ratings(req, url);
       if (/^\/(profile|history)\/?$/.test(url.pathname)) return await profile(req, url);
       if (url.pathname.startsWith('/rules')) return await rules(req, url);
-      if (url.pathname.startsWith('/share')) return await share(req, url);
+      if (url.pathname.startsWith('/lists')) return await lists(req, url);
       if (url.pathname.replace(/\/$/, '') === '/me') {
         const u = await userFrom(req);
         if (!u) return json(req, { error: 'Entre na sua conta.' }, 401);
-        return json(req, { admin: await isAdmin(u), share: await shareInfo(u) });
+        return json(req, { admin: await isAdmin(u) });
       }
       if (!m) return json(req, { error: 'Rota não encontrada.' }, 404);
       const id = m[1] ? Number(m[1]) : null;

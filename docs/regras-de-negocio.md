@@ -101,10 +101,10 @@ A tabela abaixo é a versão 1 das regras. A versão em uso fica no banco e pode
 
 ## 5. Salvos
 
-**RN18.** Um produto salvo está na lista, em "Já compramos", ou os dois (no banco: `in_list` e `favorite`). Pôr na lista marca os dois. Tirar da lista deixa em "Já compramos"; tirar de "Já compramos" apaga.
-**RN18a. Lista compartilhada.** Um convite (6 letras, vale 7 dias) liga uma conta à conta de quem convidou (`shares`). Quem entra passa a usar os salvos e o perfil (nome e rigor de quem tem APLV) do dono; o histórico continua de cada um. Ao entrar, o que a pessoa já tinha salvo vai junto. Quem já tem gente na própria lista não pode entrar em outra. Ao sair, cada um volta para a sua lista de antes. Cada item guarda o primeiro nome de quem pôs (`added_by`).
+**RN18.** Listas de compras e "Já compramos" são separados. Pôr um produto numa lista também o põe em "Já compramos" (que é de cada pessoa e serve para o alerta de mudança). Tirar da lista não mexe em "Já compramos".
+**RN18a. Lista compartilhada.** Compartilha-se uma lista de cada vez, nunca o perfil. O convite (6 letras) vale 7 dias e leva o prazo de acesso escolhido pelo dono (1 dia, 1 semana, 1 mês ou sem prazo), contado a partir da entrada. Quando o prazo vence, a lista some para a pessoa. O dono pode tirar alguém a qualquer hora (isso também cancela o convite aberto). Só o dono renomeia, apaga e convida. Os vereditos da lista seguem o rigor de quem a criou. Cada item guarda o primeiro nome de quem pôs (`added_by`). Sem login, as listas ficam só no aparelho e sobem para a conta no primeiro login.
 **RN19.** "Comprado" só existe para item na lista. Tirar da lista desmarca o comprado.
-**RN20.** "Tirar os comprados" tira da lista os itens marcados; os que não são favoritos somem.
+**RN20.** "Tirar os comprados" tira da lista os itens marcados; eles continuam em "Já compramos".
 **RN21.** Sincronização: ao entrar ou voltar a ficar online, o app envia as remoções pendentes, baixa os salvos da conta e, para cada produto, fica com a versão de data de atualização mais recente (a do aparelho ou a do servidor).
 **RN22.** Limite de 1.000 produtos salvos por conta. A imagem só é aceita se vier de um endereço `https://...openfoodfacts.org/`.
 
