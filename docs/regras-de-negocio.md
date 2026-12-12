@@ -71,6 +71,10 @@
 **RN14.** Limite de 40 envios por pessoa em 24 horas.
 **RN15.** Código de 8 a 14 dígitos; texto entre 3 e 4.000 caracteres; nome do produto até 200.
 **RN16.** O texto enviado só é usado quando a base do Open Food Facts não tem ingredientes. Ele sempre vem com o aviso "foram lidos de uma foto e podem ter erros".
+**RN17a.** Câmera guiada: ao tocar em "Fotografar o rótulo" a câmera abre direto, com uma moldura para a lista de ingredientes e a frase "ALÉRGICOS". Só a área da moldura (com uma pequena folga) é lida e guardada. Se o produto veio do scanner e não tem ingredientes em lugar nenhum, a câmera abre sozinha logo depois do resultado, com "Agora não" para voltar. Sem câmera ao vivo, volta para os botões de foto e galeria.
+**RN17b.** Se o texto lido não tiver "ALÉRGICOS", o app avisa e sugere fotografar de novo incluindo o aviso, que é onde aparece "contém leite" ou "pode conter leite".
+**RN17c.** Envio ao Open Food Facts: só aparece com conta, para produtos sem ingredientes no OFF, e quando a função tem a conta do app configurada. Vem desmarcado da primeira vez (o app lembra a escolha) e só fica ativo se o compartilhamento no APLsafe estiver marcado. O texto enviado é o que a pessoa revisou. Foto e texto ficam públicos no OFF com licença livre, sem o nome da pessoa. Falha no envio ao OFF não impede guardar no APLsafe.
+**RN17d.** A foto vai em JPEG de até 1.600 px no lado maior e fica guardada junto com o texto (`label_texts.photo`), com o resultado do envio (`off_status`: sent, error; `off_at`).
 **RN17.** O OCR descarta o que vem antes de "Ingredientes:" quando encontra essa palavra, junta linhas quebradas e reduz a imagem a no máximo 2.400 px antes de ler. Menos de 10 caracteres lidos = pede outra foto.
 
 ## 5. Salvos
