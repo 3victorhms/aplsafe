@@ -48,7 +48,11 @@ async function sql(query, params = []) {
 }
 const COLS = `id, title, category, time_text, yield_text, ingredients, steps, tip, reviewed, owner_id is not null as mine, updated_at`;
 async function list(q, params) {
-  const rows = await sql(`select coalesce(json_agg(r), '[]'::json)::text as data from (${q}) r`, params);
+  // insert/update/delete ... returning só podem ficar num WITH, não num subselect
+  const write = /^\s*(insert|update|delete)\b/i.test(q);
+  const rows = await sql(write
+    ? `with r as (${q}) select coalesce(json_agg(r), '[]'::json)::text as data from r`
+    : `select coalesce(json_agg(r), '[]'::json)::text as data from (${q}) r`, params);
   return JSON.parse(rows[0].data);
 }
 
