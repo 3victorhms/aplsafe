@@ -156,13 +156,16 @@ flowchart TD
 
 ## Modelo de dados
 
-Tabelas usadas pela `main`. `user_id`/`owner_id` é o `sub` do token do Neon Auth (texto).
+Tabelas usadas pela `main` (inclui os PRs #2, #3, #4 e #6). `user_id`/`owner_id` é o `sub` do token do Neon Auth (texto).
 
 ```mermaid
 erDiagram
   USUARIO_NEON_AUTH ||--o{ RECIPES : "é dono de (privadas)"
   USUARIO_NEON_AUTH ||--o{ LABEL_TEXTS : envia
   USUARIO_NEON_AUTH ||--o{ SAVED_PRODUCTS : salva
+  USUARIO_NEON_AUTH ||--o| PROFILES : tem
+  USUARIO_NEON_AUTH ||--o{ HISTORY : consulta
+  USUARIO_NEON_AUTH ||--o{ RATINGS : avalia
 
   RECIPES {
     bigint id PK
@@ -185,6 +188,9 @@ erDiagram
     text user_id
     text product_name "até 200"
     text ingredients_text "3 a 4000"
+    text photo "JPEG em base64, opcional"
+    text off_status "sent, error"
+    timestamptz off_at
     timestamptz created_at
     timestamptz updated_at
   }
@@ -198,6 +204,32 @@ erDiagram
     boolean favorite
     boolean in_list
     boolean checked
+    text fingerprint "até 64"
+    text alert "até 300"
+    timestamptz updated_at
+  }
+  PROFILES {
+    text user_id PK
+    text allergic_name "até 80"
+    boolean may_contain_unsafe "padrão false"
+    boolean lactose_unsafe "padrão true"
+    text_array other_allergens "trigo, ovo, soja..."
+    text card_note "até 400"
+    timestamptz updated_at
+  }
+  HISTORY {
+    text user_id PK
+    text ref PK "até 40"
+    text name PK "até 200"
+    text verdict "ok, wa, no, nd"
+    timestamptz checked_at
+  }
+  RATINGS {
+    text user_id PK
+    text kind PK "recipe ou product"
+    text ref PK "até 40"
+    smallint value "1 ou -1"
+    timestamptz created_at
     timestamptz updated_at
   }
 ```
@@ -205,7 +237,7 @@ erDiagram
 Restrições e índices importantes:
 
 - `recipes`: `check (owner_id is null or reviewed = false)`; índice parcial `(owner_id, updated_at desc) where owner_id is not null`.
-- `label_texts`: colunas `photo` (JPEG em base64), `off_status` e `off_at` para a foto e o envio ao Open Food Facts; `unique (code, user_id)`; índices `(code, updated_at desc)` e `(user_id, updated_at desc)`.
+- `label_texts`: `unique (code, user_id)`; índices `(code, updated_at desc)` e `(user_id, updated_at desc)`.
 - `saved_products`: chave `(user_id, code)`; `check (favorite or in_list)`.
 
 O produto em si não é guardado no banco: ele vem sempre do Open Food Facts.
@@ -226,6 +258,13 @@ Base: `https://br-small-bread-avcaszm4-api.compute.c-11.us-east-1.aws.neon.tech`
 | `GET /saved` | sim | `{ items }` |
 | `PUT /saved/:code` | sim | Cria ou atualiza; sem favorito e sem lista, apaga |
 | `POST /saved/clear-checked` | sim | Tira da lista os comprados (existe na API; o app hoje faz isso item a item com `PUT`) |
+| `GET /ratings?kind=recipe` | opcional | Totais de todas as receitas e, com login, o voto da pessoa |
+| `GET /ratings?kind=product&ref=X` | opcional | Totais de um produto e, com login, o voto da pessoa |
+| `PUT /ratings` | sim | `{kind, ref, value: 1, -1 ou 0}`; 0 apaga o voto |
+| `GET /profile` | sim | Perfil (nome, rigor, outras alergias, recado do cartão) e as 20 últimas consultas |
+| `PUT /profile` | sim | Salva o perfil `{name, may, lac, other, card_note}` |
+| `PUT /history` | sim | Troca as últimas consultas `{items: [{ref, name, lv, at}]}` (até 20) |
+| `DELETE /history` | sim | Apaga as últimas consultas |
 
 Erros: `400` validação, `401` sem login, `404` rota ou receita não encontrada, `405` método, `429` limite, `500` erro genérico. Corpo sempre `{ error: "mensagem em português" }`.
 

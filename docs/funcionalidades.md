@@ -20,7 +20,10 @@ Legenda da coluna **Conta**: "não" funciona sem login; "opcional" funciona sem 
 | F08b | Enviar ao Open Food Facts | Janela do OCR | sim | Opcional, com consentimento: manda a foto e o texto revisado à base aberta, para o produto deixar de ficar sem dados para todo mundo. |
 | F09 | Produto fora da base | Resultado "Produto não encontrado" | não | Oferece fotografar, colar o rótulo ou cadastrar no Open Food Facts. Se alguém já enviou o texto, o produto aparece com esse texto. |
 | F10 | Termos que indicam leite | Produtos | não | Tabela de consulta: caseína, soro, lactoalbumina, lactoglobulina, lactoferrina, manteiga/ghee, nata, composto lácteo, sólidos lácteos, lactose, "zero lactose", "pode conter". |
-| F11 | Últimas consultas | Início, Produtos, Perfil | não | As 8 últimas consultas com o veredito, guardadas só no aparelho. Pode ser apagado no Perfil. |
+| F11 | Últimas consultas | Início, Produtos, Perfil | não | As 8 últimas consultas com o veredito. Sem conta ficam no aparelho; com conta, as 20 últimas são sincronizadas (`/history`). Pode ser apagado no Perfil. |
+| F11a | Opções seguras parecidas | Resultado Não seguro ou Atenção | não | Busca produtos do Brasil na mesma categoria do Open Food Facts que o verificador considera seguros. |
+| F11b | Relatos sobre o produto | Resultado do produto | sim | "Consumimos sem reação" / "Tivemos reação", um voto por pessoa, com os totais. |
+| F11c | Aviso de outras alergias | Resultado do produto | não | Se o Perfil tiver outras alergias marcadas, uma faixa abaixo do veredito avisa quando o produto as contém. Nunca muda o veredito do leite. |
 
 ## Salvos: favoritos e lista de compras
 
@@ -31,6 +34,7 @@ Legenda da coluna **Conta**: "não" funciona sem login; "opcional" funciona sem 
 | F14 | Marcar como comprado e "Tirar os comprados" | opcional | Itens marcados vão para o fim da lista. |
 | F15 | Sincronizar entre aparelhos | sim | Sem conta, tudo fica no aparelho. Ao entrar, o que estava no aparelho é enviado e mesclado com a conta. |
 | F16 | Veredito salvo atualizado | opcional | Ao reabrir um produto salvo, o veredito e o nome guardados são atualizados se mudaram. |
+| F16a | Alerta de mudança nos favoritos | opcional | Guarda uma impressão digital dos ingredientes e alérgenos de cada favorito e reconfere até 4 por dia. Se a receita do produto piorou, mostra um alerta no item. |
 
 ## Receitas
 
@@ -39,15 +43,18 @@ Legenda da coluna **Conta**: "não" funciona sem login; "opcional" funciona sem 
 | F17 | Coletânea de receitas sem leite | não | Filtros Todas, Doces, Salgados, Café da manhã e Minhas receitas; busca por nome ou ingrediente. Receitas ainda não revisadas têm a etiqueta "Em revisão". |
 | F18 | Receita do dia | não | No Início, uma receita pública diferente a cada dia do ano. |
 | F19 | Receitas privadas | sim | Criar, editar e apagar (apagar pede um segundo toque). Campos: nome, tipo, tempo, rendimento, ingredientes, modo de preparo, observações. Etiqueta "Privada". |
+| F20a | Relatos das receitas | sim | "Fiz e deu certo" / "Não deu certo", um voto por pessoa, com os totais no cartão. Filtro por outras alergias do Perfil. |
 | F20 | Aviso de leite na receita | sim | Ao guardar, o verificador lê os ingredientes. Se achar leite ou ponto de atenção, avisa e pede confirmação ("Guardar assim mesmo"). A receita privada mostra o veredito no cartão. |
 
 ## Perfil e conta
 
 | # | Funcionalidade | Conta | Detalhes |
 | --- | --- | --- | --- |
-| F21 | Nome de quem tem APLV | não | Guardado no aparelho. |
+| F21 | Nome de quem tem APLV | não | Guardado no aparelho e, com conta, no perfil (`/profile`). |
 | F22 | Nível de rigor | não | "Tratar 'pode conter leite' como não seguro" (desligado por padrão) e "Tratar lactose como não seguro" (ligado por padrão). Mudar reavalia na hora os resultados na tela. |
-| F23 | Criar conta e entrar | — | E-mail e senha (mínimo 8 caracteres), pelo Neon Auth. Sem confirmação de e-mail. |
+| F22a | Outras alergias | não | Trigo, ovo, soja, amendoim, castanhas, peixe, crustáceos e látex. Só geram avisos secundários; o app continua focado no leite. |
+| F22b | Cartão de alergia | não | Em português, inglês e espanhol, com recado opcional para caso de reação. Imprimir, compartilhar texto ou mostrar em tela cheia. |
+| F23 | Criar conta e entrar | — | Página própria (`#entrar`). E-mail e senha (mínimo 8 caracteres) ou Google, pelo Neon Auth. Apple está pronto no código, mas desligado. Sem confirmação de e-mail. |
 | F24 | Sair da conta | — | Limpa a sessão e o cache de receitas privadas do aparelho. |
 
 ## App instalável e sem internet
