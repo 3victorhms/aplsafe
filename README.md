@@ -31,7 +31,7 @@ Site: https://aplsafe.netlify.app
 ## Infra
 
 - **Front-end**: Netlify, publicando a raiz do repositório (a pasta `api/` não é usada pelo site).
-- **Banco**: Neon Postgres. Tabelas `recipes`, `label_texts`, `saved_products`, `ratings`, `profiles` (nome, rigor e recado do cartão de alergia) e `history` (últimas consultas).
+- **Banco**: Neon Postgres. Tabelas `recipes`, `label_texts`, `saved_products`, `ratings`, `profiles` (nome, rigor, outras alergias e recado do cartão de alergia; a coluna `other_allergens` vem de `alter table profiles add column if not exists other_allergens text[] not null default '{}'`) e `history` (últimas consultas).
 - **Login**: página própria (`#entrar`) com Neon Auth: Google, Apple (desligado até haver credenciais Apple, ver `APPLE_READY` no `index.html`) e e-mail e senha, servido pelo próprio domínio via proxy `/auth/*`.
 - **API**: Neon Function `api`, sem dependências. Usa o `DATABASE_URL` e as variáveis do Neon Auth que o Neon injeta; nenhum segredo fica no repositório.
 
