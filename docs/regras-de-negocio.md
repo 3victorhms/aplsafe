@@ -4,18 +4,40 @@
 
 | Código | Nome | Quando |
 | --- | --- | --- |
-| `ok` | Seguro | Há lista de ingredientes e nenhum termo de leite foi encontrado (ou só falsos alarmes) |
-| `wa` | Atenção | Nenhum leite declarado, mas há ponto a conferir |
-| `no` | Não seguro | Há leite, derivado de leite ou declaração "contém leite" |
-| `nd` | Sem dados | Não há lista de ingredientes para avaliar |
+| `ok` | Sem leite no rótulo | Há lista de ingredientes recente o bastante e nenhum termo de leite foi encontrado (ou só falsos alarmes) |
+| `wa` | Confira o rótulo | Nenhum leite declarado, mas há ponto a conferir, ou o dado é antigo demais (RN02a) |
+| `no` | Tem leite | Há leite, derivado de leite ou declaração "contém leite" |
+| `nd` | Sem rótulo na base | Não há lista de ingredientes para avaliar |
 
-**RN01. O pior vence.** O veredito do produto é o mais grave entre todos os achados: Não seguro > Atenção > Seguro.
+Até dez/2026 os nomes eram Seguro, Atenção, Não seguro e Sem dados. O app só sabe o que o rótulo diz, por isso não usa mais "seguro". Os códigos não mudaram. Cada veredito tem sempre palavra, ícone e cor, nunca só a cor.
 
-**RN02. Sem texto não há Seguro.** Sem lista de ingredientes o resultado é Sem dados, a não ser que a base marque leite como alérgeno (aí é Não seguro).
+**RN01. O pior vence.** O veredito do produto é o mais grave entre todos os achados: Tem leite > Confira o rótulo > Sem leite no rótulo.
+
+**RN02. Sem texto não há "Sem leite no rótulo".** Sem lista de ingredientes o resultado é Sem rótulo na base, a não ser que a base marque leite como alérgeno (aí é Tem leite).
+
+**RN02a. Dado antigo não dá o veredito mais forte.** Cada resultado mostra a fonte do texto e a idade dele. "Sem leite no rótulo" só vale até esta idade; depois cai para "Confira o rótulo", com o aviso "Dado antigo para garantir":
+
+| Fonte | Idade máxima | Idade medida por |
+| --- | --- | --- |
+| Rótulo colado | sempre vale | é de agora |
+| Foto sua do rótulo | 12 meses | `label_texts.updated_at` |
+| Foto de outra pessoa | 6 meses | `label_texts.updated_at` |
+| Base aberta (Open Food Facts) | 6 meses | `last_modified_t` do produto |
+
+"Tem leite" nunca é rebaixado: achar leite já basta. As opções parecidas (F11a) usam o veredito do rótulo sem a idade, e mostram o veredito com a idade em cada item.
+
+**RN02b. Relato de reação vem primeiro.** Se alguém marcou "Tivemos reação" nos últimos 2 anos, o resultado abre com "Houve reação", acima do veredito, mesmo quando o rótulo não lista leite. Relatos mais antigos ficam só na contagem. O veredito do rótulo não muda: o aviso fica em cima dele.
 
 ## 2. Como o texto é lido
 
+A tabela abaixo é a versão 1 das regras. A versão em uso fica no banco e pode mudar sem publicar o app (RN04a).
+
 **RN03. Normalização.** O texto é comparado sem acentos e em minúsculas ("Caseína" = "caseina").
+
+**RN04a. Regras no banco.** A lista de termos fica na tabela `rule_versions`, com versão. O app baixa a última versão publicada (`GET /rules`) ao abrir, guarda no aparelho e mostra o número no resultado ("Regras v2"). Sem internet, usa a última guardada; sem nenhuma, usa a lista embutida no `index.html` (igual à versão 1).
+**RN04b. Testes antes de publicar.** Na página de regras, toda edição roda contra os rótulos de referência (`rule_tests`), com o perfil padrão ("pode conter" = Confira o rótulo, lactose = Tem leite). A tela mostra os que mudariam de resultado e os que falham. Só dá para publicar com todos passando.
+**RN04c. Quem edita.** Só contas na tabela `admins`. Publicar cria uma versão nova; nada é sobrescrito. "Voltar para esta" publica de novo as regras de uma versão antiga.
+**RN04d. Termo novo.** Palavras separadas por vírgula viram uma regra que procura cada uma como palavra inteira, sem acento. Termos "Não é leite" vão para o topo da lista (são apagados antes); os de leite entram antes da regra genérica "Leite".
 
 **RN04. Falsos alarmes primeiro.** As regras rodam numa ordem fixa. Os termos inofensivos são reconhecidos primeiro e "apagados" do texto, para não serem confundidos com leite depois. Exemplo: em "leite de coco", "leite" não dispara a regra de leite.
 
@@ -23,35 +45,35 @@
 
 | Grupo | Exemplos | Veredito |
 | --- | --- | --- |
-| Declaração "não contém leite" | "não contém leite", "não contém lactose", "não contém leite e derivados" | Seguro |
-| Leite vegetal | leite/bebida/creme de coco, amêndoas, aveia, arroz, soja, castanha, caju, amendoim, ervilha; *coconut/oat/almond/soy/rice milk* | Seguro |
-| "Manteiga" vegetal | manteiga de cacau, amendoim, karité, castanha; *cocoa/peanut/shea butter* | Seguro |
-| Lactato | lactato (de cálcio, sódio, potássio, magnésio), lactilato | Seguro |
-| "Pode conter leite" | "pode conter ... leite/lácteos/derivados de leite" | Atenção (*) |
-| Traços de leite | "traços de leite", *may contain ... milk* | Atenção (*) |
-| "Zero lactose" | zero lactose, sem lactose, *lactose free*, baixo teor de lactose, 0% lactose | Atenção |
-| Declara conter leite | "(alérgicos:) contém ... leite/lácteos" | Não seguro |
-| Soro de leite | soro de leite (em pó, concentrado, desmineralizado), permeado de soro, whey, soro lácteo, *suero de leche* | Não seguro |
-| Caseinato | caseinato (de sódio, cálcio, potássio, magnésio), *caseinate* | Não seguro |
-| Caseína | caseína (hidrolisada, micelar), paracaseína, *casein* | Não seguro |
-| Lactoalbumina | (alfa/beta-)lactoalbumina, *lactalbumin* | Não seguro |
-| Lactoglobulina | (beta-)lactoglobulina, *lactoglobulin* | Não seguro |
-| Lactoferrina | lactoferrina | Não seguro |
-| Derivado lácteo | proteína/sólidos/gordura/composto/fermento/cultura/creme/base/farinha de leite ou láctea | Não seguro |
-| Lactose | lactose | Não seguro (**) |
-| Manteiga ou ghee | manteiga (clarificada, desidratada), gordura de manteiga, ghee, *butter, buttermilk, butterfat, mantequilla* | Não seguro |
-| Laticínio | creme de leite, nata, chantilly, doce de leite, leite condensado, requeijão, coalhada, iogurte, kefir, ricota, queijo, cream cheese, muçarela, parmesão, *cheese, yogurt, queso* | Não seguro |
-| Leite | leite (em pó, integral, desnatado, de vaca, UHT, fermentado...), *milk, milk powder, milk solids, leche* | Não seguro |
-| Margarina | margarina, creme vegetal | Atenção |
-| Aroma lácteo | aroma/sabor (natural, artificial) de manteiga, queijo, leite, creme, iogurte | Atenção |
-| Chocolate | chocolate, chocolate ao leite, achocolatado, cobertura sabor chocolate | Atenção |
+| Declaração "não contém leite" | "não contém leite", "não contém lactose", "não contém leite e derivados" | Não é leite |
+| Leite vegetal | leite/bebida/creme de coco, amêndoas, aveia, arroz, soja, castanha, caju, amendoim, ervilha; *coconut/oat/almond/soy/rice milk* | Não é leite |
+| "Manteiga" vegetal | manteiga de cacau, amendoim, karité, castanha; *cocoa/peanut/shea butter* | Não é leite |
+| Lactato | lactato (de cálcio, sódio, potássio, magnésio), lactilato | Não é leite |
+| "Pode conter leite" | "pode conter ... leite/lácteos/derivados de leite" | Confira o rótulo (*) |
+| Traços de leite | "traços de leite", *may contain ... milk* | Confira o rótulo (*) |
+| "Zero lactose" | zero lactose, sem lactose, *lactose free*, baixo teor de lactose, 0% lactose | Confira o rótulo |
+| Declara conter leite | "(alérgicos:) contém ... leite/lácteos" | Tem leite |
+| Soro de leite | soro de leite (em pó, concentrado, desmineralizado), permeado de soro, whey, soro lácteo, *suero de leche* | Tem leite |
+| Caseinato | caseinato (de sódio, cálcio, potássio, magnésio), *caseinate* | Tem leite |
+| Caseína | caseína (hidrolisada, micelar), paracaseína, *casein* | Tem leite |
+| Lactoalbumina | (alfa/beta-)lactoalbumina, *lactalbumin* | Tem leite |
+| Lactoglobulina | (beta-)lactoglobulina, *lactoglobulin* | Tem leite |
+| Lactoferrina | lactoferrina | Tem leite |
+| Derivado lácteo | proteína/sólidos/gordura/composto/fermento/cultura/creme/base/farinha de leite ou láctea | Tem leite |
+| Lactose | lactose | Tem leite (**) |
+| Manteiga ou ghee | manteiga (clarificada, desidratada), gordura de manteiga, ghee, *butter, buttermilk, butterfat, mantequilla* | Tem leite |
+| Laticínio | creme de leite, nata, chantilly, doce de leite, leite condensado, requeijão, coalhada, iogurte, kefir, ricota, queijo, cream cheese, muçarela, parmesão, *cheese, yogurt, queso* | Tem leite |
+| Leite | leite (em pó, integral, desnatado, de vaca, UHT, fermentado...), *milk, milk powder, milk solids, leche* | Tem leite |
+| Margarina | margarina, creme vegetal | Confira o rótulo |
+| Aroma lácteo | aroma/sabor (natural, artificial) de manteiga, queijo, leite, creme, iogurte | Confira o rótulo |
+| Chocolate | chocolate, chocolate ao leite, achocolatado, cobertura sabor chocolate | Confira o rótulo |
 
-(*) Vira **Não seguro** se o Perfil tiver "Tratar 'pode conter leite' como não seguro" ligado.
-(**) Vira **Atenção** se o Perfil tiver "Tratar lactose como não seguro" desligado.
+(*) Vira **Tem leite** se o Perfil tiver "Tratar 'pode conter leite' como 'Tem leite'" ligado.
+(**) Vira **Confira o rótulo** se o Perfil tiver "Tratar lactose como 'Tem leite'" desligado.
 
 **RN06. Dados da base também contam.** Além do texto, o app lê as marcações do Open Food Facts:
-- `allergens_tags` contém `en:milk` → achado "Base marca leite como alérgeno", Não seguro.
-- `traces_tags` contém `en:milk` → achado "Base indica traços de leite", Atenção (Não seguro com o rigor de "pode conter" ligado).
+- `allergens_tags` contém `en:milk` → achado "Base marca leite como alérgeno", Tem leite.
+- `traces_tags` contém `en:milk` → achado "Base indica traços de leite", Confira o rótulo (Tem leite com o rigor de "pode conter" ligado).
 
 **RN07. Aviso de declaração ausente.** Se o texto não tem "alérgicos", "contém", "pode conter", *allergen* ou *may contain*, aparece o aviso "Sem a declaração de alérgenos", sem mudar o veredito.
 
@@ -61,7 +83,7 @@
 
 ## 3. Rigor do Perfil
 
-**RN10.** Padrões: "pode conter" = Atenção; lactose = Não seguro. A mudança vale para buscas, resultados abertos, histórico e receitas, na hora. As preferências ficam no aparelho.
+**RN10.** Padrões: "pode conter" = Confira o rótulo; lactose = Tem leite. A mudança vale para buscas, resultados abertos, histórico e receitas, na hora. As preferências ficam no aparelho.
 
 ## 4. Rótulos enviados por usuários (OCR)
 
@@ -79,7 +101,8 @@
 
 ## 5. Salvos
 
-**RN18.** Um produto salvo é favorito, está na lista, ou os dois. Quando deixa de ser os dois, é apagado.
+**RN18.** Um produto salvo está na lista, em "Já compramos", ou os dois (no banco: `in_list` e `favorite`). Pôr na lista marca os dois. Tirar da lista deixa em "Já compramos"; tirar de "Já compramos" apaga.
+**RN18a. Lista compartilhada.** Um convite (6 letras, vale 7 dias) liga uma conta à conta de quem convidou (`shares`). Quem entra passa a usar os salvos e o perfil (nome e rigor de quem tem APLV) do dono; o histórico continua de cada um. Ao entrar, o que a pessoa já tinha salvo vai junto. Quem já tem gente na própria lista não pode entrar em outra. Ao sair, cada um volta para a sua lista de antes. Cada item guarda o primeiro nome de quem pôs (`added_by`).
 **RN19.** "Comprado" só existe para item na lista. Tirar da lista desmarca o comprado.
 **RN20.** "Tirar os comprados" tira da lista os itens marcados; os que não são favoritos somem.
 **RN21.** Sincronização: ao entrar ou voltar a ficar online, o app envia as remoções pendentes, baixa os salvos da conta e, para cada produto, fica com a versão de data de atualização mais recente (a do aparelho ou a do servidor).
@@ -89,6 +112,7 @@
 
 **RN23.** Receita pública: sem dono (`owner_id` vazio). Receita privada: tem dono e só ele vê, edita ou apaga.
 **RN24.** Receita privada nunca é marcada como revisada (regra no banco). Receita pública sem revisão aparece com "Em revisão".
+**RN24a. Sair de "Em revisão".** Uma receita pública fica conferida (`reviewed = true`) quando 2 pessoas marcam "Fiz e deu certo" e nenhuma marca "Não deu certo". A API recalcula isso a cada voto, então um "Não deu certo" volta a receita para revisão. Na tela, a receita mostra também se algum ingrediente tem leite pelo verificador e marca os industrializados com "Conferir marca".
 **RN25.** Nome obrigatório (até 160 caracteres) e pelo menos um ingrediente. Tipo é `doce`, `salgado` ou `cafe` (padrão `salgado`). Até 60 ingredientes de 300 caracteres e 60 passos de 1.000.
 **RN26.** Limite de 500 receitas privadas por conta.
 **RN27.** Guardar receita com leite é permitido, mas só depois de um aviso e da confirmação "Guardar assim mesmo".
@@ -109,4 +133,4 @@
 
 ## 9. Avisos obrigatórios
 
-**RN36.** Todo resultado de produto mostra a origem dos dados e o lembrete de conferir a embalagem. O verificador de texto colado avisa que a lista de termos não é completa e sugere o SAC do fabricante.
+**RN36.** Todo resultado de produto mostra a origem dos dados, a idade deles, a versão das regras e o lembrete de conferir a embalagem. O verificador de texto colado avisa que a lista de termos não é completa e sugere o SAC do fabricante.

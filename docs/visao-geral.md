@@ -4,7 +4,7 @@
 
 O **APLsafe** é um app web instalável (PWA) que ajuda famílias de pessoas com **APLV**, a alergia à proteína do leite de vaca, a:
 
-1. **Conferir produtos**: dizer se um produto industrializado é seguro, pede atenção ou não é seguro, lendo a lista de ingredientes.
+1. **Conferir produtos**: dizer se o rótulo de um produto industrializado lista leite, pede conferência ou não lista, lendo a lista de ingredientes.
 2. **Achar receitas sem leite**: uma coletânea pública e um caderno de receitas privado de cada pessoa.
 
 Site: https://aplsafe.netlify.app
@@ -36,7 +36,7 @@ O app é focado só em APLV. Expandir para outras alergias foi discutido e está
 | Termo | Significado |
 | --- | --- |
 | APLV | Alergia à proteína do leite de vaca |
-| Veredito | Resultado do verificador: Seguro, Atenção, Não seguro ou Sem dados (`ok`, `wa`, `no`, `nd` no código) |
+| Veredito | Resultado do verificador: Sem leite no rótulo, Confira o rótulo, Tem leite ou Sem rótulo na base (`ok`, `wa`, `no`, `nd` no código) |
 | Rigor | Duas opções do Perfil que endurecem ou afrouxam o veredito ("pode conter" e lactose) |
 | OFF | Open Food Facts, base aberta de produtos alimentícios |
 | Rótulo enviado | Texto de ingredientes lido de uma foto por um usuário e compartilhado para o mesmo código de barras |

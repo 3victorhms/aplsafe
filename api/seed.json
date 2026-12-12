@@ -1,0 +1,206 @@
+{
+ "rules": [
+  {
+   "re": "\\bn[a]o cont[e]m (leite|lactose|derivados? de leite|leite (e|ou) derivados)( (e|ou) derivados)?",
+   "lv": "ok",
+   "t": "Declaração “não contém leite”",
+   "d": "O fabricante declara não usar leite. Mesmo assim, confira o restante da lista."
+  },
+  {
+   "re": "\\b(leite|bebida|creme) (vegetal )?de (coco|amendoas?|aveia|arroz|soja|castanhas?|caju|amendoim|ervilha)\\b|\\b(coconut|oat|almond|soy|rice) (milk|drink|cream)\\b",
+   "lv": "ok",
+   "t": "Leite vegetal",
+   "d": "Bebida feita de planta, não vem da vaca."
+  },
+  {
+   "re": "\\bmanteiga de (cacau|amendoim|karite|castanhas?)\\b|\\b(cocoa|cacao|peanut|shea) butter\\b",
+   "lv": "ok",
+   "t": "“Manteiga” vegetal",
+   "d": "Apesar do nome, não tem leite."
+  },
+  {
+   "re": "\\blactato( de (calcio|sodio|potassio|magnesio))?\\b|\\blactilato\\b",
+   "lv": "ok",
+   "t": "Lactato",
+   "d": "Sal de ácido láctico, geralmente de fermentação vegetal. Não é proteína do leite."
+  },
+  {
+   "re": "\\bpode conter[^.;\\n]*?\\b(leite|lacteos?|derivados de leite)[^.;\\n]*",
+   "lv": "wa",
+   "k": "may",
+   "t": "“Pode conter leite”",
+   "d": "Risco de contaminação cruzada na fábrica. Para APLV isso costuma ser evitado; combine com seu médico."
+  },
+  {
+   "re": "\\btracos? de (leite|lacteos?)\\b|\\bmay contain[^.;\\n]*?\\bmilk\\b[^.;\\n]*",
+   "lv": "wa",
+   "k": "may",
+   "t": "Traços de leite",
+   "d": "Pode haver contaminação cruzada."
+  },
+  {
+   "re": "\\b(zero lactose|sem lactose|lactose free|baixo teor de lactose|0% lactose)\\b",
+   "lv": "wa",
+   "t": "“Zero lactose” não é “sem leite”",
+   "d": "Produtos zero lactose ainda têm a proteína do leite, que é o que causa a APLV."
+  },
+  {
+   "re": "\\b(alergicos?\\s*:?\\s*)?contem\\b[^.;\\n]*?\\b(leite|lacteos?)\\b[^.;\\n]*",
+   "lv": "no",
+   "t": "Declara conter leite",
+   "d": "O próprio rótulo avisa que tem leite."
+  },
+  {
+   "re": "\\b(permeado de )?soro de leite( em po)?( (de vaca|concentrado|desmineralizado|parcialmente desmineralizado))?\\b|\\bwhey( protein| powder)?\\b|\\bsoro lacteo\\b|\\bsuero de leche\\b",
+   "lv": "no",
+   "t": "Soro de leite (whey)",
+   "d": "Parte líquida do leite, rica em proteínas do leite."
+  },
+  {
+   "re": "\\bcaseinatos?( de (sodio|calcio|potassio|magnesio))?\\b|\\bcaseinates?\\b",
+   "lv": "no",
+   "t": "Caseinato",
+   "d": "Forma da caseína, a principal proteína do leite."
+  },
+  {
+   "re": "\\bcaseinas?( hidrolisada| micelar)?\\b|\\bparacaseina\\b|\\bcasein\\b",
+   "lv": "no",
+   "t": "Caseína",
+   "d": "Principal proteína do leite de vaca."
+  },
+  {
+   "re": "\\b(alfa-?|beta-?)?lactoalbumina\\b|\\blactalbumin\\b",
+   "lv": "no",
+   "t": "Lactoalbumina",
+   "d": "Proteína do soro do leite."
+  },
+  {
+   "re": "\\b(beta-?)?lactoglobulina\\b|\\blactoglobulin\\b",
+   "lv": "no",
+   "t": "Lactoglobulina",
+   "d": "Proteína do soro do leite, uma das mais alergênicas."
+  },
+  {
+   "re": "\\blactoferrina\\b",
+   "lv": "no",
+   "t": "Lactoferrina",
+   "d": "Proteína extraída do leite."
+  },
+  {
+   "re": "\\b(proteinas?|solidos?|gordura|composto|fermento|cultura|creme|base|farinha) (do |de )?(leite|lacteos?|lactea)\\b|\\bgordura lactea\\b|\\bcomposto lacteo\\b|\\bsolidos lacteos\\b|\\bproteina lactea\\b|\\bfarinha lactea\\b",
+   "lv": "no",
+   "t": "Derivado lácteo",
+   "d": "Ingrediente feito a partir do leite."
+  },
+  {
+   "re": "\\blactose\\b",
+   "lv": "no",
+   "k": "lac",
+   "t": "Lactose",
+   "d": "Açúcar do leite. Quando vem do leite pode carregar traços da proteína, por isso a maioria das orientações para APLV pede para evitar."
+  },
+  {
+   "re": "\\b(gordura de )?manteiga( clarificada| desidratada)?\\b|\\bghee\\b|\\bbutter(fat|milk)?\\b|\\bmantequilla\\b",
+   "lv": "no",
+   "t": "Manteiga ou ghee",
+   "d": "Gordura do leite, ainda com proteína."
+  },
+  {
+   "re": "\\b(creme de leite|nata|chantilly|doce de leite|leite condensado|requeijao|coalhada|iogurtes?|kefir|ricota|queijos?|cream cheese|mussarela|mucarela|parmesao|cheese|yogh?urt|queso)\\b",
+   "lv": "no",
+   "t": "Laticínio",
+   "d": "Produto feito de leite."
+  },
+  {
+   "re": "\\bleite( (em po|integral|desnatado|semidesnatado|de vaca|uht|fermentado|pasteurizado|condensado))*\\b|\\b(whole |skimmed |skim )?milk( powder| solids)?\\b|\\bleche\\b",
+   "lv": "no",
+   "t": "Leite",
+   "d": "Leite de vaca e suas formas."
+  },
+  {
+   "re": "\\bmargarina\\b|\\bcreme vegetal\\b",
+   "lv": "wa",
+   "t": "Margarina ou creme vegetal",
+   "d": "Muitas marcas usam soro de leite. Confira se o rótulo diz “não contém leite”."
+  },
+  {
+   "re": "\\b(aroma|sabor) (natural |artificial |identico ao natural )?de (manteiga|queijo|leite|creme|iogurte)\\b",
+   "lv": "wa",
+   "t": "Aroma lácteo",
+   "d": "Aromas “de manteiga” ou “de queijo” podem vir do leite. Pergunte ao fabricante."
+  },
+  {
+   "re": "\\bachocolatado\\b|\\bchocolate ao leite\\b|\\bcobertura sabor chocolate\\b|\\bchocolate\\b",
+   "lv": "wa",
+   "t": "Chocolate ou achocolatado",
+   "d": "Costuma levar leite. Confira os ingredientes dele."
+  }
+ ],
+ "tests": [
+  {
+   "name": "Biscoito de polvilho",
+   "text": "Polvilho azedo, óleo de soja, água e sal. ALÉRGICOS: CONTÉM DERIVADOS DE SOJA.",
+   "expected": "ok"
+  },
+  {
+   "name": "Biscoito recheado de chocolate",
+   "text": "Farinha de trigo enriquecida com ferro e ácido fólico, açúcar, gordura vegetal, cacau em pó, soro de leite em pó, sal, emulsificante lecitina de soja. ALÉRGICOS: CONTÉM TRIGO, LEITE E SOJA.",
+   "expected": "no"
+  },
+  {
+   "name": "Pão de forma integral",
+   "text": "Farinha de trigo integral, água, açúcar, glúten, óleo de soja, sal, fermento biológico, proteína láctea, conservador propionato de cálcio. ALÉRGICOS: CONTÉM TRIGO E LEITE.",
+   "expected": "no"
+  },
+  {
+   "name": "Achocolatado em pó",
+   "text": "Açúcar, cacau em pó, maltodextrina, sal, lactoalbumina, aroma idêntico ao natural de baunilha.",
+   "expected": "no"
+  },
+  {
+   "name": "Bebida de aveia",
+   "text": "Água, aveia, óleo de girassol, sal. Pode conter leite.",
+   "expected": "wa"
+  },
+  {
+   "name": "Leite zero lactose",
+   "text": "Leite integral zero lactose, enzima lactase, estabilizantes citrato de sódio. ALÉRGICOS: CONTÉM LEITE.",
+   "expected": "no"
+  },
+  {
+   "name": "Chocolate 70%",
+   "text": "Massa de cacau, açúcar, manteiga de cacau, emulsificante lecitina de soja. ALÉRGICOS: CONTÉM SOJA. PODE CONTER LEITE.",
+   "expected": "wa"
+  },
+  {
+   "name": "Leite de coco",
+   "text": "Extrato de coco, água, espessante goma guar, conservador metabissulfito de sódio. NÃO CONTÉM GLÚTEN.",
+   "expected": "ok"
+  },
+  {
+   "name": "Margarina",
+   "text": "Óleos vegetais líquidos e interesterificados, água, sal, soro de leite, vitamina A, aroma idêntico ao natural de manteiga. ALÉRGICOS: CONTÉM LEITE.",
+   "expected": "no"
+  },
+  {
+   "name": "Pão francês",
+   "text": "Farinha de trigo, água, sal, fermento biológico, melhorador de farinha. ALÉRGICOS: CONTÉM TRIGO. PODE CONTER LEITE.",
+   "expected": "wa"
+  },
+  {
+   "name": "Iogurte de coco",
+   "text": "Leite de coco, açúcar, amido, fermento lácteo, aroma natural.",
+   "expected": "no"
+  },
+  {
+   "name": "Salgadinho de milho",
+   "text": "Farinha de milho, óleo vegetal, sal, aroma natural de queijo. ALÉRGICOS: CONTÉM LEITE E DERIVADOS.",
+   "expected": "no"
+  },
+  {
+   "name": "Pão sírio",
+   "text": "Farinha de trigo, água, sal, açúcar, fermento biológico, lactato de cálcio. ALÉRGICOS: CONTÉM TRIGO. NÃO CONTÉM LEITE.",
+   "expected": "ok"
+  }
+ ]
+}

@@ -91,14 +91,14 @@ flowchart TD
   G -- não --> H[API: GET /labels/código]
   H --> I{Algum usuário enviou o texto?}
   I -- sim --> K
-  I -- não --> J[Sem dados<br/>oferece foto, colar rótulo<br/>ou completar no OFF]
+  I -- não --> J[Sem rótulo na base<br/>oferece foto, colar rótulo<br/>ou completar no OFF]
   J -. foto .-> O[OCR no aparelho] --> P[Pessoa revisa o texto]
   P --> Q{Tem conta e quer compartilhar?}
   Q -- sim --> R[API: POST /labels] --> K
   Q -- não --> K
   K[analyze: normaliza o texto<br/>e aplica as regras em ordem] --> L[Soma marcações da base<br/>allergens_tags e traces_tags]
   L --> M[Aplica o rigor do Perfil]
-  M --> N([Veredito: o pior achado vence<br/>Seguro, Atenção, Não seguro ou Sem dados])
+  M --> N([Veredito: o pior achado vence<br/>Sem leite no rótulo, Confira o rótulo,<br/>Tem leite ou Sem rótulo na base<br/>depois: idade do dado e relatos])
 ```
 
 ### Dentro do verificador
@@ -242,6 +242,15 @@ Restrições e índices importantes:
 
 O produto em si não é guardado no banco: ele vem sempre do Open Food Facts.
 
+### Tabelas novas (dez/2026, `api/sql/2026-12-melhorias.sql`)
+
+- `admins (user_id)`: quem pode editar as regras.
+- `rule_versions (version serial, rules jsonb, note, published_by, published_at)`: cada publicação é uma linha nova.
+- `rule_tests (id, name, text, expected)`: rótulos de referência, com o veredito esperado no perfil padrão.
+- `shares (member_id pk, owner_id, created_at)`: quem usa a lista de quem.
+- `share_invites (code pk, owner_id, expires_at)`.
+- `saved_products.added_by`: primeiro nome de quem pôs o item.
+
 ## Rotas da API
 
 Base: `https://br-small-bread-avcaszm4-api.compute.c-11.us-east-1.aws.neon.tech`
@@ -265,6 +274,19 @@ Base: `https://br-small-bread-avcaszm4-api.compute.c-11.us-east-1.aws.neon.tech`
 | `PUT /profile` | sim | Salva o perfil `{name, may, lac, other, card_note}` |
 | `PUT /history` | sim | Troca as últimas consultas `{items: [{ref, name, lv, at}]}` (até 20) |
 | `DELETE /history` | sim | Apaga as últimas consultas |
+| `GET /me` | sim | `{ admin, share }` |
+| `GET /rules` | não | Última versão das regras `{ version, published_at, rules: [{re, lv, k?, t, d}] }`. Na primeira chamada grava a versão 1 e os rótulos de teste de `api/seed.json` se as tabelas estiverem vazias |
+| `GET /rules/history` | admin | Últimas 30 versões, com as regras |
+| `POST /rules` | admin | Publica nova versão `{ rules, note }` (201) |
+| `GET /rules/tests` | admin | Rótulos de referência |
+| `POST /rules/tests` | admin | `{ name, text, expected }` (201) |
+| `DELETE /rules/tests/:id` | admin | Apaga um rótulo de teste |
+| `GET /share` | sim | `{ share: { role: owner, member ou null, with: [nomes] } }` |
+| `POST /share/invite` | sim | Novo código `{ code, expires_days }` (201) |
+| `POST /share/join` | sim | `{ code }`: entra na lista de quem convidou |
+| `DELETE /share` | sim | Sai do compartilhamento (dono: desfaz com todos) |
+
+Com lista compartilhada, `/saved` e `/profile` usam a conta do dono. `/ratings?kind=product` devolve também `old_down` (reações com mais de 2 anos, fora de `down`) e `last_down` (ms). `PUT /ratings` de receita devolve `reviewed`.
 
 Erros: `400` validação, `401` sem login, `404` rota ou receita não encontrada, `405` método, `429` limite, `500` erro genérico. Corpo sempre `{ error: "mensagem em português" }`.
 

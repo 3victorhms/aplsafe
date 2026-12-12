@@ -30,7 +30,7 @@ Até aqui o site foi publicado manualmente, a partir de uma pasta, e não pelo G
 
 ## Publicar a API (Neon Function)
 
-1. Edite `api/index.mjs`. A função não tem dependências; o arquivo é o deploy inteiro.
+1. Edite `api/index.mjs`. A função não tem dependências. O deploy é um zip com `index.mjs` e `seed.json` (versão 1 das regras e rótulos de teste).
 2. Publique na função `api` do projeto Neon `aplsafe` (pelo console do Neon ou pelo conector do Neon, com o arquivo compactado).
 3. Mudanças de banco: aplique o SQL no Neon antes de publicar a função que depende dele.
 4. Teste: `curl https://br-small-bread-avcaszm4-api.compute.c-11.us-east-1.aws.neon.tech/health` deve responder `{"ok":true}`.
