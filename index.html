@@ -710,7 +710,7 @@ function msgFor(lv,hits,extra){
 }
 
 /* ================= Open Food Facts ================= */
-const FIELDS='code,categories_tags,countries_tags,product_name,product_name_pt,brands,quantity,image_front_small_url,image_front_url,ingredients_text_pt,ingredients_text,allergens_tags,traces_tags,lang,last_modified_t';
+const FIELDS='code,categories_tags,product_name,product_name_pt,brands,quantity,image_front_small_url,image_front_url,ingredients_text_pt,ingredients_text,allergens_tags,traces_tags,lang,last_modified_t';
 const STOP=new Set(['de','da','do','das','dos','com','e','o','a','os','as','em','para','sem','tipo']);
 const cache=new Map(store.get('pcache',[]));
 const keepProduct=(code,p)=>{cache.delete(code);cache.set(code,p);store.set('pcache',[...cache].slice(-40))};
@@ -1070,13 +1070,12 @@ async function findSubs(p){
  const cats=(p.categories_tags||[]).filter(t=>/^en:/.test(t)).slice(-2);
  if(!cats.length)return {cats,items:[]};
  budget();
- const q=cats.map(c=>`categories_tags:"${c}"`).join(' OR ');
+ const q=`(${cats.map(c=>`categories:"${c}"`).join(' OR ')}) AND countries:"en:brazil"`;
  let hits=[];
  try{const j=await getJSON(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&langs=pt&page_size=60&fields=${FIELDS}`);hits=j.hits||[]}
  catch(e){const j=await getJSON(`https://br.openfoodfacts.org/cgi/search.pl?action=process&json=1&page_size=60&tagtype_0=categories&tag_contains_0=contains&tag_0=${encodeURIComponent(cats[cats.length-1])}&fields=${FIELDS}`);hits=j.products||[]}
- const last=cats[cats.length-1];
  const items=hits.filter(x=>x.code&&x.code!=p.code).map(x=>({p:x,ev:evaluate(x)})).filter(x=>x.ev.lv=='ok'&&x.ev.text&&!x.ev.fromUser)
-  .sort((a,b)=>((b.p.categories_tags||[]).includes(last)-(a.p.categories_tags||[]).includes(last))||((b.p.countries_tags||[]).includes('en:brazil')-(a.p.countries_tags||[]).includes('en:brazil')));
+  .sort((a,b)=>!!b.p.ingredients_text_pt-!!a.p.ingredients_text_pt);
  const seen=new Set();
  return {cats,items:items.filter(x=>{const k=norm(nameOf(x.p)+brandOf(x.p));if(seen.has(k))return false;seen.add(k);return true}).slice(0,6)};
 }
