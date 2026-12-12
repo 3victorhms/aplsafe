@@ -413,11 +413,9 @@ html[data-dir=none]::view-transition-new(page){animation-name:fade-in}
 .empty-line{display:flex!important;gap:10px;align-items:center;color:var(--mu);font-size:15px;padding:8px 0;background:none!important}
 .empty-line svg{width:20px;height:20px;flex:none;color:var(--line2)}
 
-/* ---------- conta no cabeçalho ---------- */
-.hacct{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--s1);color:var(--ink);display:grid;place-items:center;padding:0;font:800 18px var(--disp)}
-.hacct svg{width:22px;height:22px}
-.hacct.in{background:var(--ac);border-color:var(--ac);color:var(--acd)}
-body[data-view=perfil] .hacct,body[data-view=entrar] .hacct{border-color:var(--ac)}
+/* ---------- inicial da conta no item Perfil do menu ---------- */
+.navav{width:24px;height:24px;flex:none;border-radius:50%;background:var(--ac);color:var(--acd);display:grid;place-items:center;font:800 13px/1 var(--disp)}
+.nav button:not([aria-current]) .navav{background:var(--mu);color:var(--bg)}
 
 /* ---------- conta no Perfil ---------- */
 .acct{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
@@ -452,14 +450,12 @@ body[data-view=perfil] .hacct,body[data-view=entrar] .hacct{border-color:var(--a
 .auth-swap button{background:none;border:0;color:var(--ac2);font-weight:700;padding:8px 4px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 .auth-legal{font-size:13px;color:var(--mu);text-align:center}
 @media (min-width:700px) and (max-width:1179px){
- .hacct{margin-top:auto;align-self:center}
  .auth{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;min-height:calc(100vh - 80px)}
  .auth-demo{display:none}
  .pv:not(.has-detail){grid-template-areas:"side side" "main main"}
  .pv:not(.has-detail) .pv-detail{display:none}
 }
 @media (max-width:699px){
- .top .hacct{margin-left:auto;width:40px;height:40px;font-size:16px}
  .navind{background:var(--s3);border-radius:999px}
  .nav{view-transition-name:bnav}
  body[data-view=entrar]{padding-bottom:var(--safe-b)}
@@ -472,9 +468,6 @@ body[data-view=perfil] .hacct,body[data-view=entrar] .hacct{border-color:var(--a
  .auth-panel h2{font-size:26px}
  .acct{grid-template-columns:auto minmax(0,1fr)}
  .acct>.ghost,.acct>.btn{grid-column:1/-1}
-}
-@media (min-width:1180px){
- .top .hacct{margin-left:12px}
 }
 </style>
 </head>
@@ -508,14 +501,13 @@ body[data-view=perfil] .hacct,body[data-view=entrar] .hacct{border-color:var(--a
   <button data-go="produtos"><svg class="i"><use href="#i-bag"/></svg><span>Produtos</span></button>
   <button class="scanbtn" data-scan><svg class="i"><use href="#i-scan"/></svg><span>Escanear</span></button>
   <button data-go="receitas"><svg class="i"><use href="#i-pot"/></svg><span>Receitas</span></button>
-  <button data-go="perfil"><svg class="i"><use href="#i-user"/></svg><span>Perfil</span></button>
+  <button data-go="perfil" id="navp"><svg class="i"><use href="#i-user"/></svg><span>Perfil</span></button>
  </nav>
  <form class="gsearch field" role="search" data-search>
   <svg aria-hidden="true"><use href="#i-search"/></svg>
   <input class="search" type="search" name="q" placeholder="Nome do produto ou marca" aria-label="Buscar produto" autocomplete="off">
   <button class="go">Buscar</button>
  </form>
- <button class="hacct" id="hacct" aria-label="Entrar na sua conta"><svg aria-hidden="true"><use href="#i-user"/></svg></button>
 </header>
 
 <main>
@@ -1474,19 +1466,17 @@ const authMsg=e=>{const m=String(e?.message||e?.code||e||'');
  return 'Não foi possível entrar agora. Tente de novo em instantes.'};
 const APPLE_READY=false;
 function renderAccount(){
- const el=$('#acct'),h=$('#hacct');
+ const el=$('#acct'),np=$('#navp');
+ np.firstElementChild.outerHTML=me?`<i class="navav" aria-hidden="true">${esc(((me.name||me.email)[0]||'A').toUpperCase())}</i>`:'<svg class="i"><use href="#i-user"/></svg>';
  if(me){
   const nm=me.name||me.email.split('@')[0];
   el.innerHTML=`<div class="acct"><div class="av" aria-hidden="true">${esc((nm[0]||'A').toUpperCase())}</div><div><h2>${esc(nm)}</h2><p class="mu">${esc(me.email)}. Receitas, salvos e perfil sincronizados em todos os seus aparelhos.</p></div><button class="ghost" id="aout">Sair da conta</button></div>`;
-  h.classList.add('in');h.innerHTML=esc((nm[0]||'A').toUpperCase());h.setAttribute('aria-label','Sua conta: '+nm);
  }else{
   el.innerHTML=`<div class="acct"><div class="av" aria-hidden="true"><svg class="i"><use href="#i-user"/></svg></div><div><h2>Sem conta</h2><p class="mu">Entre para guardar receitas, favoritos e este perfil em qualquer aparelho.</p></div><button class="btn" data-go="entrar">Entrar ou criar conta</button></div>`;
-  h.classList.remove('in');h.innerHTML='<svg aria-hidden="true"><use href="#i-user"/></svg>';h.setAttribute('aria-label','Entrar na sua conta');
  }
  $('#psub').textContent=me?'Ajuste como o app avalia os rótulos. Fica salvo na sua conta, em todos os aparelhos.':'Ajuste como o app avalia os rótulos. Sem conta, fica salvo só neste aparelho.';
  $('#cnhint').textContent=me?'Fica salvo na sua conta.':'Fica salvo só neste aparelho.';
 }
-$('#hacct').addEventListener('click',()=>go(me?'perfil':'entrar'));
 function setAuthMode(m,anim){
  authMode=m;const up=m=='up';
  $('#atitle').textContent=up?'Criar conta':'Entrar';
@@ -1667,7 +1657,7 @@ function moveInd(){
  const nav=$('.nav'),ind=$('.navind'),b=$('.nav [aria-current=page]');
  if(!b||!b.offsetParent){ind.style.opacity=0;return}
  const n=nav.getBoundingClientRect();let r=b.getBoundingClientRect();
- if(mqPhone.matches){const i=b.querySelector('svg').getBoundingClientRect();r={left:i.left+i.width/2-30,top:i.top+i.height/2-15,width:60,height:30}}
+ if(mqPhone.matches){const i=b.firstElementChild.getBoundingClientRect();r={left:i.left+i.width/2-30,top:i.top+i.height/2-15,width:60,height:30}}
  ind.style.cssText=`opacity:1;width:${r.width}px;height:${r.height}px;transform:translate(${r.left-n.left-nav.clientLeft}px,${r.top-n.top-nav.clientTop}px)`;
 }
 function applyView(v){
