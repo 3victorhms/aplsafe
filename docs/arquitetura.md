@@ -205,7 +205,7 @@ erDiagram
 Restrições e índices importantes:
 
 - `recipes`: `check (owner_id is null or reviewed = false)`; índice parcial `(owner_id, updated_at desc) where owner_id is not null`.
-- `label_texts`: `unique (code, user_id)`; índices `(code, updated_at desc)` e `(user_id, updated_at desc)`.
+- `label_texts`: colunas `photo` (JPEG em base64), `off_status` e `off_at` para a foto e o envio ao Open Food Facts; `unique (code, user_id)`; índices `(code, updated_at desc)` e `(user_id, updated_at desc)`.
 - `saved_products`: chave `(user_id, code)`; `check (favorite or in_list)`.
 
 O produto em si não é guardado no banco: ele vem sempre do Open Food Facts.
@@ -216,13 +216,13 @@ Base: `https://br-small-bread-avcaszm4-api.compute.c-11.us-east-1.aws.neon.tech`
 
 | Método e rota | Login | Resposta |
 | --- | --- | --- |
-| `GET /` ou `/health` | não | `{ ok: true }` |
+| `GET /` ou `/health` | não | `{ ok: true, off }` (`off` = envio ao Open Food Facts configurado) |
 | `GET /recipes` | opcional | `{ recipes, signedIn }`: públicas e, com login, as privadas da pessoa |
 | `POST /recipes` | sim | Cria receita privada (201) |
 | `PUT /recipes/:id` | sim | Edita receita privada da própria pessoa |
 | `DELETE /recipes/:id` | sim | Apaga receita privada da própria pessoa |
 | `GET /labels/:code` | não | `{ label }`: texto mais recente e `sources` (quantas pessoas enviaram) |
-| `POST /labels` | sim | Envia ou substitui o texto da pessoa para o código (201; 429 acima de 40/dia) |
+| `POST /labels` | sim | Envia ou substitui o texto da pessoa para o código, com `photo` (JPEG base64) e `send_off` opcionais (201 com `off.status`: skipped, sent, error, not_configured; 429 acima de 40/dia) |
 | `GET /saved` | sim | `{ items }` |
 | `PUT /saved/:code` | sim | Cria ou atualiza; sem favorito e sem lista, apaga |
 | `POST /saved/clear-checked` | sim | Tira da lista os comprados (existe na API; o app hoje faz isso item a item com `PUT`) |

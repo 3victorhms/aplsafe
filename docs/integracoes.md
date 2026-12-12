@@ -16,6 +16,17 @@ Campos pedidos: `code, product_name, product_name_pt, brands, quantity, image_fr
 
 Cuidados: limite próprio de 9 chamadas por minuto (RN33); respostas 429 e 503 viram "A base está ocupada"; os dados são de voluntários e podem estar desatualizados.
 
+### Contribuição (escrita)
+
+Quando o produto está sem ingredientes no Open Food Facts e a pessoa marca "Enviar também ao Open Food Facts", a função `api` (nunca o navegador) envia:
+
+1. `POST {OFF_HOST}/cgi/product_jqm2.pl` com `ingredients_text_pt`, `lang=pt`, `countries=en:brazil` (só em produto novo) e `product_name_pt` (só se o OFF ainda não tiver nome). Nada que já exista no OFF é sobrescrito.
+2. `POST {OFF_HOST}/cgi/product_image_upload.pl` com a foto recortada na moldura, `imagefield=ingredients_pt`.
+
+Autenticação com uma conta única do app (`user_id` = nome de usuário, não e-mail), mais `app_name=APLsafe`, `app_version` e `app_uuid` (hash salgado do id da pessoa, para o OFF poder bloquear alguém sem bloquear o app). User-Agent `APLsafe/1.0 (contato)`. Enquanto `OFF_USER` e `OFF_PASSWORD` não estiverem configurados, `GET /health` devolve `off: false` e o app nem mostra a opção.
+
+Para testar sem mexer na base real: criar uma conta em https://world.openfoodfacts.net (contas de produção e de teste são separadas) e configurar `OFF_HOST=https://world.openfoodfacts.net`.
+
 ## Neon
 
 Projeto `aplsafe`, região AWS us-east-1.
@@ -32,6 +43,10 @@ Arquivo `api/index.mjs`. Variáveis de ambiente usadas (injetadas pelo Neon, nad
 | `NEON_AUTH_JWKS_URL` | Chaves públicas para conferir o JWT |
 | `NEON_AUTH_BASE_URL` | Emissor esperado do JWT |
 | `ALLOWED_ORIGINS` | Opcional. Origens aceitas no CORS, separadas por vírgula (padrão `https://aplsafe.netlify.app`) |
+| `OFF_USER`, `OFF_PASSWORD` | Segredos. Conta do app no Open Food Facts; sem elas o envio ao OFF fica desligado |
+| `OFF_CONTACT` | Opcional. E-mail de contato que vai no User-Agent enviado ao OFF |
+| `OFF_HOST` | Opcional. Padrão `https://world.openfoodfacts.org`; use `https://world.openfoodfacts.net` para testes |
+| `OFF_UUID_SALT` | Opcional. Sal do `app_uuid` (padrão: a senha do OFF) |
 
 ### Neon Auth
 Login por e-mail e senha. O navegador fala com ele em `https://aplsafe.netlify.app/auth/*`, que o Netlify repassa ao endpoint do Neon Auth (veja `netlify.toml`). O cliente é `vendor/neon-auth.js` (`createAuthClient`, `signUp.email`, `signIn.email`, `getSession`, `getJWTToken`, `signOut`).

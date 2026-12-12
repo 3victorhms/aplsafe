@@ -6,6 +6,8 @@
 //   DELETE /recipes/:id        apaga receita privada do próprio usuário
 //   GET    /labels/:code       último texto de ingredientes enviado por usuários para um código
 //   POST   /labels             envia/corrige o texto lido de uma foto do rótulo (precisa de login)
+//                               {code, ingredients_text, product_name?, photo? (JPEG em base64), send_off?}
+//                               send_off: também manda foto e texto ao Open Food Facts com a conta do app
 //   GET    /saved              favoritos e lista de compras do usuário
 //   PUT    /saved/:code        cria/atualiza um produto salvo (sem favorito e sem lista = apaga)
 //   POST   /saved/clear-checked tira da lista os itens já comprados
@@ -118,6 +120,73 @@ function clean(b) {
   };
 }
 
+/* ---------- contribuição ao Open Food Facts ----------
+   Conta única do app no OFF (OFF_USER/OFF_PASSWORD, segredos da função). Cada pessoa vai com um
+   app_uuid próprio (hash salgado do id), para o OFF poder bloquear alguém sem bloquear o app.
+   OFF_HOST permite testar no servidor de testes (https://world.openfoodfacts.net). */
+const OFF_HOST = (process.env.OFF_HOST || 'https://world.openfoodfacts.org').replace(/\/$/, '');
+const OFF_UA = `APLsafe/1.0 (${process.env.OFF_CONTACT || 'https://aplsafe.netlify.app'})`;
+const offReady = () => !!(process.env.OFF_USER && process.env.OFF_PASSWORD);
+async function appUuid(user) {
+  const salt = process.env.OFF_UUID_SALT || process.env.OFF_PASSWORD;
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + user));
+  return [...new Uint8Array(h)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function offPost(path, form) {
+  const r = await fetch(OFF_HOST + path, {
+    method: 'POST', body: form, headers: { 'User-Agent': OFF_UA }, signal: AbortSignal.timeout(25000),
+  });
+  const body = await r.json().catch(() => null);
+  if (!r.ok || !body) throw new Error(`OFF ${path} ${r.status}`);
+  return body;
+}
+async function sendToOFF({ user, code, text, name, photo }) {
+  const auth = () => {
+    const f = new FormData();
+    f.set('user_id', process.env.OFF_USER);
+    f.set('password', process.env.OFF_PASSWORD);
+    f.set('code', code);
+    f.set('app_name', 'APLsafe');
+    f.set('app_version', '1.0');
+    return f;
+  };
+  const uuid = await appUuid(user);
+  // o que o OFF já tem: não sobrescrever ingredientes nem nome que outra pessoa já pôs
+  let cur = null;
+  try {
+    const r = await fetch(`${OFF_HOST}/api/v2/product/${code}?fields=product_name,ingredients_text,ingredients_text_pt`, {
+      headers: { 'User-Agent': OFF_UA }, signal: AbortSignal.timeout(10000),
+    });
+    const j = await r.json().catch(() => null);
+    cur = j && j.status === 1 ? j.product || {} : null;
+  } catch { /* sem leitura, segue como produto novo */ }
+  const done = [];
+  const hasText = !!(cur && (cur.ingredients_text_pt || cur.ingredients_text));
+  if (!hasText || !cur) {
+    const f = auth();
+    f.set('app_uuid', uuid);
+    f.set('lang', 'pt');
+    if (!hasText) f.set('ingredients_text_pt', text);
+    if (!cur) f.set('countries', 'en:brazil');
+    if (name && !(cur && cur.product_name)) f.set('product_name_pt', name);
+    f.set('comment', 'Ingredientes lidos de foto do rótulo e conferidos por um usuário do APLsafe');
+    const j = await offPost('/cgi/product_jqm2.pl', f);
+    if (j.status !== 1) throw new Error('OFF jqm2: ' + (j.status_verbose || 'falhou'));
+    done.push('text');
+  }
+  if (photo) {
+    const f = auth();
+    f.set('app_uuid', uuid);
+    f.set('imagefield', 'ingredients_pt');
+    f.set('imgupload_ingredients_pt', new Blob([photo], { type: 'image/jpeg' }), `${code}-ingredientes.jpg`);
+    const j = await offPost('/cgi/product_image_upload.pl', f);
+    // "status not ok" com imagem repetida não é erro grave: a foto já está lá
+    if (j.status !== 'status ok' && !/already|déjà|exist/i.test(String(j.debug || j.error || ''))) throw new Error('OFF imagem: ' + (j.debug || j.error || j.status));
+    done.push('photo');
+  }
+  return done;
+}
+
 /* ---------- textos de rótulo enviados por usuários ---------- */
 const CODE = /^[0-9]{8,14}$/;
 const LCOLS = `code, product_name, ingredients_text, updated_at`;
@@ -134,15 +203,36 @@ async function labels(req, url) {
   const c = str(b.code, 14), text = str(b.ingredients_text, 4000), name = str(b.product_name, 200) || null;
   if (!CODE.test(c)) return json(req, { error: 'Código de barras inválido.' }, 400);
   if (text.length < 3) return json(req, { error: 'O texto dos ingredientes está vazio.' }, 400);
+  let photo = null;
+  if (typeof b.photo === 'string' && b.photo) {
+    if (b.photo.length > 2_400_000 || !/^[A-Za-z0-9+/]+=*$/.test(b.photo)) return json(req, { error: 'A foto está grande demais.' }, 413);
+    photo = Buffer.from(b.photo, 'base64');
+    if (photo[0] !== 0xff || photo[1] !== 0xd8) return json(req, { error: 'A foto precisa ser JPEG.' }, 400);
+  }
   const [{ n }] = await sql(`select count(*)::int as n from label_texts where user_id = $1 and updated_at > now() - interval '1 day'`, [user]);
   if (n >= 40) return json(req, { error: 'Você já enviou muitos rótulos hoje. Tente de novo amanhã.' }, 429);
   const out = await list(
-    `insert into label_texts (code, user_id, product_name, ingredients_text) values ($1,$2,$3,$4)
-     on conflict (code, user_id) do update set ingredients_text = excluded.ingredients_text, product_name = coalesce(excluded.product_name, label_texts.product_name), updated_at = now()
+    `insert into label_texts (code, user_id, product_name, ingredients_text, photo) values ($1,$2,$3,$4,$5)
+     on conflict (code, user_id) do update set ingredients_text = excluded.ingredients_text, product_name = coalesce(excluded.product_name, label_texts.product_name),
+       photo = coalesce(excluded.photo, label_texts.photo), updated_at = now()
      returning ${LCOLS}`,
-    [c, user, name, text]
+    [c, user, name, text, photo ? photo.toString('base64') : null]
   );
-  return json(req, { label: out[0] }, 201);
+  let off = { status: 'skipped' };
+  if (b.send_off === true) {
+    if (!offReady()) off = { status: 'not_configured' };
+    else {
+      try {
+        const done = await sendToOFF({ user, code: c, text, name, photo });
+        off = { status: 'sent', done, url: `${OFF_HOST}/product/${c}` };
+      } catch (e) {
+        console.error('off', c, e && e.message);
+        off = { status: 'error' };
+      }
+      await sql(`update label_texts set off_status = $3, off_at = now() where code = $1 and user_id = $2`, [c, user, off.status]).catch(() => {});
+    }
+  }
+  return json(req, { label: out[0], off }, 201);
 }
 
 /* ---------- favoritos e lista de compras ---------- */
@@ -271,7 +361,7 @@ export default {
     const url = new URL(req.url);
     const m = url.pathname.match(/^\/recipes(?:\/(\d+))?\/?$/);
     try {
-      if (url.pathname === '/' || url.pathname === '/health') return json(req, { ok: true });
+      if (url.pathname === '/' || url.pathname === '/health') return json(req, { ok: true, off: offReady() });
       if (url.pathname.startsWith('/labels')) return await labels(req, url);
       if (url.pathname.startsWith('/saved')) return await saved(req, url);
       if (url.pathname.replace(/\/$/, '') === '/ratings') return await ratings(req, url);

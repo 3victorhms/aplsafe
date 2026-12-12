@@ -222,6 +222,18 @@ mark.no{background:#f3b1a9}mark.wa{background:#f3d996}mark.ok{background:#bfe3c9
 #odlg img{max-width:100%;max-height:220px;border-radius:var(--r-md);justify-self:start}
 #odlg progress{width:100%;accent-color:var(--ac)}
 #odlg textarea{min-height:180px}
+.ocam{position:relative;background:#000;border-radius:var(--r-md);overflow:hidden;aspect-ratio:4/3;max-height:62vh}
+.ocam video{width:100%;height:100%;object-fit:cover;display:block}
+.oframe{position:absolute;left:8%;right:8%;top:9%;bottom:24%;border:3px solid var(--ac);border-radius:var(--r-md);box-shadow:0 0 0 999px #000a;pointer-events:none}
+.oframe .otag{position:absolute;left:10px;background:#000;color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:.02em}
+.oframe .t{top:-13px}.oframe .b{bottom:-13px;color:#ffd7b0}
+.omsg{position:absolute;left:12px;right:12px;top:45%;margin:0;text-align:center;color:#fff;font-weight:600;font-size:15px;text-shadow:0 1px 4px #000}
+.obar{position:absolute;left:0;right:0;bottom:10px;display:flex;align-items:center;justify-content:center;gap:18px}
+.obar .ghost{min-height:44px;padding:8px 14px;background:#000a;border-color:#fff5;color:#fff;font-size:15px}
+.obar .ghost[aria-pressed=true]{background:var(--ac);color:#1b120b;border-color:var(--ac)}
+.shutter{width:64px;height:64px;border-radius:50%;border:4px solid #fff;background:var(--ac);box-shadow:0 0 0 3px #0008}
+.shutter:active{scale:.94}
+.shutter:disabled{opacity:.5}
 .filebtn{position:relative;overflow:hidden}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .share{display:flex;gap:10px;align-items:flex-start;background:var(--s2);border-radius:var(--r-md);padding:12px 14px;font-size:15px}
@@ -339,6 +351,8 @@ dialog::backdrop{background:#000a}
  #rdlg{width:100vw;max-width:100vw;height:100%;max-height:100%;margin:0;border-radius:0;border:0}
  #scan{width:100vw;max-width:100vw;height:100%;max-height:100%;margin:0;border-radius:0;border:0;background:#000}
  #scan .cam{border-radius:0;aspect-ratio:auto;height:62vh}
+ .ocam{aspect-ratio:3/4}
+ .oframe{left:6%;right:6%;top:7%;bottom:22%}
  #scan .scan-body{background:var(--s1);border-radius:var(--r-lg) var(--r-lg) 0 0;margin-top:-20px;position:relative}
 }
 @media (max-width:699px) and (prefers-reduced-motion:no-preference){.pv-detail{transition:translate .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s}.pv-detail.open{transition:translate .28s cubic-bezier(.2,.8,.2,1)}}
@@ -804,8 +818,15 @@ input[type=file]::file-selector-button:hover{border-color:var(--line2)}
 <dialog id="odlg" aria-labelledby="otitle"><button class="dlg-x" id="odx" aria-label="Fechar">×</button>
  <div class="dlg-body form">
   <div><h2 id="otitle">Ler o rótulo pela foto</h2><p class="mu mt-8" id="osub">Fotografe só a lista de ingredientes, de perto e com boa luz. A leitura é feita no seu aparelho.</p></div>
+  <div class="ocam" id="ocamw" hidden>
+   <video id="ovid" playsinline muted></video>
+   <div class="oframe" aria-hidden="true"><span class="otag t">INGREDIENTES: …</span><span class="otag b">ALÉRGICOS: …</span></div>
+   <p class="omsg" id="omsg" role="status">Abrindo a câmera…</p>
+   <div class="obar"><button type="button" class="ghost" id="otorch" aria-pressed="false" hidden>Lanterna</button><button type="button" class="shutter" id="oshot" aria-label="Tirar foto do rótulo enquadrado na moldura" disabled></button><label class="ghost filebtn">Galeria<input type="file" id="ogal2" accept="image/*"></label></div>
+  </div>
   <div class="row" id="opick">
-   <label class="btn filebtn"><svg class="i ico20" aria-hidden="true"><use href="#i-cam"/></svg>Tirar foto<input type="file" id="ocam" accept="image/*" capture="environment"></label>
+   <button type="button" class="btn" id="oretake" hidden><svg class="i ico20" aria-hidden="true"><use href="#i-cam"/></svg>Fotografar de novo</button>
+   <label class="btn filebtn" id="ocaml"><svg class="i ico20" aria-hidden="true"><use href="#i-cam"/></svg>Tirar foto<input type="file" id="ocam" accept="image/*" capture="environment"></label>
    <label class="ghost filebtn">Escolher da galeria<input type="file" id="ogal" accept="image/*"></label>
   </div>
   <img id="oimg" alt="Foto escolhida do rótulo" hidden>
@@ -816,6 +837,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--line2)}
    <div id="oshare"></div>
   </div>
   <p class="err" id="oerr" role="alert"></p>
+  <p class="warnbox" id="owarn" hidden></p>
   <div class="row"><button class="btn" id="ogo" hidden>Verificar ingredientes</button><button type="button" class="ghost" id="ocancel">Cancelar</button></div>
  </div>
 </dialog>
@@ -1103,9 +1125,10 @@ function renderProduct(p,{loading=false}={}){
  const meta=[brandOf(p),p.quantity].filter(Boolean).join(', ');
  const offUrl=`https://br.openfoodfacts.org/produto/${encodeURIComponent(p.code)}`;
  let actions='';
- const ocrBtn=(cls,label)=>`<button class="${cls}" data-ocr data-code="${esc(p.code)}" data-name="${esc(p._user||p.product_name||p.product_name_pt?nameOf(p):'')}"><svg class="i ico20" aria-hidden="true"><use href="#i-cam"/></svg>${label}</button>`;
+ const offEmpty=!(p.ingredients_text_pt||p.ingredients_text);
+ const ocrBtn=(cls,label)=>`<button class="${cls}" data-ocr${offEmpty?' data-off="1"':''} data-code="${esc(p.code)}" data-name="${esc(p._user||p.product_name||p.product_name_pt?nameOf(p):'')}"><svg class="i ico20" aria-hidden="true"><use href="#i-cam"/></svg>${label}</button>`;
  const subs=(ev.lv=='no'||ev.lv=='wa')&&!loading?`<div class="block"><h3>Procurando outra opção?</h3><div id="subs"></div><button class="btn mt-8" id="subsgo">Ver opções seguras parecidas</button></div>`:'';
- if(ev.lv=='nd'&&!ev.text)actions=`<div class="dacts">${ocrBtn('btn','Fotografar o rótulo')}<button class="ghost" data-to="rotulo" data-name="${esc(nameOf(p))}">Colar o rótulo</button><a class="ghost" href="${offUrl}" target="_blank" rel="noopener">Completar no Open Food Facts</a></div><p class="small mt-8">O texto lido da foto fica guardado para quem buscar este produto depois.</p>`;
+ if(ev.lv=='nd'&&!ev.text)actions=`<div class="dacts">${ocrBtn('btn','Fotografar o rótulo')}<button class="ghost" data-to="rotulo" data-name="${esc(nameOf(p))}">Colar o rótulo</button><a class="ghost" href="${offUrl}" target="_blank" rel="noopener">Completar no Open Food Facts</a></div><p class="small mt-8">O texto lido da foto fica guardado para quem buscar este produto depois e pode ir também para o Open Food Facts, completando a base para todo mundo.</p>`;
  else if(ev.fromUser)actions=`<div class="dacts">${ocrBtn('ghost','Corrigir com nova foto')}</div>`;
  const userNote=ev.fromUser?`<p class="note"><b>${p._user.mine?'Texto que você leu da foto.':`Ingredientes enviados por ${p._user.sources>1?'usuários':'um usuário'} do APLsafe${p._user.updated_at?` em ${new Date(p._user.updated_at).toLocaleDateString('pt-BR')}`:''}.`}</b> Foram lidos de uma foto do rótulo e podem ter erros. Confira na embalagem.</p>`:'';
  syncSavedVerdict(p,ev.lv);
@@ -1130,7 +1153,7 @@ function renderProduct(p,{loading=false}={}){
  loadProductVotes(p.code);
  for(const b of $$('.pr'))b.setAttribute('aria-current',results[b.dataset.i]?.code==p.code);
 }
-async function openCode(code,seed){
+async function openCode(code,seed,{fromScan=false}={}){
  code=String(code).replace(/\D/g,'');
  if(code.length<8||code.length>14){toastDetail('nd','Código incompleto',`“${code||'vazio'}” não parece um código de barras. Ele tem de 8 a 13 números.`);return}
  if(seed){renderProduct(seed,{loading:true});openSheet()}
@@ -1141,9 +1164,11 @@ async function openCode(code,seed){
    const L=await labelFor(code);
    if(L)p=p?{...p,_user:L}:{code,product_name:L.product_name||'Produto sem nome',_user:L,_userOnly:true};
   }
-  if(!p){toastDetail('nd','Produto não encontrado',`O código ${code} ainda não está no Open Food Facts. Fotografe ou cole os ingredientes da embalagem para conferir.`,code);return}
+  if(!p){toastDetail('nd','Produto não encontrado',`O código ${code} ainda não está no Open Food Facts. Fotografe ou cole os ingredientes da embalagem para conferir.`,code);if(fromScan)openOCR({code,name:'',off:true,auto:'missing'});return}
   if(seed&&current!==seed&&current?.code!==code)return;
   renderProduct(p);
+  // veio da câmera e não há ingredientes em lugar nenhum: a câmera já abre pronta para o rótulo
+  if(fromScan&&!(p.ingredients_text_pt||p.ingredients_text)&&!p._user)openOCR({code,name:p.product_name||p.product_name_pt?nameOf(p):'',off:true,auto:'nd'});
  }catch(e){
   if(seed){renderProduct(seed);$('#detail .dsrc .small').textContent=e.message}
   else toastDetail('nd','Não foi possível consultar',e.message);
@@ -1153,7 +1178,7 @@ function toastDetail(lv,title,msg,code){
  current=null;
  $('#detail').innerHTML=`<div class="dhead"><span class="thumb none"><svg width="28" height="28" aria-hidden="true"><use href="#i-box"/></svg></span><div><h2>${esc(title)}</h2></div><button class="dclose" id="dx" aria-label="Fechar resultado">×</button></div>
  <div class="verdict v-nd rounded"><svg viewBox="0 0 40 40" aria-hidden="true">${ICON.nd}</svg><div><p class="m0">${esc(msg)}</p></div></div>
- <div class="dacts">${code?`<button class="btn" data-ocr data-code="${esc(code)}" data-name=""><svg class="i ico20" aria-hidden="true"><use href="#i-cam"/></svg>Fotografar o rótulo</button><button class="ghost" data-to="rotulo">Colar o rótulo</button>`:'<button class="btn" data-to="rotulo">Colar o rótulo</button>'}<button class="ghost" data-scan>Escanear de novo</button>${code?`<a class="ghost" href="https://world.openfoodfacts.org/cgi/product.pl?type=search_or_add&code=${encodeURIComponent(code)}" target="_blank" rel="noopener">Cadastrar no Open Food Facts</a>`:''}</div>`;
+ <div class="dacts">${code?`<button class="btn" data-ocr data-off="1" data-code="${esc(code)}" data-name=""><svg class="i ico20" aria-hidden="true"><use href="#i-cam"/></svg>Fotografar o rótulo</button><button class="ghost" data-to="rotulo">Colar o rótulo</button>`:'<button class="btn" data-to="rotulo">Colar o rótulo</button>'}<button class="ghost" data-scan>Escanear de novo</button>${code?`<a class="ghost" href="https://world.openfoodfacts.org/cgi/product.pl?type=search_or_add&code=${encodeURIComponent(code)}" target="_blank" rel="noopener">Cadastrar no Open Food Facts</a>`:''}</div>`;
  openSheet();
 }
 $('#res').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=results[b.dataset.i];renderProduct(p,{loading:true});openSheet();openCode(p.code,p)});
@@ -1203,7 +1228,7 @@ async function openScan(){
   const dt=await getDetector();
   const tick=async()=>{
    if(!stream)return;
-   try{const r=await dt.detect(v);const c=r.find(x=>/^\d{8,14}$/.test(x.rawValue));if(c){navigator.vibrate?.(60);d.close();openCode(c.rawValue);return}}catch(e){}
+   try{const r=await dt.detect(v);const c=r.find(x=>/^\d{8,14}$/.test(x.rawValue));if(c){navigator.vibrate?.(60);d.close();openCode(c.rawValue,null,{fromScan:true});return}}catch(e){}
    loop=setTimeout(tick,180);
   };tick();
  }catch(e){
@@ -1298,59 +1323,140 @@ function tidyOCR(t){
  const i=norm(t).search(/ingredientes?\s*:/);
  return i>0?t.slice(i):t;
 }
-function openOCR(ctx){
- ocrCtx=ctx;
- $('#oimg').hidden=true;$('#oprog').hidden=true;$('#oedit').hidden=true;$('#ogo').hidden=true;$('#opick').hidden=false;$('#oerr').textContent='';$('#otxt').value='';
- $('#osub').textContent=ctx?.code?'Fotografe só a lista de ingredientes e o aviso de alérgenos, de perto e com boa luz. A leitura é feita no seu aparelho.':'Fotografe só a lista de ingredientes, de perto e com boa luz. A leitura é feita no seu aparelho.';
- $('#oname-w').hidden=!(ctx?.code&&!ctx.name);$('#oname').value='';
- closeSheet();$('#odlg').showModal();
+/* câmera guiada: vídeo ao vivo com moldura; a foto é recortada na moldura antes da leitura */
+let ostream=null,ophoto=null,offOn=null;
+const OFFK='aplsafe.offShare';
+async function offEnabled(){
+ if(offOn!==null)return offOn;
+ try{const r=await fetch(API+'/health');offOn=!!(await r.json()).off}catch{offOn=false}
+ return offOn;
 }
-async function runOCR(file){
- if(!file)return;
- $('#oerr').textContent='';$('#opick').hidden=true;$('#oedit').hidden=true;$('#ogo').hidden=true;
- $('#oimg').src=URL.createObjectURL(file);$('#oimg').hidden=false;
+function stopOCam(){if(ostream){for(const t of ostream.getTracks())t.stop();ostream=null}$('#ocamw').hidden=true;$('#oshot').disabled=true}
+async function startOCam(){
+ if(!navigator.mediaDevices?.getUserMedia){$('#opick').hidden=false;return false}
+ $('#oerr').textContent='';$('#owarn').hidden=true;$('#oimg').hidden=true;$('#oedit').hidden=true;$('#ogo').hidden=true;$('#opick').hidden=true;
+ $('#ocamw').hidden=false;$('#omsg').textContent='Abrindo a câmera…';$('#oshot').disabled=true;
+ try{
+  ostream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}},audio:false});
+  if(!$('#odlg').open){stopOCam();return false}
+  const tr=ostream.getVideoTracks()[0],cap=tr.getCapabilities?.()||{};
+  if(cap.focusMode?.includes('continuous'))tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
+  $('#otorch').hidden=!cap.torch;$('#otorch').setAttribute('aria-pressed','false');
+  const v=$('#ovid');v.srcObject=ostream;await v.play();
+  $('#omsg').textContent='';
+  $('#oshot').disabled=false;$('#oshot').focus();
+  return true;
+ }catch(e){
+  stopOCam();$('#opick').hidden=false;$('#oretake').hidden=true;$('#ocaml').hidden=false;
+  $('#oerr').textContent=e.name=='NotAllowedError'?'A câmera foi bloqueada. Libere nas configurações do navegador, ou tire a foto pelo botão abaixo.':'Não foi possível abrir a câmera aqui. Tire a foto pelo botão abaixo ou escolha da galeria.';
+  return false;
+ }
+}
+// recorta o quadro do vídeo na área da moldura (com folga), considerando o object-fit: cover
+function grabFrame(){
+ const v=$('#ovid'),vr=v.getBoundingClientRect(),fr=$('#ocamw .oframe').getBoundingClientRect();
+ const vw=v.videoWidth,vh=v.videoHeight,k=Math.max(vr.width/vw,vr.height/vh);
+ const ox=(vr.width-vw*k)/2,oy=(vr.height-vh*k)/2,pad=Math.max(16,fr.width*.06);
+ let x=(fr.left-vr.left-ox-pad)/k,y=(fr.top-vr.top-oy-pad)/k,w=(fr.width+pad*2)/k,h=(fr.height+pad*2)/k;
+ x=Math.max(0,x);y=Math.max(0,y);w=Math.min(vw-x,w);h=Math.min(vh-y,h);
+ const cv=document.createElement('canvas');cv.width=Math.round(w);cv.height=Math.round(h);
+ cv.getContext('2d').drawImage(v,x,y,w,h,0,0,cv.width,cv.height);
+ return cv;
+}
+// JPEG para guardar e enviar ao Open Food Facts (lado maior até 1600 px)
+function toJpeg(src){
+ const k=Math.min(1,1600/Math.max(src.width,src.height));
+ const cv=document.createElement('canvas');cv.width=Math.round(src.width*k);cv.height=Math.round(src.height*k);
+ cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);
+ return new Promise(ok=>cv.toBlob(ok,'image/jpeg',.85));
+}
+const blobB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
+$('#oshot').addEventListener('click',()=>{
+ if(!ostream)return;
+ navigator.vibrate?.(30);
+ const cv=grabFrame();stopOCam();runOCR(cv);
+});
+$('#otorch').addEventListener('click',async e=>{
+ const b=e.currentTarget,on=b.getAttribute('aria-pressed')!='true',tr=ostream?.getVideoTracks()[0];
+ try{await tr.applyConstraints({advanced:[{torch:on}]});b.setAttribute('aria-pressed',on)}catch{b.hidden=true}
+});
+$('#oretake').addEventListener('click',()=>startOCam());
+$('#odlg').addEventListener('close',stopOCam);
+function openOCR(ctx){
+ ocrCtx=ctx;ophoto=null;
+ $('#oimg').hidden=true;$('#oprog').hidden=true;$('#oedit').hidden=true;$('#ogo').hidden=true;$('#opick').hidden=false;$('#oerr').textContent='';$('#owarn').hidden=true;$('#otxt').value='';
+ $('#otitle').textContent=ctx?.auto=='missing'?'Produto novo: fotografe o rótulo':ctx?.auto=='nd'?'Sem ingredientes na base: fotografe o rótulo':'Ler o rótulo pela foto';
+ $('#osub').textContent=ctx?.code?'Encha a moldura com a lista de ingredientes e o aviso ALÉRGICOS, de perto e com boa luz. A leitura é feita no seu aparelho.':'Fotografe só a lista de ingredientes, de perto e com boa luz. A leitura é feita no seu aparelho.';
+ $('#ocancel').textContent=ctx?.auto?'Agora não':'Cancelar';
+ $('#oname-w').hidden=!(ctx?.code&&!ctx.name);$('#oname').value='';
+ const live=!!navigator.mediaDevices?.getUserMedia;
+ $('#oretake').hidden=!live;$('#ocaml').hidden=live;
+ if(ctx?.off&&me)offEnabled();
+ closeSheet();$('#odlg').showModal();
+ if(live)startOCam();
+}
+async function runOCR(src){
+ if(!src)return;
+ stopOCam();
+ $('#oerr').textContent='';$('#owarn').hidden=true;$('#opick').hidden=true;$('#oedit').hidden=true;$('#ogo').hidden=true;
  $('#oprog').hidden=false;$('#ost').textContent='Preparando a leitura…';$('#obar').removeAttribute('value');
  ocrProg=m=>{$('#ost').textContent=OST[m.status]||'Lendo…';if(typeof m.progress=='number')$('#obar').value=m.progress};
  try{
-  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
-  const k=Math.min(1,2400/Math.max(bmp.width,bmp.height));
-  const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);
-  cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+  let cv=src;
+  if(!(src instanceof HTMLCanvasElement)){
+   const bmp=await createImageBitmap(src,{imageOrientation:'from-image'});
+   const k=Math.min(1,2400/Math.max(bmp.width,bmp.height));
+   cv=document.createElement('canvas');cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);
+   cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+  }
+  ophoto=await toJpeg(cv).catch(()=>null);
+  if(ophoto){URL.revokeObjectURL($('#oimg').src);$('#oimg').src=URL.createObjectURL(ophoto);$('#oimg').hidden=false}
   const w=await getOCR();
   const {data}=await w.recognize(cv);
   const t=tidyOCR(data.text||'');
   $('#oprog').hidden=true;
   if(t.length<10){$('#oerr').textContent='Não conseguimos ler texto nessa foto. Tente de novo mais perto, com a lista de ingredientes reta e bem iluminada.';$('#opick').hidden=false;return}
   $('#otxt').value=t;$('#oedit').hidden=false;$('#ogo').hidden=false;$('#opick').hidden=false;
-  renderShare();
+  const nt=norm(t);
+  if(ocrCtx?.code&&!/lergic|alerg/.test(nt)){$('#owarn').innerHTML='<b>Não achamos a frase ALÉRGICOS.</b> Se a embalagem tiver esse aviso, fotografe de novo com ele dentro da moldura. É nele que aparece “contém leite” ou “pode conter leite”.';$('#owarn').hidden=false}
+  await renderShare();
   $('#otxt').focus();
  }catch(err){console.warn(err);$('#oprog').hidden=true;$('#opick').hidden=false;$('#oerr').textContent=err.message&&/leitor/.test(err.message)?err.message:'Não foi possível ler a foto. Tente outra foto ou digite os ingredientes.'}
 }
-function renderShare(){
+async function renderShare(){
  const el=$('#oshare');
  if(!ocrCtx?.code){el.innerHTML='';return}
- el.innerHTML=me?`<label class="share"><input type="checkbox" id="oshr" checked><span>Compartilhar este texto com quem buscar este produto. Seu nome e e-mail não aparecem.</span></label>`:`<p class="note"><b>Quer ajudar outras famílias?</b> <a href="#entrar">Entre na sua conta</a> para compartilhar este texto com quem buscar o mesmo produto. Sem conta, você vê o resultado só agora.</p>`;
+ if(!me){el.innerHTML=`<p class="note"><b>Quer ajudar outras famílias?</b> <a href="#entrar">Entre na sua conta</a> para compartilhar este texto com quem buscar o mesmo produto. Sem conta, você vê o resultado só agora.</p>`;return}
+ const off=ocrCtx.off&&await offEnabled();
+ el.innerHTML=`<div class="stack tight"><label class="share"><input type="checkbox" id="oshr" checked><span>Compartilhar este texto com quem buscar este produto no APLsafe. Seu nome e e-mail não aparecem.</span></label>${off?`<label class="share"><input type="checkbox" id="ooff"${localStorage.getItem(OFFK)=='1'?' checked':''}><span>Enviar também a foto e o texto ao <b>Open Food Facts</b>, a base aberta que o APLsafe e outros apps consultam. Assim o produto deixa de ficar sem dados para todo mundo. A foto e o texto ficam públicos, com licença livre, sem seu nome. Confira o texto antes.</span></label>`:''}</div>`;
+ const sh=$('#oshr'),of=$('#ooff');
+ if(of){const sync=()=>{of.disabled=!sh.checked;if(!sh.checked)of.checked=false};sh.addEventListener('change',sync);of.addEventListener('change',()=>localStorage.setItem(OFFK,of.checked?'1':'0'))}
 }
-for(const id of ['#ocam','#ogal'])$(id).addEventListener('change',e=>{runOCR(e.target.files[0]);e.target.value=''});
+for(const id of ['#ocam','#ogal','#ogal2'])$(id).addEventListener('change',e=>{runOCR(e.target.files[0]);e.target.value=''});
 $('#ogo').addEventListener('click',async()=>{
  const text=$('#otxt').value.trim();
  if(text.length<3){$('#oerr').textContent='Escreva ou leia os ingredientes antes de verificar.';$('#otxt').focus();return}
  if(!ocrCtx?.code){$('#odlg').close();$('#txt').value=text;go('produtos');setMode('rotulo');runLabel(true);return}
  const code=ocrCtx.code,name=ocrCtx.name||$('#oname').value.trim()||null;
- let L={ingredients_text:text,product_name:name,updated_at:new Date().toISOString(),mine:true,sources:1},warn='';
+ let L={ingredients_text:text,product_name:name,updated_at:new Date().toISOString(),mine:true,sources:1},warn='',offRes=null;
  if(me&&$('#oshr')?.checked){
-  const b=$('#ogo');busy(b,true,'Enviando…');
-  try{const j=await api('/labels',{method:'POST',body:JSON.stringify({code,ingredients_text:text,product_name:name})});L={...j.label,mine:true,sources:1};keepLabel(code,L);LBLF.add(code)}
-  catch(err){warn=err.message}
+  const sendOff=!!$('#ooff')?.checked;
+  const b=$('#ogo');busy(b,true,sendOff?'Enviando ao APLsafe e ao Open Food Facts…':'Enviando…');
+  try{
+   const photo=ophoto&&ophoto.size<1.7e6?await blobB64(ophoto):null;
+   const j=await api('/labels',{method:'POST',body:JSON.stringify({code,ingredients_text:text,product_name:name,photo,send_off:sendOff})});
+   L={...j.label,mine:true,sources:1};keepLabel(code,L);LBLF.add(code);offRes=sendOff?j.off:null;
+  }catch(err){warn=err.message}
   busy(b,false,'Verificar ingredientes');
  }
  $('#odlg').close();
  const base=current&&current!=='label'&&current.code==code?current:(cache.get(code)||{code,product_name:name||'Produto sem nome',_userOnly:true});
  go('produtos');renderProduct({...base,_user:L});openSheet();
  if(warn)$('#detail .dsrc').insertAdjacentHTML('afterbegin',`<p class="note"><b>O texto não foi compartilhado.</b> ${esc(warn)}</p>`);
+ if(offRes)$('#detail .dsrc').insertAdjacentHTML('afterbegin',offRes.status=='sent'?`<p class="note"><b>Enviado ao Open Food Facts. Obrigado!</b> Pode levar alguns minutos para aparecer lá. <a href="${esc(offRes.url)}" target="_blank" rel="noopener">Ver o produto</a></p>`:offRes.status=='not_configured'?'<p class="note"><b>O envio ao Open Food Facts ainda não está ligado.</b> O texto ficou guardado no APLsafe.</p>':'<p class="note"><b>Não deu para enviar ao Open Food Facts agora.</b> O texto ficou guardado no APLsafe.</p>');
 });
 for(const id of ['#odx','#ocancel'])$(id).addEventListener('click',()=>$('#odlg').close());
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ocr]');if(!b)return;e.preventDefault();openOCR(b.dataset.code?{code:b.dataset.code,name:b.dataset.name}:null)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ocr]');if(!b)return;e.preventDefault();openOCR(b.dataset.code?{code:b.dataset.code,name:b.dataset.name,off:b.dataset.off=='1'}:null)});
 
 /* ================= sem internet e instalação ================= */
 function netUI(){let b=$('#offl');if(navigator.onLine){b?.remove();return}if(!b){b=document.createElement('div');b.id='offl';b.className='offline';b.setAttribute('role','status');document.body.append(b)}b.textContent='Sem internet. Receitas, salvos e produtos já abertos continuam aqui.'}
