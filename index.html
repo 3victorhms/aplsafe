@@ -227,6 +227,40 @@ mark.no{background:#f3b1a9}mark.wa{background:#f3d996}mark.ok{background:#bfe3c9
 .share input{width:22px;height:22px;accent-color:var(--ac);margin-top:2px;flex:none}
 .brand img{display:block;border-radius:10px}
 
+/* ---------- substitutos, alertas, avaliações, cartão ---------- */
+.subs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.subs button{width:100%;text-align:left;background:var(--s2);border:0;border-radius:14px;padding:8px 10px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;min-height:56px}
+.subs .thumb{width:48px;height:48px;border-radius:10px}
+.subs b{display:block;font-weight:700;line-height:1.25}
+.subs .meta{color:var(--mu);font-size:14px}
+.block{margin-top:16px;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.block h3{font-size:18px;margin:0 0 4px}
+.votes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.votes .ghost[aria-pressed=true]{background:var(--s3);border-color:var(--ac);color:var(--ac2)}
+.changed{background:var(--wab);border-radius:16px;padding:12px 14px;margin-bottom:16px}
+.alerts{margin-bottom:20px;border-color:var(--wa)}
+.alerts ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.alerts li button{width:100%;text-align:left;background:var(--s2);border:0;border-radius:12px;padding:10px 14px;min-height:48px;display:grid;gap:2px}
+.alerts li span{color:var(--mu);font-size:14px}
+.tag.chg{color:var(--wa)}
+#cdlg{width:min(720px,calc(100vw - 16px))}
+#cdlg .dlg-body{padding-top:22px;display:grid;gap:14px}
+.acard{background:var(--paper);color:var(--paperink);border-radius:18px;padding:22px 24px;font-size:17px;line-height:1.5}
+.acard h2{color:#8a2d1d;font-size:26px;line-height:1.1;margin:0 0 10px}
+.acard h3{font-size:17px;margin:16px 0 6px;color:var(--paperink)}
+.acard ul{margin:0;padding-left:20px}
+.acard .big{font-size:20px;font-weight:700}
+.acard .foot{margin-top:14px;font-size:14px;color:#6b5a4c}
+#printarea{display:none}
+@media print{
+ body>*:not(#printarea){display:none!important}
+ #printarea{display:block}
+ #printarea .acard{border:2px solid #8a2d1d;font-size:15pt;break-inside:avoid}
+ html,body{background:#fff}
+ body{padding:0!important;margin:0!important}
+ #printarea .acard{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
 /* ---------- dialogs ---------- */
 dialog{background:var(--s1);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100% - 24px)}
 dialog::backdrop{background:#000a}
@@ -354,6 +388,7 @@ dialog::backdrop{background:#000a}
 <main>
 <!-- ================= INÍCIO ================= -->
 <section class="view" id="v-inicio">
+ <div class="card alerts" id="alerts" hidden></div>
  <div class="home">
   <button class="scanbig scan-hero" data-scan>
    <svg aria-hidden="true"><use href="#i-scan"/></svg>
@@ -482,6 +517,7 @@ dialog::backdrop{background:#000a}
  <header><h1>Perfil</h1><p class="mu">Ajuste como o app avalia os rótulos. Fica salvo só neste aparelho.</p></header>
  <div class="card" id="acct" style="margin-bottom:20px"></div>
  <div class="card" id="inst" style="margin-bottom:20px" hidden></div>
+ <div class="card" style="margin-bottom:20px"><div class="row" style="justify-content:space-between;gap:16px"><div><h2>Cartão de alergia</h2><p class="mu" style="margin-top:6px;max-width:60ch">Para mostrar no restaurante ou entregar na escola. Explica o que não pode e os nomes escondidos do leite. Usa o nome e o nível de rigor deste perfil.</p></div><button class="btn" id="cardgo">Abrir cartão</button></div></div>
  <div class="prof">
   <div class="card">
    <div class="row" style="gap:16px;flex-wrap:nowrap">
@@ -540,6 +576,18 @@ dialog::backdrop{background:#000a}
   <div class="row"><button class="btn" id="ogo" hidden>Verificar ingredientes</button><button type="button" class="ghost" id="ocancel">Cancelar</button></div>
  </div>
 </dialog>
+
+<dialog id="cdlg" aria-labelledby="ctitle"><button class="dlg-x" id="cdx" aria-label="Fechar">×</button>
+ <div class="dlg-body form">
+  <h2 id="ctitle">Cartão de alergia</h2>
+  <div class="seg" role="group" aria-label="Idioma do cartão" id="clang"><button data-l="pt" aria-pressed="true">Português</button><button data-l="en" aria-pressed="false">English</button><button data-l="es" aria-pressed="false">Español</button></div>
+  <div id="cprev"></div>
+  <div><label class="lb" for="c-note">Em caso de reação (opcional)</label><textarea id="c-note" style="min-height:80px" maxlength="400" placeholder="Ex.: Ligar para Maria (mãe): (11) 90000-0000. Usar o antialérgico que está na mochila."></textarea><p class="hint">Fica salvo só neste aparelho.</p></div>
+  <div class="row"><button class="btn" id="cprint">Imprimir</button><button class="ghost" id="cshare">Compartilhar texto</button><button class="ghost" id="cfull">Mostrar em tela cheia</button></div>
+  <p class="small" id="cmsg" role="status"></p>
+ </div>
+</dialog>
+<div id="printarea"></div>
 
 <dialog id="scan" aria-label="Escanear código de barras">
  <button class="dlg-x" id="sx" aria-label="Fechar câmera">×</button>
@@ -662,7 +710,7 @@ function msgFor(lv,hits,extra){
 }
 
 /* ================= Open Food Facts ================= */
-const FIELDS='code,product_name,product_name_pt,brands,quantity,image_front_small_url,image_front_url,ingredients_text_pt,ingredients_text,allergens_tags,traces_tags,lang,last_modified_t';
+const FIELDS='code,categories_tags,product_name,product_name_pt,brands,quantity,image_front_small_url,image_front_url,ingredients_text_pt,ingredients_text,allergens_tags,traces_tags,lang,last_modified_t';
 const STOP=new Set(['de','da','do','das','dos','com','e','o','a','os','as','em','para','sem','tipo']);
 const cache=new Map(store.get('pcache',[]));
 const keepProduct=(code,p)=>{cache.delete(code);cache.set(code,p);store.set('pcache',[...cache].slice(-40))};
@@ -757,24 +805,29 @@ function renderProduct(p,{loading=false}={}){
  const offUrl=`https://br.openfoodfacts.org/produto/${encodeURIComponent(p.code)}`;
  let actions='';
  const ocrBtn=(cls,label)=>`<button class="${cls}" data-ocr data-code="${esc(p.code)}" data-name="${esc(p._user||p.product_name||p.product_name_pt?nameOf(p):'')}"><svg class="i" aria-hidden="true" style="width:20px;height:20px"><use href="#i-cam"/></svg>${label}</button>`;
+ const subs=(ev.lv=='no'||ev.lv=='wa')&&!loading?`<div class="block"><h3>Procurando outra opção?</h3><div id="subs"></div><button class="btn" id="subsgo" style="margin-top:6px">Ver opções seguras parecidas</button></div>`:'';
  if(ev.lv=='nd'&&!ev.text)actions=`<div class="dacts">${ocrBtn('btn','Fotografar o rótulo')}<button class="ghost" data-to="rotulo" data-name="${esc(nameOf(p))}">Colar o rótulo</button><a class="ghost" href="${offUrl}" target="_blank" rel="noopener">Completar no Open Food Facts</a></div><p class="small" style="margin-top:8px">O texto lido da foto fica guardado para quem buscar este produto depois.</p>`;
  else if(ev.fromUser)actions=`<div class="dacts">${ocrBtn('ghost','Corrigir com nova foto')}</div>`;
  const userNote=ev.fromUser?`<p class="note"><b>${p._user.mine?'Texto que você leu da foto.':`Ingredientes enviados por ${p._user.sources>1?'usuários':'um usuário'} do APLsafe${p._user.updated_at?` em ${new Date(p._user.updated_at).toLocaleDateString('pt-BR')}`:''}.`}</b> Foram lidos de uma foto do rótulo e podem ter erros. Confira na embalagem.</p>`:'';
  syncSavedVerdict(p,ev.lv);
  $('#detail').innerHTML=`
   <div class="dhead">${thumb({image_front_small_url:p.image_front_url||p.image_front_small_url})}<div><h2>${esc(nameOf(p))}</h2><p class="small">${esc(meta)}${meta?'<br>':''}Código ${esc(p.code)}</p></div><button class="dclose" id="dx" aria-label="Fechar resultado">×</button></div>
+  ${loading?'':changedHTML(p)}
   ${verdictHTML(ev.lv,msgFor(ev.lv,ev.hits,ev.extra))}
   ${labelHTML(ev.text,ev.hits)}
   ${findsHTML(ev.text,ev.hits,ev.extra)}
   ${ev.fromUser?userNote:''}
   ${actions}
   ${dsaveHTML(p.code)}
+  ${subs}
+  <div class="block" id="prate" data-rk="product" data-ref="${esc(p.code)}"></div>
   <div class="dsrc">
    ${ev.other?'<p class="note"><b>Ingredientes em outro idioma.</b> O verificador entende melhor português. Confira a embalagem.</p>':''}
    ${p._userOnly?'<p class="note"><b>Produto fora do Open Food Facts.</b> Só temos o texto enviado por usuários. Confira sempre a embalagem que está na sua mão.</p>':`<p class="note"><b>Dados do Open Food Facts${date?`, atualizados em ${date}`:''}.</b> A base é preenchida por voluntários e pode estar incompleta ou desatualizada. Confira sempre a embalagem que está na sua mão.</p>
    <p class="small">${loading?'Atualizando com a ficha completa…':`<a class="ghost" href="${offUrl}" target="_blank" rel="noopener">Abrir ficha no Open Food Facts</a>`}</p>`}
   </div>`;
  if(!loading&&ev.lv)addHist(nameOf(p),ev.lv,'c:'+p.code);
+ loadProductVotes(p.code);
  for(const b of $$('.pr'))b.setAttribute('aria-current',results[b.dataset.i]?.code==p.code);
 }
 async function openCode(code,seed){
@@ -873,8 +926,8 @@ $('#ph').addEventListener('change',async()=>{
 /* ================= favoritos e lista de compras ================= */
 // Guardados no aparelho; com conta, também no servidor (sincroniza entre aparelhos).
 let SV=store.get('saved',{}), SVDEL=store.get('saved-del',[]);
-const svStore=()=>{store.set('saved',SV);store.set('saved-del',SVDEL);renderSaved()};
-const svInfo=(p,lv)=>({code:p.code,name:nameOf(p),brand:brandOf(p)||null,image:p.image_front_small_url||null,verdict:lv});
+const svStore=()=>{store.set('saved',SV);store.set('saved-del',SVDEL);renderSaved();renderAlerts()};
+const svInfo=(p,lv)=>({code:p.code,name:nameOf(p),brand:brandOf(p)||null,image:p.image_front_small_url||null,verdict:lv,fingerprint:fingerprint(p),may:mayOf(p)});
 async function svPush(code){
  if(!me)return;
  const it=SV[code];
@@ -898,7 +951,7 @@ async function syncSaved(){
   SV=srv;svStore();for(const c of push)await svPush(c);
  }catch(e){console.warn(e)}
 }
-function syncSavedVerdict(p,lv){const it=SV[p.code];if(it&&lv&&(it.verdict!=lv||it.name!=nameOf(p)))svSet(p.code,{},svInfo(p,lv))}
+function syncSavedVerdict(p,lv){const it=SV[p.code];if(it&&lv&&(it.verdict!=lv||it.name!=nameOf(p)))svSet(p.code,{verdict:lv,name:nameOf(p)})}
 function dsaveHTML(code){
  const it=SV[code]||{};
  return `<div class="dsave" id="dsave"><button class="ghost" data-sv="favorite" aria-pressed="${!!it.favorite}"><svg aria-hidden="true"><use href="#i-star"/></svg>${it.favorite?'Nos favoritos':'Favoritar'}</button><button class="ghost" data-sv="in_list" aria-pressed="${!!it.in_list}"><svg aria-hidden="true"><use href="#i-list"/></svg>${it.in_list?'Na lista de compras':'Pôr na lista'}</button></div>`;
@@ -912,7 +965,7 @@ $('#detail').addEventListener('click',e=>{
 function renderSaved(){
  const all=Object.values(SV).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));
  const list=all.filter(x=>x.in_list).sort((a,b)=>a.checked-b.checked),fav=all.filter(x=>x.favorite);
- const row=(x,k)=>`<li class="${k=='in_list'&&x.checked?'done':''}">${k=='in_list'?`<input type="checkbox" class="chk" data-chk="${esc(x.code)}" ${x.checked?'checked':''} aria-label="Já comprei ${esc(x.name)}">`:thumb({image_front_small_url:x.image})}<button class="open" data-open="${esc(x.code)}"><b>${esc(x.name)}</b><span class="m">${x.brand?esc(x.brand)+' ':''}<span class="pill ${x.verdict}" style="font-size:13px"><i class="dot ${x.verdict}"></i>${W[x.verdict]}</span></span></button><button class="x" data-rm="${esc(x.code)}" data-k="${k}" aria-label="Tirar ${esc(x.name)} ${k=='favorite'?'dos favoritos':'da lista'}">×</button></li>`;
+ const row=(x,k)=>`<li class="${k=='in_list'&&x.checked?'done':''}">${k=='in_list'?`<input type="checkbox" class="chk" data-chk="${esc(x.code)}" ${x.checked?'checked':''} aria-label="Já comprei ${esc(x.name)}">`:thumb({image_front_small_url:x.image})}<button class="open" data-open="${esc(x.code)}"><b>${esc(x.name)}</b>${x.alert?`<span class="m" style="color:var(--wa)">${esc(x.alert)}</span>`:''}<span class="m">${x.brand?esc(x.brand)+' ':''}<span class="pill ${x.verdict}" style="font-size:13px"><i class="dot ${x.verdict}"></i>${W[x.verdict]}</span></span></button><button class="x" data-rm="${esc(x.code)}" data-k="${k}" aria-label="Tirar ${esc(x.name)} ${k=='favorite'?'dos favoritos':'da lista'}">×</button></li>`;
  $('#slist').innerHTML=list.length?list.map(x=>row(x,'in_list')).join(''):'<li class="empty">Sua lista está vazia. Abra um produto e toque em “Pôr na lista”.</li>';
  $('#sfav').innerHTML=fav.length?fav.map(x=>row(x,'favorite')).join(''):'<li class="empty">Nenhum favorito ainda. Abra um produto e toque em “Favoritar”.</li>';
  $('#sclear').hidden=!list.some(x=>x.checked);
@@ -1012,6 +1065,155 @@ function renderInstall(){
 $('#inst').addEventListener('click',async e=>{if(e.target.id!='instgo'||!installEv)return;installEv.prompt();await installEv.userChoice.catch(()=>{});installEv=null;renderInstall()});
 if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
 
+/* ================= substitutos seguros ================= */
+async function findSubs(p){
+ const cats=(p.categories_tags||[]).filter(t=>/^en:/.test(t)).slice(-2);
+ if(!cats.length)return {cats,items:[]};
+ budget();
+ const q=`(${cats.map(c=>`categories:"${c}"`).join(' OR ')}) AND countries:"en:brazil"`;
+ let hits=[];
+ try{const j=await getJSON(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&langs=pt&page_size=60&fields=${FIELDS}`);hits=j.hits||[]}
+ catch(e){const j=await getJSON(`https://br.openfoodfacts.org/cgi/search.pl?action=process&json=1&page_size=60&tagtype_0=categories&tag_contains_0=contains&tag_0=${encodeURIComponent(cats[cats.length-1])}&fields=${FIELDS}`);hits=j.products||[]}
+ const items=hits.filter(x=>x.code&&x.code!=p.code).map(x=>({p:x,ev:evaluate(x)})).filter(x=>x.ev.lv=='ok'&&x.ev.text&&!x.ev.fromUser)
+  .sort((a,b)=>!!b.p.ingredients_text_pt-!!a.p.ingredients_text_pt);
+ const seen=new Set();
+ return {cats,items:items.filter(x=>{const k=norm(nameOf(x.p)+brandOf(x.p));if(seen.has(k))return false;seen.add(k);return true}).slice(0,6)};
+}
+const subsSeed=new Map();
+$('#detail').addEventListener('click',async e=>{
+ const b=e.target.closest('#subsgo');if(!b||!current||current==='label')return;
+ const p=current,box=$('#subs');b.disabled=true;b.textContent='Procurando opções seguras…';
+ try{
+  const {cats,items}=await findSubs(p);
+  if(current!==p)return;
+  if(!cats.length){box.innerHTML='<p class="small">A base não informa a categoria deste produto, então não dá para sugerir parecidos. Tente buscar pelo tipo de produto, como “biscoito recheado”.</p>';return}
+  if(!items.length){box.innerHTML='<p class="small">Não achamos na base opções seguras da mesma categoria, com ingredientes informados. Tente buscar outra marca pelo nome.</p>';return}
+  for(const x of items)subsSeed.set(x.p.code,x.p);
+  box.innerHTML=`<p class="small">Da mesma categoria, com ingredientes na base e sem leite pelo verificador. Confira sempre a embalagem.</p><ul class="subs">${items.map(x=>`<li><button data-sub="${esc(x.p.code)}">${thumb(x.p)}<span><b>${esc(nameOf(x.p))}</b><span class="meta">${esc(brandOf(x.p)||'Marca não informada')} </span><span class="pill ok" style="font-size:13px"><i class="dot ok"></i>Seguro</span></span></button></li>`).join('')}</ul>`;
+ }catch(err){box.innerHTML=`<p class="small err">${esc(err.message)}</p>`}
+ finally{b.remove()}
+});
+$('#detail').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;const p=subsSeed.get(b.dataset.sub);renderProduct(p,{loading:true});$('#detail').scrollTop=0;openCode(p.code,p)});
+
+/* ================= alerta de mudança nos favoritos ================= */
+function fingerprint(p){
+ const t=norm((p.ingredients_text_pt||p.ingredients_text||p._user?.ingredients_text||'')).replace(/[^a-z0-9]+/g,' ').trim();
+ const a=[...(p.allergens_tags||[]),...(p.traces_tags||[]).map(x=>'t:'+x)].filter(x=>/milk/.test(x)).sort().join(',');
+ let h=2166136261;for(const c of t+'|'+a){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
+ return h.toString(16)+':'+t.length;
+}
+function changeText(p,old,lv){
+ const may=mayOf(p),ord={ok:0,nd:1,wa:2,no:3};
+ if(may&&old?.may===false)return `Ganhou “pode conter leite”. Agora: ${W[lv]}.`;
+ if(ord[lv]>ord[old?.verdict||'ok'])return `O veredito piorou de ${W[old.verdict]} para ${W[lv]}.`;
+ return `A lista de ingredientes mudou. Agora: ${W[lv]}.`;
+}
+const mayOf=p=>(p.traces_tags||[]).includes('en:milk')||/pode conter[^.;]*leite|tracos de leite/.test(norm(p.ingredients_text_pt||p.ingredients_text||''));
+async function checkFavorites(){
+ if(!navigator.onLine)return;
+ const chk=store.get('fpchk',{}),now=Date.now();
+ const due=Object.values(SV).filter(x=>x.favorite&&!x.alert&&now-(chk[x.code]||0)>20*36e5).sort((a,b)=>(chk[a.code]||0)-(chk[b.code]||0)).slice(0,4);
+ for(const it of due){
+  let p;try{cache.delete(it.code);p=await productOFF(it.code)}catch(e){break}
+  chk[it.code]=Date.now();store.set('fpchk',chk);
+  if(!p)continue;
+  const fp=fingerprint(p),lv=evaluate(p).lv;
+  if(!it.fingerprint){svSet(it.code,{fingerprint:fp,may:mayOf(p)});continue}
+  if(fp!=it.fingerprint)svSet(it.code,{alert:changeText(p,it,lv)},svInfo(p,lv));
+ }
+}
+function renderAlerts(){
+ const al=Object.values(SV).filter(x=>x.alert);
+ const el=$('#alerts');el.hidden=!al.length;
+ if(al.length)el.innerHTML=`<h2>${al.length>1?'Produtos favoritos mudaram':'Um produto favorito mudou'}</h2><p class="small" style="margin-top:4px">Confira de novo antes de comprar.</p><ul>${al.map(x=>`<li><button data-open="${esc(x.code)}"><b>${esc(x.name)}</b><span>${esc(x.alert)}</span></button></li>`).join('')}</ul>`;
+}
+$('#alerts').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){go('produtos');openCode(b.dataset.open)}});
+function changedHTML(p){
+ const it=SV[p.code];if(!it)return '';
+ const fp=fingerprint(p);
+ const msg=it.alert||(it.fingerprint&&it.fingerprint!=fp?'A lista de ingredientes mudou desde que você salvou.':'');
+ setTimeout(()=>{if(SV[p.code]&&(SV[p.code].fingerprint!=fp||SV[p.code].alert))svSet(p.code,{fingerprint:fp,alert:null,may:mayOf(p)})},0);
+ return msg?`<div class="changed" role="alert"><b>Este produto mudou.</b> ${esc(msg)} Releia os ingredientes abaixo.</div>`:'';
+}
+
+/* ================= avaliações da comunidade ================= */
+let RAT={};
+async function loadRecipeRatings(){try{const j=await api('/ratings?kind=recipe');RAT={};for(const r of j.ratings||[])RAT[r.ref]=r;rlist();if(rsel&&mqTab.matches)showRec(rsel,true)}catch(e){}}
+const rateable=r=>!r.mine&&!r.builtin&&/^\d+$/.test(r.id);
+function recipeVotesHTML(r){
+ if(!rateable(r))return '';
+ const x=RAT[r.id]||{up:0,down:0,mine:null};
+ const sum=x.up||x.down?`${x.up} ${x.up==1?'pessoa disse':'pessoas disseram'} que deu certo${x.down?`, ${x.down} que não deu`:''}.`:'Ninguém avaliou ainda. Fez esta receita? Conte como foi.';
+ return `<div class="block" data-rk="recipe" data-ref="${r.id}"><h3>Deu certo?</h3><p class="small">${sum}</p><div class="votes"><button class="ghost" data-vote="1" aria-pressed="${x.mine==1}">Fiz e deu certo</button><button class="ghost" data-vote="-1" aria-pressed="${x.mine==-1}">Não deu certo</button></div><p class="small vmsg" role="status"></p></div>`;
+}
+function productVotesHTML(code,x){
+ x=x||{up:0,down:0,mine:null};
+ const sum=x.up||x.down?`${x.up} ${x.up==1?'família consumiu':'famílias consumiram'} sem reação${x.down?`, ${x.down} ${x.down==1?'teve':'tiveram'} reação`:''}.`:'Ainda não há relatos. Se a pessoa com APLV já consumiu, conte como foi.';
+ return `<h3>Relatos de quem consumiu</h3><p class="small">${sum} Relatos não são garantia: cada pessoa reage de um jeito e a receita do produto pode mudar.</p><div class="votes"><button class="ghost" data-vote="1" aria-pressed="${x.mine==1}">Consumimos sem reação</button><button class="ghost" data-vote="-1" aria-pressed="${x.mine==-1}">Tivemos reação</button></div><p class="small vmsg" role="status"></p>`;
+}
+async function loadProductVotes(code){
+ const el=$('#prate');if(!el)return;
+ el.innerHTML=productVotesHTML(code);
+ try{const j=await api('/ratings?kind=product&ref='+code);const x=(j.ratings||[])[0];if($('#prate')?.dataset.ref==code)$('#prate').innerHTML=productVotesHTML(code,x)}catch(e){}
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-vote]');if(!b)return;
+ const box=b.closest('[data-rk]'),kind=box.dataset.rk,ref=box.dataset.ref,msg=box.querySelector('.vmsg');
+ if(!me){msg.innerHTML='Entre na sua conta, na aba Perfil, para avaliar.';return}
+ const v=b.getAttribute('aria-pressed')=='true'?0:Number(b.dataset.vote);
+ for(const x of box.querySelectorAll('[data-vote]'))x.disabled=true;
+ try{
+  const j=await api('/ratings',{method:'PUT',body:JSON.stringify({kind,ref,value:v})});
+  if(kind=='recipe'){RAT[ref]=j.rating;box.outerHTML=recipeVotesHTML(REC.find(r=>r.id==ref));rlist()}
+  else box.innerHTML=productVotesHTML(ref,j.rating);
+ }catch(err){msg.textContent=err.message;for(const x of box.querySelectorAll('[data-vote]'))x.disabled=false}
+});
+
+/* ================= cartão de alergia ================= */
+let clang='pt';
+const CT={
+ pt:{t:'Alergia à proteína do leite de vaca (APLV)',who:n=>`${n||'Esta pessoa'} tem alergia à proteína do leite de vaca. Mesmo uma pequena quantidade pode causar reação.`,no:'Não pode comer nem ter contato com:',
+  items:['Leite de vaca: integral, desnatado, em pó, condensado','Manteiga, ghee, nata e creme de leite','Queijos, requeijão, iogurte, coalhada e doce de leite','Soro de leite (whey)','Caseína e caseinato','Lactoalbumina e lactoglobulina','Composto lácteo, sólidos lácteos e gordura láctea'],
+  lac:'Lactose',may:'Produtos com “pode conter leite” ou “traços de leite”',
+  care:'Cuidados na cozinha:',cares:['Use panelas, utensílios e superfícies limpos, sem resto de leite ou queijo.','Não use a mesma frigideira, chapa ou óleo de preparos com manteiga ou queijo.','“Zero lactose” não é seguro: ainda tem a proteína do leite.','Leite de coco, de aveia ou de amêndoas e manteiga de cacau são seguros.'],
+  em:'Em caso de reação:',foot:'Obrigado pelo cuidado! Cartão feito no APLsafe.'},
+ en:{t:'Cow’s milk protein allergy',who:n=>`${n||'This person'} is allergic to cow’s milk protein. Even a small amount can cause a reaction.`,no:'Must not eat or touch:',
+  items:['Cow’s milk: whole, skimmed, powdered, condensed','Butter, ghee and cream','Cheese, yogurt, curd and dulce de leche','Whey','Casein and caseinate','Lactalbumin and lactoglobulin','Milk solids and milk fat'],
+  lac:'Lactose',may:'Products labeled “may contain milk” or “traces of milk”',
+  care:'In the kitchen:',cares:['Use clean pans, utensils and surfaces, with no milk or cheese residue.','Do not reuse a pan, grill or oil used for butter or cheese.','“Lactose-free” is not safe: it still has milk protein.','Coconut, oat or almond milk and cocoa butter are safe.'],
+  em:'In case of a reaction:',foot:'Thank you for your care! Card made with APLsafe.'},
+ es:{t:'Alergia a la proteína de la leche de vaca',who:n=>`${n||'Esta persona'} tiene alergia a la proteína de la leche de vaca. Incluso una pequeña cantidad puede causar una reacción.`,no:'No puede comer ni tocar:',
+  items:['Leche de vaca: entera, descremada, en polvo, condensada','Mantequilla, ghee, nata y crema de leche','Quesos, yogur, cuajada y dulce de leche','Suero de leche','Caseína y caseinato','Lactoalbúmina y lactoglobulina','Sólidos lácteos y grasa láctea'],
+  lac:'Lactosa',may:'Productos con “puede contener leche” o “trazas de leche”',
+  care:'En la cocina:',cares:['Use ollas, utensilios y superficies limpios, sin restos de leche o queso.','No use la misma sartén, plancha o aceite de preparaciones con mantequilla o queso.','“Sin lactosa” no es seguro: todavía tiene la proteína de la leche.','La leche de coco, de avena o de almendras y la manteca de cacao son seguras.'],
+  em:'En caso de reacción:',foot:'¡Gracias por el cuidado! Tarjeta hecha con APLsafe.'}
+};
+function cardParts(){
+ const c=CT[clang],n=S.nome.trim(),note=$('#c-note').value.trim();
+ const items=[...c.items,...(S.lac?[c.lac]:[]),...(S.may?[c.may]:[])];
+ return {c,n,note,items};
+}
+function cardHTML(){
+ const {c,n,note,items}=cardParts();
+ return `<div class="acard" lang="${clang}"><h2>${esc(c.t)}</h2><p class="big">${esc(c.who(n))}</p><h3>${esc(c.no)}</h3><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>${esc(c.care)}</h3><ul>${c.cares.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${note?`<h3>${esc(c.em)}</h3><p style="margin:0;white-space:pre-line">${esc(note)}</p>`:''}<p class="foot">${esc(c.foot)}</p></div>`;
+}
+function cardText(){
+ const {c,n,note,items}=cardParts();
+ return [c.t.toUpperCase(),'',c.who(n),'',c.no,...items.map(x=>'- '+x),'',c.care,...c.cares.map(x=>'- '+x),...(note?['',c.em,note]:[]),'',c.foot].join('\n');
+}
+const cardRender=()=>{$('#cprev').innerHTML=cardHTML()};
+$('#cardgo').addEventListener('click',()=>{$('#c-note').value=store.get('cardnote','');$('#cmsg').textContent='';cardRender();$('#cdlg').showModal()});
+$('#c-note').addEventListener('input',()=>{store.set('cardnote',$('#c-note').value);cardRender()});
+$('#clang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;clang=b.dataset.l;for(const x of $$('#clang [data-l]'))x.setAttribute('aria-pressed',x==b);cardRender()});
+$('#cdx').addEventListener('click',()=>$('#cdlg').close());
+$('#cprint').addEventListener('click',()=>{$('#printarea').innerHTML=cardHTML();$('#cdlg').close();setTimeout(()=>{print();$('#cdlg').showModal()},50)});
+$('#cshare').addEventListener('click',async()=>{
+ const text=cardText();
+ try{if(navigator.share){await navigator.share({title:CT[clang].t,text});return}await navigator.clipboard.writeText(text);$('#cmsg').textContent='Texto copiado. Cole no WhatsApp ou no e-mail.'}
+ catch(e){if(e.name!='AbortError')$('#cmsg').textContent='Não foi possível compartilhar. Use Imprimir ou tire um print do cartão.'}
+});
+$('#cfull').addEventListener('click',async()=>{const el=$('#cprev .acard');try{await el.requestFullscreen()}catch(e){$('#cmsg').textContent='Seu navegador não abre tela cheia. Gire o celular e mostre o cartão assim mesmo.'}});
+
 /* ================= histórico ================= */
 function addHist(name,lv,ref){H=[{name,lv,ref,at:Date.now()},...H.filter(x=>x.ref!=ref||x.name!=name)].slice(0,8);store.set('hist',H);renderHist()}
 function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} d`}
@@ -1091,6 +1293,7 @@ async function api(path,opts={}){
 const fromApi=x=>({id:String(x.id),c:x.category,n:x.title,t:x.time_text||'',p:x.yield_text||'',i:x.ingredients||[],m:x.steps||[],d:x.tip||'',mine:!!x.mine,reviewed:!!x.reviewed});
 {const rc=store.get('rec-cache',null);if(rc?.length)REC=rc.map(fromApi)}
 async function loadRecipes(){
+ loadRecipeRatings();
  try{const j=await api('/recipes');if(j.recipes?.length){REC=j.recipes.map(fromApi);store.set('rec-cache',j.recipes)}}
  catch(e){console.warn(e);const rc=store.get('rec-cache',null);if(rc?.length)REC=rc.map(fromApi)}
  rlist();renderToday();
@@ -1189,7 +1392,7 @@ document.addEventListener('click',async e=>{
 });
 $('#cats').innerHTML=[['all','Todas'],...Object.entries(C),['mine','Minhas receitas']].map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${k=='all'}">${v}</button>`).join('');
 const rtags=r=>`<span class="tag">${C[r.c]}</span>${r.mine?' <span class="tag">Privada</span>':r.reviewed?'':' <span class="tag" style="color:var(--mu)">Em revisão</span>'}`;
-const rcard=r=>`<button class="rc" data-r="${r.id}" aria-current="${rsel==r.id}">${dish(r,120)}<div class="in">${rtags(r)}${r.mine?(v=>` <span class="pill ${v}" style="font-size:12px"><i class="dot ${v}"></i>${W[v]}</span>`)(recVerdict(r)):''}<h3>${esc(r.n)}</h3><div class="rmeta"><span>${r.t}</span><span>${r.p}</span></div></div></button>`;
+const rcard=r=>`<button class="rc" data-r="${r.id}" aria-current="${rsel==r.id}">${dish(r,120)}<div class="in">${rtags(r)}${r.mine?(v=>` <span class="pill ${v}" style="font-size:12px"><i class="dot ${v}"></i>${W[v]}</span>`)(recVerdict(r)):''}<h3>${esc(r.n)}</h3><div class="rmeta"><span>${r.t}</span><span>${r.p}</span>${RAT[r.id]?.up?`<span>${RAT[r.id].up} ${RAT[r.id].up==1?'deu certo':'deram certo'}</span>`:''}</div></div></button>`;
 const recipeHTML=r=>{
  const v=r.mine?recVerdict(r):null;
  return `${dish(r,150)}<div class="recipe">${rtags(r)}<h2>${esc(r.n)}</h2><div class="rmeta"><span>${esc(r.t)}</span><span>${esc(r.p)}</span></div>`+
@@ -1197,7 +1400,7 @@ const recipeHTML=r=>{
  `<h3>Ingredientes</h3><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`+
  (r.m.length?`<h3>Modo de preparo</h3><ol>${r.m.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'')+
  (r.d?`<p class="note"><b>${r.mine?'Observações.':'Dica APLV.'}</b> ${esc(r.d)}</p>`:'')+
- (r.mine?`<div class="ractions"><button class="ghost" data-edit="${r.id}">Editar</button><button class="ghost danger" data-del="${r.id}">Apagar receita</button></div>`:'')+`</div>`};
+ recipeVotesHTML(r)+(r.mine?`<div class="ractions"><button class="ghost" data-edit="${r.id}">Editar</button><button class="ghost danger" data-del="${r.id}">Apagar receita</button></div>`:'')+`</div>`};
 function rlist(){
  const q=norm($('#rq').value.trim());
  const rs=REC.filter(r=>(rcat=='all'||(rcat=='mine'?r.mine:r.c==rcat))&&(!q||norm(r.n+' '+r.i.join(' ')).includes(q)));
@@ -1247,7 +1450,8 @@ for(const b of $$('[data-go]'))b.addEventListener('click',()=>go(b.dataset.go));
 addEventListener('hashchange',route);
 
 $('#txt').value=store.get('txt','');
-showEmpty();renderHist();renderSaved();rlist();route();initSession();netUI();renderInstall();
+showEmpty();renderHist();renderSaved();renderAlerts();rlist();route();initSession();netUI();renderInstall();
+setTimeout(checkFavorites,4000);
 }
 </script>
 </body>

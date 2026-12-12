@@ -9,6 +9,9 @@
 //   GET    /saved              favoritos e lista de compras do usuário
 //   PUT    /saved/:code        cria/atualiza um produto salvo (sem favorito e sem lista = apaga)
 //   POST   /saved/clear-checked tira da lista os itens já comprados
+//   GET    /ratings?kind=recipe        totais de todas as receitas (+ o voto do usuário)
+//   GET    /ratings?kind=product&ref=X totais de um produto (+ o voto do usuário)
+//   PUT    /ratings            vota {kind, ref, value: 1 | -1 | 0} (precisa de login)
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://aplsafe.netlify.app').split(',');
 const CATS = new Set(['doce', 'salgado', 'cafe']);
 
@@ -134,7 +137,7 @@ async function labels(req, url) {
 }
 
 /* ---------- favoritos e lista de compras ---------- */
-const SCOLS = `code, name, brand, image, verdict, favorite, in_list, checked, updated_at`;
+const SCOLS = `code, name, brand, image, verdict, favorite, in_list, checked, fingerprint, alert, updated_at`;
 const VERD = new Set(['ok', 'wa', 'no', 'nd']);
 async function saved(req, url) {
   const user = await userFrom(req);
@@ -162,15 +165,52 @@ async function saved(req, url) {
     const [{ n }] = await sql(`select count(*)::int as n from saved_products where user_id = $1`, [user]);
     if (n >= 1000) return json(req, { error: 'Limite de 1000 produtos salvos atingido.' }, 400);
     const out = await list(
-      `insert into saved_products (user_id, code, name, brand, image, verdict, favorite, in_list, checked) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      `insert into saved_products (user_id, code, name, brand, image, verdict, favorite, in_list, checked, fingerprint, alert) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
        on conflict (user_id, code) do update set name = excluded.name, brand = excluded.brand, image = excluded.image, verdict = excluded.verdict,
-         favorite = excluded.favorite, in_list = excluded.in_list, checked = excluded.checked, updated_at = now()
+         favorite = excluded.favorite, in_list = excluded.in_list, checked = excluded.checked, fingerprint = excluded.fingerprint, alert = excluded.alert, updated_at = now()
        returning ${SCOLS}`,
-      [user, code, name, str(b.brand, 200) || null, image, verdict, fav, inl, inl && !!b.checked]
+      [user, code, name, str(b.brand, 200) || null, image, verdict, fav, inl, inl && !!b.checked, str(b.fingerprint, 64) || null, str(b.alert, 300) || null]
     );
     return json(req, { item: out[0] });
   }
   return json(req, { error: 'Rota não encontrada.' }, 404);
+}
+
+/* ---------- avaliações da comunidade ---------- */
+const KINDS = new Set(['recipe', 'product']);
+async function ratings(req, url) {
+  const user = await userFrom(req);
+  if (req.method === 'GET') {
+    const kind = url.searchParams.get('kind'), ref = url.searchParams.get('ref');
+    if (!KINDS.has(kind)) return json(req, { error: 'Tipo inválido.' }, 400);
+    if (kind === 'product' && !CODE.test(ref || '')) return json(req, { error: 'Código inválido.' }, 400);
+    const where = ref ? 'kind = $1 and ref = $2' : 'kind = $1';
+    const args = ref ? [kind, ref, user || ''] : [kind, user || ''];
+    const u = ref ? '$3' : '$2';
+    const rows = await list(
+      `select ref, count(*) filter (where value = 1)::int as up, count(*) filter (where value = -1)::int as down,
+         max(value) filter (where user_id = ${u})::int as mine
+       from ratings where ${where} group by ref`, args);
+    return json(req, { ratings: rows });
+  }
+  if (req.method !== 'PUT') return json(req, { error: 'Método não permitido.' }, 405);
+  if (!user) return json(req, { error: 'Entre na sua conta para avaliar.' }, 401);
+  const b = await req.json().catch(() => ({}));
+  const kind = b.kind, ref = str(b.ref, 40), value = Number(b.value);
+  if (!KINDS.has(kind) || !ref || ![1, -1, 0].includes(value)) return json(req, { error: 'Avaliação inválida.' }, 400);
+  if (kind === 'product' && !CODE.test(ref)) return json(req, { error: 'Código inválido.' }, 400);
+  if (kind === 'recipe') {
+    const ok = await sql(`select 1 from recipes where id::text = $1 and owner_id is null`, [ref]);
+    if (!ok.length) return json(req, { error: 'Receita não encontrada.' }, 404);
+  }
+  if (value === 0) await sql(`delete from ratings where user_id = $1 and kind = $2 and ref = $3`, [user, kind, ref]);
+  else await sql(
+    `insert into ratings (user_id, kind, ref, value) values ($1,$2,$3,$4)
+     on conflict (user_id, kind, ref) do update set value = excluded.value, updated_at = now()`, [user, kind, ref, value]);
+  const rows = await list(
+    `select ref, count(*) filter (where value = 1)::int as up, count(*) filter (where value = -1)::int as down, max(value) filter (where user_id = $3)::int as mine
+     from ratings where kind = $1 and ref = $2 group by ref`, [kind, ref, user]);
+  return json(req, { rating: rows[0] || { ref, up: 0, down: 0, mine: null } });
 }
 
 export default {
@@ -182,6 +222,7 @@ export default {
       if (url.pathname === '/' || url.pathname === '/health') return json(req, { ok: true });
       if (url.pathname.startsWith('/labels')) return await labels(req, url);
       if (url.pathname.startsWith('/saved')) return await saved(req, url);
+      if (url.pathname.replace(/\/$/, '') === '/ratings') return await ratings(req, url);
       if (!m) return json(req, { error: 'Rota não encontrada.' }, 404);
       const id = m[1] ? Number(m[1]) : null;
       const user = await userFrom(req);
