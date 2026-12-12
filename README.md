@@ -4,6 +4,8 @@ App web (instalável) que confere se um produto é seguro para quem tem APLV (al
 
 Site: https://aplsafe.netlify.app
 
+Documentação completa (regras de negócio, funcionalidades, arquitetura e diagramas): [docs/](docs/README.md).
+
 ## O que faz
 
 - **Busca por nome** no [Open Food Facts](https://br.openfoodfacts.org) e **código de barras** (câmera, números digitados ou foto).
