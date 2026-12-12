@@ -1815,12 +1815,23 @@ let rcat='all',rsel=null,rfree=false;
 const API='https://br-small-bread-avcaszm4-api.compute.c-11.us-east-1.aws.neon.tech';
 let authClient=null,me=null,authMode='in';
 async function getAuth(){if(authClient)return authClient;const m=await import('./vendor/neon-auth.js');authClient=m.createAuthClient(location.origin+'/auth');return authClient}
-async function bearer(){if(!me)return null;try{return await (await getAuth()).getJWTToken()}catch(e){return null}}
-async function api(path,opts={}){
- const t=await bearer();
+let TOK=null;
+async function bearer(fresh){
+ if(!me)return null;if(TOK&&!fresh)return TOK;TOK=null;
+ const a=await getAuth().catch(()=>null);
+ try{TOK=await a.getJWTToken()}catch(e){console.warn('getJWTToken',e)}
+ if(!TOK)try{const s=await a.getSession();TOK=s?.data?.session?.token||null}catch(e){console.warn('getSession',e)}
+ if(!TOK)try{const r=await fetch('/auth/token',{credentials:'include'});const j=await r.json();TOK=j?.token||null}catch(e){console.warn('/auth/token',e)}
+ if(!TOK)console.warn('Sem token de login para a API');
+ setTimeout(()=>{TOK=null},5*60e3);
+ return TOK;
+}
+async function api(path,opts={},retry=true){
+ const t=await bearer(!retry);
  let r;try{r=await fetch(API+path,{...opts,headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})}})}catch(e){throw new Error('Sem conexão com o servidor. Confira sua internet e tente de novo.')}
  const j=await r.json().catch(()=>({}));
- if(r.status==401&&me)throw new Error('Sua sessão expirou. Entre de novo na sua conta.');
+ if(r.status==401&&me&&retry)return api(path,opts,false);
+ if(r.status==401&&me){console.warn('API recusou o login:',j.why||'?',t?'(com token)':'(sem token)');throw new Error('Sua sessão expirou. Entre de novo na sua conta.')}
  if(!r.ok)throw new Error(j.error||`O servidor respondeu com erro (${r.status}).`);
  return j;
 }
@@ -1922,7 +1933,7 @@ $('#aback').addEventListener('click',()=>{const b=sessionStorage.getItem('aplsaf
 $('#acct').addEventListener('click',async e=>{
  if(e.target.id!='aout')return;
  try{await (await getAuth()).signOut()}catch(_){}
- me=null;loadMe();store.set('auth',false);store.set('me',null);store.set('rec-cache',null);REC=BUILTIN.map(r=>({...r,builtin:true}));renderAccount();loadRecipes();renderSaved();
+ me=null;TOK=null;loadMe();store.set('auth',false);store.set('me',null);store.set('rec-cache',null);REC=BUILTIN.map(r=>({...r,builtin:true}));renderAccount();loadRecipes();renderSaved();
  toast('Você saiu da conta.');
 });
 function afterLogin(){
