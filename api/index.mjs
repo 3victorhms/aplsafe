@@ -1,0 +1,229 @@
+// APLsafe API (Neon Function). Sem dependências: SQL pelo endpoint HTTP do Neon, JWT via WebCrypto.
+// Rotas:
+//   GET    /recipes            receitas públicas (+ as privadas do usuário, se vier token)
+//   POST   /recipes            cria receita privada (precisa de login)
+//   PUT    /recipes/:id        edita receita privada do próprio usuário
+//   DELETE /recipes/:id        apaga receita privada do próprio usuário
+//   GET    /labels/:code       último texto de ingredientes enviado por usuários para um código
+//   POST   /labels             envia/corrige o texto lido de uma foto do rótulo (precisa de login)
+//   GET    /saved              favoritos e lista de compras do usuário
+//   PUT    /saved/:code        cria/atualiza um produto salvo (sem favorito e sem lista = apaga)
+//   POST   /saved/clear-checked tira da lista os itens já comprados
+const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://aplsafe.netlify.app').split(',');
+const CATS = new Set(['doce', 'salgado', 'cafe']);
+
+function cors(req) {
+  const o = req.headers.get('origin');
+  return {
+    'Access-Control-Allow-Origin': o && ORIGINS.includes(o) ? o : ORIGINS[0],
+    'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
+    'Access-Control-Allow-Headers': 'authorization,content-type',
+    'Access-Control-Max-Age': '600',
+    Vary: 'Origin',
+  };
+}
+const json = (req, body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...cors(req) } });
+
+/* ---------- SQL via HTTP ---------- */
+const dbUrl = new URL(process.env.DATABASE_URL);
+const sqlEndpoint = 'https://' + dbUrl.hostname.replace(/^[^.]+\./, 'api.') + '/sql';
+async function sql(query, params = []) {
+  const r = await fetch(sqlEndpoint, {
+    method: 'POST',
+    headers: { 'Neon-Connection-String': process.env.DATABASE_URL, 'content-type': 'application/json' },
+    body: JSON.stringify({ query, params }),
+  });
+  const body = await r.json().catch(() => null);
+  if (!r.ok) throw new Error('sql ' + r.status + ' ' + (body && body.message));
+  return body.rows;
+}
+const COLS = `id, title, category, time_text, yield_text, ingredients, steps, tip, reviewed, owner_id is not null as mine, updated_at`;
+async function list(q, params) {
+  const rows = await sql(`select coalesce(json_agg(r), '[]'::json)::text as data from (${q}) r`, params);
+  return JSON.parse(rows[0].data);
+}
+
+/* ---------- JWT (Neon Auth) ---------- */
+let jwksCache = { at: 0, keys: [] };
+const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')), (c) => c.charCodeAt(0));
+async function jwks(force) {
+  if (!force && Date.now() - jwksCache.at < 3600e3 && jwksCache.keys.length) return jwksCache.keys;
+  const r = await fetch(process.env.NEON_AUTH_JWKS_URL);
+  jwksCache = { at: Date.now(), keys: (await r.json()).keys || [] };
+  return jwksCache.keys;
+}
+const ALG = {
+  EdDSA: [{ name: 'Ed25519' }, { name: 'Ed25519' }],
+  RS256: [{ name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, { name: 'RSASSA-PKCS1-v1_5' }],
+  ES256: [{ name: 'ECDSA', namedCurve: 'P-256' }, { name: 'ECDSA', hash: 'SHA-256' }],
+};
+async function userFrom(req) {
+  const h = req.headers.get('authorization') || '';
+  if (!/^bearer /i.test(h) || !process.env.NEON_AUTH_JWKS_URL) return null;
+  const tok = h.slice(7).trim();
+  const [h64, p64, s64] = tok.split('.');
+  if (!s64) return null;
+  try {
+    const head = JSON.parse(new TextDecoder().decode(b64u(h64)));
+    const pay = JSON.parse(new TextDecoder().decode(b64u(p64)));
+    const alg = ALG[head.alg];
+    if (!alg) return null;
+    let jwk = (await jwks()).find((k) => k.kid === head.kid);
+    if (!jwk) jwk = (await jwks(true)).find((k) => k.kid === head.kid);
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey('jwk', jwk, alg[0], false, ['verify']);
+    const ok = await crypto.subtle.verify(alg[1], key, b64u(s64), new TextEncoder().encode(h64 + '.' + p64));
+    if (!ok) return null;
+    const now = Date.now() / 1000;
+    if (pay.exp && now > pay.exp + 30) return null;
+    if (pay.nbf && now < pay.nbf - 30) return null;
+    const iss = new URL(process.env.NEON_AUTH_BASE_URL).origin;
+    if (pay.iss && new URL(pay.iss).origin !== iss) return null;
+    return typeof pay.sub === 'string' && pay.sub ? pay.sub : null;
+  } catch {
+    return null;
+  }
+}
+
+/* ---------- validação ---------- */
+const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const arr = (v, maxItems, maxLen) =>
+  Array.isArray(v) ? v.map((x) => str(x, maxLen)).filter(Boolean).slice(0, maxItems) : [];
+function clean(b) {
+  const title = str(b.title, 160);
+  if (!title) return { error: 'Dê um nome para a receita.' };
+  const ingredients = arr(b.ingredients, 60, 300);
+  if (!ingredients.length) return { error: 'Escreva pelo menos um ingrediente.' };
+  return {
+    title,
+    category: CATS.has(b.category) ? b.category : 'salgado',
+    time_text: str(b.time_text, 40) || null,
+    yield_text: str(b.yield_text, 40) || null,
+    ingredients,
+    steps: arr(b.steps, 60, 1000),
+    tip: str(b.tip, 1000) || null,
+  };
+}
+
+/* ---------- textos de rótulo enviados por usuários ---------- */
+const CODE = /^[0-9]{8,14}$/;
+const LCOLS = `code, product_name, ingredients_text, updated_at`;
+async function labels(req, url) {
+  const code = (url.pathname.match(/^\/labels\/([0-9]{8,14})\/?$/) || [])[1];
+  if (req.method === 'GET' && code) {
+    const out = await list(`select ${LCOLS}, (select count(*)::int from label_texts where code = $1) as sources from label_texts where code = $1 order by updated_at desc limit 1`, [code]);
+    return json(req, { label: out[0] || null });
+  }
+  if (req.method !== 'POST' || url.pathname.replace(/\/$/, '') !== '/labels') return json(req, { error: 'Rota não encontrada.' }, 404);
+  const user = await userFrom(req);
+  if (!user) return json(req, { error: 'Entre na sua conta para compartilhar o rótulo.' }, 401);
+  const b = await req.json().catch(() => ({}));
+  const c = str(b.code, 14), text = str(b.ingredients_text, 4000), name = str(b.product_name, 200) || null;
+  if (!CODE.test(c)) return json(req, { error: 'Código de barras inválido.' }, 400);
+  if (text.length < 3) return json(req, { error: 'O texto dos ingredientes está vazio.' }, 400);
+  const [{ n }] = await sql(`select count(*)::int as n from label_texts where user_id = $1 and updated_at > now() - interval '1 day'`, [user]);
+  if (n >= 40) return json(req, { error: 'Você já enviou muitos rótulos hoje. Tente de novo amanhã.' }, 429);
+  const out = await list(
+    `insert into label_texts (code, user_id, product_name, ingredients_text) values ($1,$2,$3,$4)
+     on conflict (code, user_id) do update set ingredients_text = excluded.ingredients_text, product_name = coalesce(excluded.product_name, label_texts.product_name), updated_at = now()
+     returning ${LCOLS}`,
+    [c, user, name, text]
+  );
+  return json(req, { label: out[0] }, 201);
+}
+
+/* ---------- favoritos e lista de compras ---------- */
+const SCOLS = `code, name, brand, image, verdict, favorite, in_list, checked, updated_at`;
+const VERD = new Set(['ok', 'wa', 'no', 'nd']);
+async function saved(req, url) {
+  const user = await userFrom(req);
+  if (!user) return json(req, { error: 'Entre na sua conta para sincronizar seus produtos.' }, 401);
+  const path = url.pathname.replace(/\/$/, '');
+  if (req.method === 'GET' && path === '/saved') {
+    return json(req, { items: await list(`select ${SCOLS} from saved_products where user_id = $1 order by updated_at desc`, [user]) });
+  }
+  if (req.method === 'POST' && path === '/saved/clear-checked') {
+    await sql(`delete from saved_products where user_id = $1 and in_list and checked and not favorite`, [user]);
+    await sql(`update saved_products set in_list = false, checked = false, updated_at = now() where user_id = $1 and in_list and checked`, [user]);
+    return json(req, { ok: true });
+  }
+  const code = (path.match(/^\/saved\/([0-9]{8,14})$/) || [])[1];
+  if (req.method === 'PUT' && code) {
+    const b = await req.json().catch(() => ({}));
+    const fav = !!b.favorite, inl = !!b.in_list;
+    if (!fav && !inl) {
+      await sql(`delete from saved_products where user_id = $1 and code = $2`, [user, code]);
+      return json(req, { deleted: code });
+    }
+    const name = str(b.name, 200) || 'Produto sem nome';
+    const verdict = VERD.has(b.verdict) ? b.verdict : 'nd';
+    const image = /^https:\/\/[a-z0-9.-]*openfoodfacts\.org\//.test(b.image || '') ? str(b.image, 500) : null;
+    const [{ n }] = await sql(`select count(*)::int as n from saved_products where user_id = $1`, [user]);
+    if (n >= 1000) return json(req, { error: 'Limite de 1000 produtos salvos atingido.' }, 400);
+    const out = await list(
+      `insert into saved_products (user_id, code, name, brand, image, verdict, favorite, in_list, checked) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+       on conflict (user_id, code) do update set name = excluded.name, brand = excluded.brand, image = excluded.image, verdict = excluded.verdict,
+         favorite = excluded.favorite, in_list = excluded.in_list, checked = excluded.checked, updated_at = now()
+       returning ${SCOLS}`,
+      [user, code, name, str(b.brand, 200) || null, image, verdict, fav, inl, inl && !!b.checked]
+    );
+    return json(req, { item: out[0] });
+  }
+  return json(req, { error: 'Rota não encontrada.' }, 404);
+}
+
+export default {
+  async fetch(req) {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
+    const url = new URL(req.url);
+    const m = url.pathname.match(/^\/recipes(?:\/(\d+))?\/?$/);
+    try {
+      if (url.pathname === '/' || url.pathname === '/health') return json(req, { ok: true });
+      if (url.pathname.startsWith('/labels')) return await labels(req, url);
+      if (url.pathname.startsWith('/saved')) return await saved(req, url);
+      if (!m) return json(req, { error: 'Rota não encontrada.' }, 404);
+      const id = m[1] ? Number(m[1]) : null;
+      const user = await userFrom(req);
+
+      if (req.method === 'GET' && !id) {
+        const rows = user
+          ? await list(`select ${COLS} from recipes where owner_id is null or owner_id = $1 order by (owner_id is null), updated_at desc, id`, [user])
+          : await list(`select ${COLS} from recipes where owner_id is null order by id`, []);
+        return json(req, { recipes: rows, signedIn: !!user });
+      }
+      if (!user) return json(req, { error: 'Entre na sua conta para salvar receitas.' }, 401);
+
+      if (req.method === 'POST' && !id) {
+        const r = clean(await req.json().catch(() => ({})));
+        if (r.error) return json(req, r, 400);
+        const [{ n }] = await sql('select count(*)::int as n from recipes where owner_id = $1', [user]);
+        if (n >= 500) return json(req, { error: 'Limite de 500 receitas atingido.' }, 400);
+        const out = await list(
+          `insert into recipes (owner_id,title,category,time_text,yield_text,ingredients,steps,tip) values ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8) returning ${COLS}`,
+          [user, r.title, r.category, r.time_text, r.yield_text, JSON.stringify(r.ingredients), JSON.stringify(r.steps), r.tip]
+        );
+        return json(req, { recipe: out[0] }, 201);
+      }
+      if (req.method === 'PUT' && id) {
+        const r = clean(await req.json().catch(() => ({})));
+        if (r.error) return json(req, r, 400);
+        const out = await list(
+          `update recipes set title=$3,category=$4,time_text=$5,yield_text=$6,ingredients=$7::jsonb,steps=$8::jsonb,tip=$9,updated_at=now() where id=$1 and owner_id=$2 returning ${COLS}`,
+          [id, user, r.title, r.category, r.time_text, r.yield_text, JSON.stringify(r.ingredients), JSON.stringify(r.steps), r.tip]
+        );
+        if (!out.length) return json(req, { error: 'Receita não encontrada.' }, 404);
+        return json(req, { recipe: out[0] });
+      }
+      if (req.method === 'DELETE' && id) {
+        const out = await list('delete from recipes where id=$1 and owner_id=$2 returning id', [id, user]);
+        if (!out.length) return json(req, { error: 'Receita não encontrada.' }, 404);
+        return json(req, { deleted: id });
+      }
+      return json(req, { error: 'Método não permitido.' }, 405);
+    } catch (e) {
+      console.error(e);
+      return json(req, { error: 'Erro no servidor. Tente de novo em instantes.' }, 500);
+    }
+  },
+};

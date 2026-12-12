@@ -1,0 +1,24 @@
+[build]
+  publish = "."
+
+# Login (Neon Auth) servido pelo próprio domínio, para os cookies funcionarem também no Safari/iPhone
+[[redirects]]
+  from = "/auth/*"
+  to = "https://ep-delicate-butterfly-avkgcm8m.neonauth.c-11.us-east-1.aws.neon.tech/neondb/auth/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/vendor/*.wasm"
+  [headers.values]
+    Content-Type = "application/wasm"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"

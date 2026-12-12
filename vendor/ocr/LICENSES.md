@@ -1,0 +1,2 @@
+- tesseract.js 7.0.0 e tesseract.js-core 7.0.0: Apache-2.0 (https://github.com/naptha/tesseract.js)
+- por.traineddata (tessdata_best int, via @tesseract.js-data/por): Apache-2.0 (https://github.com/tesseract-ocr/tessdata_best)
