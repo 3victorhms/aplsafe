@@ -60,6 +60,7 @@ Favoritos e lista viraram uma coisa só em dez/2026: a aba **Lista** tem "Lista 
 | F21 | Nome de quem tem APLV | não | Guardado no aparelho e, com conta, no perfil (`/profile`). |
 | F22 | Nível de rigor | não | "Tratar 'pode conter leite' como 'Tem leite'" (desligado por padrão) e "Tratar lactose como 'Tem leite'" (ligado por padrão). Mudar reavalia na hora os resultados na tela. |
 | F22c | Abrir o leitor ao abrir o app | não | Modo mercado, ligado por padrão: no celular, abrir o app no Início já liga o leitor de código, se a câmera já foi liberada antes. |
+| F22e | Aparência (tema) | não | Automático (segue o claro/escuro do aparelho, padrão), Claro ou Escuro. Fica só no aparelho (`aplsafe-theme` no localStorage) e é aplicado antes de a página aparecer, sem piscar. A cor da barra do navegador acompanha o tema. |
 | F22d | Regras do verificador | sim (só quem cuida das regras) | Página `#regras`: termos de leite com o resultado de cada um, novo termo, rótulos de teste, publicação de nova versão e volta para uma versão antiga. Veja RN04a a RN04d. |
 | F22a | Outras alergias | — | Guardado em dez/2026 (fora da tela). |
 | F22b | Cartão de alergia | não | Em português, inglês e espanhol, com recado opcional para caso de reação. Imprimir, compartilhar texto ou mostrar em tela cheia. |
