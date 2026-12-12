@@ -1,6 +1,6 @@
 // APLsafe service worker: guarda a página e os arquivos do app para abrir sem internet.
 // Dados (receitas, salvos, produtos abertos) ficam no localStorage do próprio app.
-const VERSION = 'aplsafe-v5';
+const VERSION = 'aplsafe-v6';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/favicon-32.png'];
 
 self.addEventListener('install', (e) => {

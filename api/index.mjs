@@ -18,6 +18,18 @@
 //   PUT    /profile            salva o perfil {name, may, lac, other, card_note} (other = outras alergias, só avisos)
 //   PUT    /history            troca as últimas consultas {items: [{ref, name, lv, at}]} (até 20)
 //   DELETE /history            apaga as últimas consultas
+//   GET    /me                 {admin, share} do usuário logado
+//   GET    /rules              última versão publicada das regras do verificador {version, published_at, rules}
+//   GET    /rules/history      versões publicadas (admin)
+//   POST   /rules              publica nova versão {rules, note} (admin)
+//   GET    /rules/tests        rótulos de teste (admin)
+//   POST   /rules/tests        adiciona rótulo de teste {name, text, expected} (admin)
+//   DELETE /rules/tests/:id    apaga rótulo de teste (admin)
+//   GET    /share              com quem a lista e o perfil são compartilhados
+//   POST   /share/invite       cria um convite de 6 letras (vale 7 dias)
+//   POST   /share/join         entra na lista de outra pessoa {code}
+//   DELETE /share              sai do compartilhamento (dono: desfaz com todos)
+// Lista compartilhada: quem entra num convite passa a usar os salvos e o perfil do dono (conta "efetiva").
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://aplsafe.netlify.app').split(',');
 const CATS = new Set(['doce', 'salgado', 'cafe']);
 const OTHER = new Set(['trigo', 'ovo', 'soja', 'amendoim', 'castanhas', 'peixe', 'crustaceos', 'latex']);
@@ -236,11 +248,12 @@ async function labels(req, url) {
 }
 
 /* ---------- favoritos e lista de compras ---------- */
-const SCOLS = `code, name, brand, image, verdict, favorite, in_list, checked, fingerprint, alert, updated_at`;
+const SCOLS = `code, name, brand, image, verdict, favorite, in_list, checked, fingerprint, alert, added_by, updated_at`;
 const VERD = new Set(['ok', 'wa', 'no', 'nd']);
 async function saved(req, url) {
-  const user = await userFrom(req);
-  if (!user) return json(req, { error: 'Entre na sua conta para sincronizar seus produtos.' }, 401);
+  const me = await userFrom(req);
+  if (!me) return json(req, { error: 'Entre na sua conta para sincronizar seus produtos.' }, 401);
+  const user = await owner(me);
   const path = url.pathname.replace(/\/$/, '');
   if (req.method === 'GET' && path === '/saved') {
     return json(req, { items: await list(`select ${SCOLS} from saved_products where user_id = $1 order by updated_at desc`, [user]) });
@@ -264,11 +277,12 @@ async function saved(req, url) {
     const [{ n }] = await sql(`select count(*)::int as n from saved_products where user_id = $1`, [user]);
     if (n >= 1000) return json(req, { error: 'Limite de 1000 produtos salvos atingido.' }, 400);
     const out = await list(
-      `insert into saved_products (user_id, code, name, brand, image, verdict, favorite, in_list, checked, fingerprint, alert) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+      `insert into saved_products (user_id, code, name, brand, image, verdict, favorite, in_list, checked, fingerprint, alert, added_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
        on conflict (user_id, code) do update set name = excluded.name, brand = excluded.brand, image = excluded.image, verdict = excluded.verdict,
-         favorite = excluded.favorite, in_list = excluded.in_list, checked = excluded.checked, fingerprint = excluded.fingerprint, alert = excluded.alert, updated_at = now()
+         favorite = excluded.favorite, in_list = excluded.in_list, checked = excluded.checked, fingerprint = excluded.fingerprint, alert = excluded.alert,
+         added_by = coalesce(saved_products.added_by, excluded.added_by), updated_at = now()
        returning ${SCOLS}`,
-      [user, code, name, str(b.brand, 200) || null, image, verdict, fav, inl, inl && !!b.checked, str(b.fingerprint, 64) || null, str(b.alert, 300) || null]
+      [user, code, name, str(b.brand, 200) || null, image, verdict, fav, inl, inl && !!b.checked, str(b.fingerprint, 64) || null, str(b.alert, 300) || null, str(b.added_by, 60) || null]
     );
     return json(req, { item: out[0] });
   }
@@ -277,12 +291,14 @@ async function saved(req, url) {
 
 /* ---------- perfil e últimas consultas ---------- */
 async function profile(req, url) {
-  const user = await userFrom(req);
-  if (!user) return json(req, { error: 'Entre na sua conta para sincronizar o perfil.' }, 401);
+  const me = await userFrom(req);
+  if (!me) return json(req, { error: 'Entre na sua conta para sincronizar o perfil.' }, 401);
   const path = url.pathname.replace(/\/$/, '');
+  // o perfil (nome e rigor de quem tem APLV) é o do dono da lista compartilhada; o histórico é de cada um
+  const user = path === '/profile' ? await owner(me) : me;
   if (path === '/profile' && req.method === 'GET') {
     const p = await list(`select allergic_name as name, may_contain_unsafe as may, lactose_unsafe as lac, other_allergens as other, card_note, updated_at from profiles where user_id = $1`, [user]);
-    const h = await list(`select ref, name, verdict as lv, (extract(epoch from checked_at) * 1000)::bigint as at from history where user_id = $1 order by checked_at desc limit 20`, [user]);
+    const h = await list(`select ref, name, verdict as lv, (extract(epoch from checked_at) * 1000)::bigint as at from history where user_id = $1 order by checked_at desc limit 20`, [me]);
     return json(req, { profile: p[0] || null, history: h });
   }
   if (path === '/profile' && req.method === 'PUT') {
@@ -318,8 +334,120 @@ async function profile(req, url) {
   return json(req, { error: 'Rota não encontrada.' }, 404);
 }
 
+/* ---------- conta efetiva (lista compartilhada) ---------- */
+async function owner(user) {
+  const r = await sql(`select owner_id from shares where member_id = $1`, [user]);
+  return r.length ? r[0].owner_id : user;
+}
+async function isAdmin(user) {
+  return !!user && (await sql(`select 1 from admins where user_id = $1`, [user])).length > 0;
+}
+async function shareInfo(user) {
+  const asMember = await list(`select s.owner_id, u.name from shares s left join neon_auth."user" u on u.id::text = s.owner_id where s.member_id = $1`, [user]);
+  if (asMember.length) return { role: 'member', with: [asMember[0].name || 'Dono da lista'] };
+  const mem = await list(`select u.name from shares s left join neon_auth."user" u on u.id::text = s.member_id where s.owner_id = $1 order by s.created_at`, [user]);
+  return mem.length ? { role: 'owner', with: mem.map((m) => m.name || 'Sem nome') } : { role: null, with: [] };
+}
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+async function share(req, url) {
+  const user = await userFrom(req);
+  if (!user) return json(req, { error: 'Entre na sua conta para compartilhar a lista.' }, 401);
+  const path = url.pathname.replace(/\/$/, '');
+  if (path === '/share' && req.method === 'GET') return json(req, { share: await shareInfo(user) });
+  if (path === '/share/invite' && req.method === 'POST') {
+    if ((await owner(user)) !== user) return json(req, { error: 'Você já usa a lista de outra pessoa. Saia dela para criar um convite.' }, 400);
+    const code = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => ABC[b % ABC.length]).join('');
+    await sql(`delete from share_invites where owner_id = $1 or expires_at < now()`, [user]);
+    await sql(`insert into share_invites (code, owner_id, expires_at) values ($1, $2, now() + interval '7 days')`, [code, user]);
+    return json(req, { code, expires_days: 7 }, 201);
+  }
+  if (path === '/share/join' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const code = str(b.code, 12).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const inv = await sql(`select owner_id from share_invites where code = $1 and expires_at > now()`, [code]);
+    if (!inv.length) return json(req, { error: 'Convite não encontrado ou vencido. Peça um novo.' }, 404);
+    const own = inv[0].owner_id;
+    if (own === user) return json(req, { error: 'Esse convite é seu. Mande para a outra pessoa.' }, 400);
+    if ((await sql(`select 1 from shares where owner_id = $1`, [user])).length) return json(req, { error: 'Outras pessoas já usam a sua lista. Desfaça o compartilhamento antes de entrar em outra.' }, 400);
+    // o que a pessoa já tinha salvo vai junto para a lista compartilhada
+    await sql(`insert into saved_products (user_id, code, name, brand, image, verdict, favorite, in_list, checked, fingerprint, alert, added_by)
+      select $2, code, name, brand, image, verdict, favorite, in_list, checked, fingerprint, alert, added_by from saved_products where user_id = $1
+      on conflict (user_id, code) do update set in_list = saved_products.in_list or excluded.in_list, favorite = saved_products.favorite or excluded.favorite, updated_at = now()`, [user, own]);
+    await sql(`insert into shares (owner_id, member_id) values ($1, $2) on conflict (member_id) do update set owner_id = excluded.owner_id, created_at = now()`, [own, user]);
+    return json(req, { share: await shareInfo(user) });
+  }
+  if (path === '/share' && req.method === 'DELETE') {
+    await sql(`delete from shares where member_id = $1 or owner_id = $1`, [user]);
+    await sql(`delete from share_invites where owner_id = $1`, [user]);
+    return json(req, { share: { role: null, with: [] } });
+  }
+  return json(req, { error: 'Rota não encontrada.' }, 404);
+}
+
+/* ---------- regras do verificador (versões no banco) ---------- */
+const LV = new Set(['ok', 'wa', 'no']);
+function cleanRules(v) {
+  if (!Array.isArray(v) || !v.length || v.length > 200) return null;
+  const out = [];
+  for (const r of v) {
+    if (!r || typeof r.re !== 'string' || !LV.has(r.lv)) return null;
+    const re = r.re.slice(0, 2000);
+    try { new RegExp(re, 'g'); } catch { return null; }
+    out.push({ re, lv: r.lv, k: r.k === 'may' || r.k === 'lac' ? r.k : undefined, t: str(r.t, 120) || 'Termo', d: str(r.d, 400) });
+  }
+  return out;
+}
+// semente: versão 1 das regras (as que estavam no código do app) e rótulos de referência
+let seeded = false;
+async function seed() {
+  if (seeded) return;
+  const { readFile } = await import('node:fs/promises');
+  const s = JSON.parse(await readFile(new URL('./seed.json', import.meta.url), 'utf8'));
+  await sql(`insert into rule_versions (rules, note) select $1::jsonb, 'Regras que estavam no código do app (versão inicial)' where not exists (select 1 from rule_versions)`, [JSON.stringify(s.rules)]);
+  await sql(`insert into rule_tests (name, text, expected) select x.name, x.text, x.expected from jsonb_to_recordset($1::jsonb) as x(name text, text text, expected text) where not exists (select 1 from rule_tests)`, [JSON.stringify(s.tests)]);
+  seeded = true;
+}
+async function rules(req, url) {
+  const path = url.pathname.replace(/\/$/, '');
+  await seed();
+  if (path === '/rules' && req.method === 'GET') {
+    const r = await list(`select version, published_at, rules from rule_versions order by version desc limit 1`, []);
+    return json(req, r[0] || { version: 0, rules: [] });
+  }
+  const user = await userFrom(req);
+  if (!(await isAdmin(user))) return json(req, { error: 'Só quem cuida das regras pode fazer isso.' }, 403);
+  if (path === '/rules/history' && req.method === 'GET')
+    return json(req, { versions: await list(`select version, published_at, note, rules, jsonb_array_length(rules) as n from rule_versions order by version desc limit 30`, []) });
+  if (path === '/rules' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const rs = cleanRules(b.rules);
+    if (!rs) return json(req, { error: 'Regras inválidas.' }, 400);
+    const out = await list(`insert into rule_versions (rules, note, published_by) values ($1::jsonb, $2, $3) returning version, published_at`, [JSON.stringify(rs), str(b.note, 300) || null, user]);
+    return json(req, out[0], 201);
+  }
+  if (path === '/rules/tests' && req.method === 'GET')
+    return json(req, { tests: await list(`select id, name, text, expected from rule_tests order by id`, []) });
+  if (path === '/rules/tests' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const name = str(b.name, 120), text = str(b.text, 4000);
+    if (!name || text.length < 3 || !VERD.has(b.expected)) return json(req, { error: 'Preencha nome, texto e resultado esperado.' }, 400);
+    const out = await list(`insert into rule_tests (name, text, expected) values ($1,$2,$3) returning id, name, text, expected`, [name, text, b.expected]);
+    return json(req, { test: out[0] }, 201);
+  }
+  const tid = (path.match(/^\/rules\/tests\/(\d+)$/) || [])[1];
+  if (tid && req.method === 'DELETE') {
+    await sql(`delete from rule_tests where id = $1`, [Number(tid)]);
+    return json(req, { deleted: Number(tid) });
+  }
+  return json(req, { error: 'Rota não encontrada.' }, 404);
+}
+
 /* ---------- avaliações da comunidade ---------- */
 const KINDS = new Set(['recipe', 'product']);
+// relatos de reação com mais de 2 anos saem do destaque (old_down)
+const RDOWN = `count(*) filter (where value = -1 and updated_at > now() - interval '2 years')::int as down,
+  count(*) filter (where value = -1 and updated_at <= now() - interval '2 years')::int as old_down,
+  (extract(epoch from max(updated_at) filter (where value = -1)) * 1000)::bigint as last_down`;
 async function ratings(req, url) {
   const user = await userFrom(req);
   if (req.method === 'GET') {
@@ -330,7 +458,7 @@ async function ratings(req, url) {
     const args = ref ? [kind, ref, user || ''] : [kind, user || ''];
     const u = ref ? '$3' : '$2';
     const rows = await list(
-      `select ref, count(*) filter (where value = 1)::int as up, count(*) filter (where value = -1)::int as down,
+      `select ref, count(*) filter (where value = 1)::int as up, ${RDOWN},
          max(value) filter (where user_id = ${u})::int as mine
        from ratings where ${where} group by ref`, args);
     return json(req, { ratings: rows });
@@ -350,9 +478,15 @@ async function ratings(req, url) {
     `insert into ratings (user_id, kind, ref, value) values ($1,$2,$3,$4)
      on conflict (user_id, kind, ref) do update set value = excluded.value, updated_at = now()`, [user, kind, ref, value]);
   const rows = await list(
-    `select ref, count(*) filter (where value = 1)::int as up, count(*) filter (where value = -1)::int as down, max(value) filter (where user_id = $3)::int as mine
+    `select ref, count(*) filter (where value = 1)::int as up, ${RDOWN}, max(value) filter (where user_id = $3)::int as mine
      from ratings where kind = $1 and ref = $2 group by ref`, [kind, ref, user]);
-  return json(req, { rating: rows[0] || { ref, up: 0, down: 0, mine: null } });
+  const rt = rows[0] || { ref, up: 0, down: 0, mine: null };
+  // receita pública sai de "Em revisão" com 2 pessoas dizendo que deu certo e nenhuma dizendo que não
+  if (kind === 'recipe') {
+    await sql(`update recipes set reviewed = ($2 >= 2 and $3 = 0) where id::text = $1 and owner_id is null`, [ref, rt.up, rt.down]);
+    rt.reviewed = rt.up >= 2 && rt.down === 0;
+  }
+  return json(req, { rating: rt });
 }
 
 export default {
@@ -366,6 +500,13 @@ export default {
       if (url.pathname.startsWith('/saved')) return await saved(req, url);
       if (url.pathname.replace(/\/$/, '') === '/ratings') return await ratings(req, url);
       if (/^\/(profile|history)\/?$/.test(url.pathname)) return await profile(req, url);
+      if (url.pathname.startsWith('/rules')) return await rules(req, url);
+      if (url.pathname.startsWith('/share')) return await share(req, url);
+      if (url.pathname.replace(/\/$/, '') === '/me') {
+        const u = await userFrom(req);
+        if (!u) return json(req, { error: 'Entre na sua conta.' }, 401);
+        return json(req, { admin: await isAdmin(u), share: await shareInfo(u) });
+      }
       if (!m) return json(req, { error: 'Rota não encontrada.' }, 404);
       const id = m[1] ? Number(m[1]) : null;
       const user = await userFrom(req);

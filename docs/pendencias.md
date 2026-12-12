@@ -2,6 +2,15 @@
 
 Situação em 12/12/2026. Esta página lista o que ainda falta fazer ou testar.
 
+## As 9 melhorias (dez/2026)
+
+Vereditos renomeados, origem e idade do dado, relato de reação em destaque, regras no banco com testes, receitas conferidas, modo mercado, lista compartilhada com "Pode comer?" e os cortes (favoritos dentro da lista, histórico no Perfil, outras alergias e Apple guardados). Protótipo: https://claude.ai/artifact/Q1jRwVWPbsdHUwBXPZvrRR
+
+- **Falta testar com contas reais**: convite e entrada na lista compartilhada entre dois celulares, publicar uma versão de regras pela página `#regras` e o voto que tira receita de "Em revisão". A API foi testada com um banco local (PGlite) e as telas com dados simulados.
+- **Idade do dado**: com o limite de 6 meses, muitos produtos da base aberta vão aparecer como "Confira o rótulo". Se ficar demais, o limite está em `LIM` no `index.html`.
+- **Rótulos de teste**: os 13 iniciais são exemplos típicos escritos à mão. Vale trocar por rótulos reais pelo botão "Guardar este rótulo como teste das regras", que aparece no resultado para quem cuida das regras.
+- **Fechar a folha do resultado no celular**: o cabeçalho ficava por cima do botão de fechar; agora ele some enquanto a folha está aberta.
+
 ## PRs juntados à `main` em 12/12/2026
 
 Os PRs #2, #3 e #4 foram juntados à `main`, que agora bate com o site no ar. Os recursos deles já estão nas páginas de [Funcionalidades](funcionalidades.md) e [Arquitetura](arquitetura.md) (rotas e modelo de dados). Abaixo fica só o que ainda falta em cada um.
@@ -24,7 +33,5 @@ Os PRs #2, #3 e #4 foram juntados à `main`, que agora bate com o site no ar. Os
 
 ## Melhorias encontradas ao documentar
 
-- As 9 receitas públicas do banco estão com `reviewed = false`, então todas aparecem como "Em revisão". Falta revisar e marcar.
+- As 9 receitas públicas continuam "Em revisão" até receberem 2 votos "Fiz e deu certo" (RN24a).
 - A rota `POST /saved/clear-checked` existe na API, mas o app não usa: "Tirar os comprados" manda um `PUT` por item.
-- No design system, a variável `--line2` em `:root` aponta para si mesma e fica sem valor (sugestão: `#544a41`). Ainda não corrigido.
-- Não há testes automatizados do verificador. Uma lista de rótulos reais com o veredito esperado protegeria as regras contra regressões.
