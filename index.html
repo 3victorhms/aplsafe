@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151210">
+<meta name="description" content="Confira se um produto é seguro para quem tem APLV (alergia à proteína do leite de vaca) e encontre receitas sem leite.">
+<title>APLsafe: confira rótulos para APLV</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='10' fill='%23eea56f'/%3E%3Cpath d='M12 8h10l-1.5 4.5V26a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V12.5z' fill='%232b1b0f'/%3E%3Cpath d='M8 26 26 8' stroke='%232b1b0f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#151210;--s1:#1f1b18;--s2:#2a2521;--s3:#342d28;--line:#3a332d;--ink:#f3ede7;--mu:#ab9f94;
+--ac:#eea56f;--ac2:#f6c39c;--acd:#2b1b0f;
+--ok:#86cf9f;--okb:#1b2b21;--wa:#ecc56e;--wab:#2e2614;--no:#f08a82;--nob:#33191a;--nd:#c9bdb2;--ndb:#2a2521;
+--paper:#f4ece2;--paperink:#2b211a;
+--disp:"Bricolage Grotesque",system-ui,sans-serif;--body:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;
+--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ac2)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--disp);font-weight:800;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.02}
+h2{font-size:22px;line-height:1.15}
+h3{font-size:18px;line-height:1.2;font-weight:600}
+p{margin:0}
+.mu{color:var(--mu)}
+.small{font-size:14px;color:var(--mu)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg.i{width:22px;height:22px;flex:none}
+
+/* ---------- chrome ---------- */
+.top{position:sticky;top:0;z-index:10;background:var(--bg);display:flex;align-items:center;gap:20px;padding:12px max(3vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:800 21px var(--disp);background:none;border:0;padding:0;color:var(--ink)}
+.brand svg{flex:none}
+.nav{display:flex;gap:4px}
+.nav button{display:flex;align-items:center;gap:8px;border:0;background:transparent;border-radius:12px;padding:10px 14px;min-height:44px;font-weight:600;color:var(--mu)}
+.nav button[aria-current=page]{color:var(--ac);background:var(--s1)}
+.nav .scanbtn{background:var(--ac);color:var(--acd)}
+.gsearch{flex:1;max-width:460px;margin-left:auto}
+.field{position:relative}
+.field>svg{position:absolute;left:14px;top:50%;translate:0 -50%;width:20px;height:20px;color:var(--mu);pointer-events:none}
+.search{width:100%;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 104px 12px 44px;min-height:52px;font-size:17px}
+.search:focus,textarea:focus,input.txt:focus{border-color:var(--ac);outline:none}
+.field .go{position:absolute;right:6px;top:6px;bottom:6px;border:0;border-radius:10px;background:var(--ac);color:var(--acd);font-weight:700;padding:0 16px}
+main{padding:clamp(20px,3vw,40px) max(3vw,16px) 48px;max-width:1360px;margin:0 auto}
+.view>header{margin-bottom:20px}
+.view>header p{margin-top:8px;max-width:60ch}
+
+/* ---------- shared pieces ---------- */
+.card{background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2.2vw,26px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ac);color:var(--acd);border:0;border-radius:14px;padding:12px 20px;min-height:48px;font-weight:700;text-decoration:none}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:14px;padding:10px 16px;min-height:44px;font-weight:600;color:var(--ink);text-decoration:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--s1);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ac);color:var(--acd);border-color:var(--ac)}
+.seg{display:flex;gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:4px}
+.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;border-radius:12px;padding:8px 12px;min-height:44px;font-weight:600;color:var(--mu);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--s3);color:var(--ink)}
+textarea{width:100%;min-height:180px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:17px;line-height:1.5}
+input.txt{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;font-size:17px}
+label.lb{font-weight:700;display:block;margin-bottom:8px}
+.note{border-left:3px solid var(--ac);padding:10px 14px;background:var(--s1);border-radius:0 12px 12px 0;color:var(--mu);font-size:15px}
+.note b{color:var(--ink)}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.dot.ok{background:var(--ok)}.dot.wa{background:var(--wa)}.dot.no{background:var(--no)}.dot.nd{background:transparent;border:2px solid var(--nd)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;border-radius:999px;padding:3px 10px 3px 8px}
+.pill.ok{color:var(--ok);background:var(--okb)}.pill.wa{color:var(--wa);background:var(--wab)}.pill.no{color:var(--no);background:var(--nob)}.pill.nd{color:var(--nd);background:var(--ndb)}
+
+/* ---------- the verdict + printed label (the one bold thing) ---------- */
+.verdict{border-radius:20px 20px 0 0;padding:18px 20px;display:flex;gap:14px;align-items:center}
+.verdict b{display:block;font:800 clamp(30px,3.6vw,40px)/1 var(--disp);letter-spacing:-.02em}
+.verdict p{margin-top:6px;color:var(--ink);opacity:.9;font-size:16px}
+.verdict svg{width:48px;height:48px;flex:none}
+.v-ok{background:var(--okb);color:var(--ok)}.v-wa{background:var(--wab);color:var(--wa)}.v-no{background:var(--nob);color:var(--no)}.v-nd,.v-idle{background:var(--s2);color:var(--nd)}
+.label{background:var(--paper);color:var(--paperink);border-radius:0 0 20px 20px;padding:18px 20px 20px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.6;position:relative}
+.label::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,transparent 0 10px,#0000000f 10px 20px)}
+.label h4{margin:0 0 6px;font:700 13px var(--body);letter-spacing:.02em;color:#6d5a4b}
+.label.empty{color:#6d5a4b;font-style:italic}
+mark{border-radius:4px;padding:0 3px;color:inherit;font-weight:700}
+mark.no{background:#f3b1a9}mark.wa{background:#f3d996}mark.ok{background:#bfe3c9}
+.finds{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.finds li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;background:var(--s2);border-radius:14px;padding:12px 14px}
+.finds .dot{margin-top:7px}
+.finds strong{display:block}
+.finds span{color:var(--mu);font-size:15px}
+
+/* ---------- home ---------- */
+.home{display:grid;gap:20px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"hero paste" "hist today"}
+.hero{grid-area:hero;background:radial-gradient(120% 140% at 0 0,#3a2616 0,#1f1b18 62%);border-color:#4a3322;display:grid;gap:16px;align-content:start}
+.hero .lead{font-size:18px;max-width:46ch}
+.examples{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.paste{grid-area:paste;display:grid;gap:12px;align-content:start}
+.paste textarea{min-height:120px}
+.hist-card{grid-area:hist}
+.today{grid-area:today}
+.scanbig.scan-hero{display:none}
+.hist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.hist button{width:100%;text-align:left;background:var(--s2);border:0;border-radius:12px;padding:10px 14px;min-height:48px;display:flex;align-items:center;gap:10px}
+.side-hist .hist button{align-items:start;display:grid;grid-template-columns:11px minmax(0,1fr);gap:2px 10px}.side-hist .hist .dot{margin-top:7px}.side-hist .hist em{grid-column:2;margin:0}
+.hist em{margin-left:auto;font-style:normal;color:var(--mu);font-size:14px;white-space:nowrap}
+
+/* ---------- produtos ---------- */
+.pv{display:grid;gap:20px;grid-template-columns:240px minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"side main detail";align-items:start}
+.pv-side{grid-area:side;display:grid;gap:20px;position:sticky;top:96px}
+.pv-side .seg{flex-direction:column}
+.pv-side .seg button{justify-content:flex-start}
+.pv-main{grid-area:main;display:grid;gap:14px;align-content:start}
+.pv-detail{grid-area:detail;position:sticky;top:96px;max-height:calc(100vh - 116px);overflow:auto;border-radius:22px;scrollbar-width:thin}
+.status{min-height:24px;font-size:15px;color:var(--mu)}
+.status.err{color:var(--no)}
+.res{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pr{width:100%;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}
+.pr:hover{border-color:#5a4a3d}
+.pr[aria-current=true]{border-color:var(--ac);background:#241d18}
+.thumb{width:64px;height:64px;border-radius:12px;background:#fff center/contain no-repeat;display:grid;place-items:center;overflow:hidden}
+.thumb.none{background:var(--s2);color:var(--mu)}
+.pr b{display:block;line-height:1.25;font-weight:700}
+.pr .meta{display:block;color:var(--mu);font-size:14px;margin:2px 0 6px}
+.detail-empty{padding:40px 24px;text-align:center;color:var(--mu);border:1px dashed var(--line);border-radius:22px;display:grid;gap:10px;justify-items:center}
+.detail-empty svg{width:56px;height:56px;color:#5a4a3d}
+.dhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;margin-bottom:16px}
+.dhead .thumb{width:84px;height:84px;border-radius:16px}
+.dhead h2{font-size:24px}
+.dclose{display:none;background:var(--s2);border:0;border-radius:50%;width:44px;height:44px;font-size:24px;line-height:1;color:var(--ink)}
+.dsrc{margin-top:16px;display:grid;gap:10px}
+.dacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.codebox{display:grid;gap:16px}
+.scanbig{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;text-align:left;background:var(--ac);color:var(--acd);border:0;border-radius:20px;padding:18px 20px}
+.scanbig svg{width:44px;height:44px}
+.scanbig b{display:block;font:800 22px var(--disp)}
+.scanbig span{opacity:.8}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.terms div{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.terms b{color:var(--ac2)}
+.terms span{display:block;color:var(--mu);font-size:14px}
+.skel{height:84px;border-radius:16px;background:linear-gradient(90deg,var(--s1),var(--s2),var(--s1));background-size:200% 100%}
+@media(prefers-reduced-motion:no-preference){.skel{animation:sh 1.2s linear infinite}@keyframes sh{to{background-position:-200% 0}}}
+
+/* ---------- receitas ---------- */
+.rv{display:grid;gap:20px}
+.recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.rc{text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.rc:hover{border-color:#5a4a3d}
+.rc[aria-current=true]{border-color:var(--ac)}
+.rc svg{display:block;width:100%;height:120px}
+.rc .in{padding:12px 16px 16px}
+.rc h3{margin:6px 0 4px}
+.tag{display:inline-block;background:var(--s2);color:var(--ac2);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.rmeta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mu);font-size:14px}
+.rdetail{display:none}
+.recipe h2{font-size:28px;margin:8px 0 6px}
+.recipe h3{margin:18px 0 6px}
+.recipe ol,.recipe ul{padding-left:22px;margin:0}
+.recipe li{margin-bottom:6px}
+.recipe .note{margin-top:18px}
+
+/* ---------- conta e editor ---------- */
+.rhead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+.form{display:grid;gap:14px}
+.form .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.form select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;font-size:17px;color:var(--ink)}
+.form textarea{min-height:130px}
+.hint{font-size:14px;color:var(--mu);margin-top:4px}
+.err{color:var(--no);font-size:15px;min-height:1px}
+.warnbox{border-radius:14px;padding:12px 14px;background:var(--wab);color:var(--ink)}
+.warnbox.no{background:var(--nob)}
+.ractions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.danger{border-color:#6b2a28;color:var(--no)}
+#edlg .dlg-body{padding-top:22px}
+@media (max-width:699px){#edlg{width:100vw;max-width:100vw;height:100%;max-height:100%;margin:0;border-radius:0;border:0}.form .two{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- perfil ---------- */
+.prof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.av{width:72px;height:72px;border-radius:50%;background:var(--ac);color:var(--acd);display:grid;place-items:center;font:800 30px var(--disp);flex:none}
+.tg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.tg:first-of-type{border-top:0}
+.tg b{display:block}.tg span{color:var(--mu);font-size:15px}
+.sw{appearance:none;width:52px;height:30px;border-radius:999px;background:var(--s2);border:1px solid var(--line);position:relative;cursor:pointer;margin:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mu)}
+.sw:checked{background:var(--ac);border-color:var(--ac)}.sw:checked::after{left:25px;background:var(--acd)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stats div{background:var(--s2);border-radius:14px;padding:12px;text-align:center}
+.stats b{display:block;font:800 28px var(--disp)}
+.stats span{font-size:14px;color:var(--mu)}
+
+/* ---------- dialogs ---------- */
+dialog{background:var(--s1);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:#000a}
+.dlg-x{position:absolute;top:12px;right:12px;background:#000a;border:0;border-radius:50%;width:44px;height:44px;font-size:24px;color:#fff;z-index:2}
+.dlg-body{padding:0 24px 24px}
+#scan{width:min(560px,calc(100vw - 24px))}
+.cam{position:relative;background:#000;aspect-ratio:4/3;border-radius:24px 24px 0 0;overflow:hidden}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .aim{position:absolute;left:12%;right:12%;top:32%;bottom:32%;border:3px solid var(--ac);border-radius:14px;box-shadow:0 0 0 999px #0007}
+.cam .msg{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 4px #000}
+.scan-body{padding:18px 20px 22px;display:grid;gap:14px}
+
+/* =============== TABLET 700–1179: side rail, two panes =============== */
+@media (min-width:700px) and (max-width:1179px){
+ body{padding-left:96px}
+ .top{position:fixed;left:0;top:0;bottom:0;width:96px;flex-direction:column;align-items:stretch;gap:18px;padding:18px 8px;border-bottom:0;border-right:1px solid var(--line)}
+ .brand{justify-content:center;font-size:0;gap:0}
+ .nav{flex-direction:column;gap:6px}
+ .nav button{flex-direction:column;gap:4px;font-size:13px;padding:10px 4px;min-height:64px}
+ .nav .scanbtn{order:-1;border-radius:20px;min-height:72px;margin-bottom:8px}
+ .gsearch{display:none}
+ main{padding:28px 28px 48px}
+ .home{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hero hero" "paste hist" "today today"}
+ .pv{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"side side" "main detail"}
+ .pv-side{position:static}
+ .pv-side .seg{flex-direction:row}
+ .pv-side .seg button{justify-content:center}
+ .pv-side .side-hist{display:none}
+ .pv-detail{top:20px;max-height:calc(100vh - 40px)}
+ .rv{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start}
+ .rv>header,.rv>.filters{grid-column:1/-1}
+ .recipes{grid-template-columns:minmax(0,1fr)}
+ .rc{flex-direction:row;align-items:stretch}
+ .rc svg{width:110px;height:auto;min-height:100px;flex:none}
+ .rdetail{display:block;position:sticky;top:20px}
+ .rdetail .card{padding:0;overflow:hidden}
+ .rdetail .recipe{padding:0 22px 22px}
+}
+
+/* =============== PHONE < 700: bottom bar, sheets =============== */
+@media (max-width:699px){
+ body{font-size:16px;padding-bottom:calc(84px + var(--safe-b))}
+ .top{padding:10px 16px}
+ .brand{font-size:19px}
+ .gsearch{display:none}
+ .nav{position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:6px 6px calc(6px + var(--safe-b));background:var(--s1);border-top:1px solid var(--line)}
+ .nav button{flex-direction:column;gap:2px;font-size:12px;padding:6px 2px;min-height:58px}
+ .nav button[aria-current=page]{background:transparent}
+ .nav .scanbtn{order:0;background:transparent;color:var(--acd);position:relative}
+ .nav .scanbtn{isolation:isolate}
+ .nav .scanbtn::before{content:"";position:absolute;left:50%;top:-22px;translate:-50% 0;width:58px;height:58px;border-radius:50%;background:var(--ac);border:5px solid var(--bg);z-index:-1}
+ .nav .scanbtn svg{width:26px;height:26px;margin-top:-12px}
+ .nav .scanbtn span{color:var(--ac);margin-top:16px}
+ main{padding:18px 16px 32px}
+ .home{grid-template-columns:minmax(0,1fr);grid-template-areas:"scan" "hero" "hist" "today";gap:16px}
+ .scanbig.scan-hero{display:grid;grid-area:scan}
+ .paste{display:none}
+ .hero{background:var(--s1);border-color:var(--line)}
+ .hero h1{font-size:28px}
+ .pv{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "main";gap:14px}
+ .pv-side{position:static}
+ .pv-side .seg{flex-direction:row}
+ .pv-side .seg button{justify-content:center;padding:8px 4px;font-size:15px}
+ .pv-side .seg svg{display:none}
+ .pv-side .side-hist{display:none}
+ .pv-detail{position:fixed;inset:0;z-index:30;max-height:none;border-radius:0;background:var(--bg);padding:14px 16px calc(24px + var(--safe-b));translate:0 100%;visibility:hidden}
+ .pv-detail.open{translate:0 0;visibility:visible}
+ .pv-detail .detail-empty{display:none}
+ .dclose{display:block}
+ .dhead .thumb{width:64px;height:64px}
+ .dhead h2{font-size:20px}
+ .pr{grid-template-columns:56px minmax(0,1fr)}
+ .thumb{width:56px;height:56px}
+ .recipes{grid-template-columns:minmax(0,1fr)}
+ .prof{grid-template-columns:minmax(0,1fr)}
+ #rdlg{width:100vw;max-width:100vw;height:100%;max-height:100%;margin:0;border-radius:0;border:0}
+ #scan{width:100vw;max-width:100vw;height:100%;max-height:100%;margin:0;border-radius:0;border:0;background:#000}
+ #scan .cam{border-radius:0;aspect-ratio:auto;height:62vh}
+ #scan .scan-body{background:var(--s1);border-radius:22px 22px 0 0;margin-top:-20px;position:relative}
+}
+@media (max-width:699px) and (prefers-reduced-motion:no-preference){.pv-detail{transition:translate .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s}.pv-detail.open{transition:translate .28s cubic-bezier(.2,.8,.2,1)}}
+
+/* =============== DESKTOP ≥ 1180 =============== */
+@media (min-width:1180px){
+ .nav{margin-left:8px}
+ .nav .scanbtn{order:5;margin-left:8px}
+ body[data-view=inicio] .gsearch{visibility:hidden}
+}
+</style>
+</head>
+<body data-view="inicio">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-bag" viewBox="0 0 24 24"><path d="M4 8h16l-1.5 12h-13zM8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-pot" viewBox="0 0 24 24"><path d="M3 13h18a9 9 0 0 1-18 0zM8 9c0-2 2-2 2-4M13 9c0-2 2-2 2-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" stroke-linecap="round"/></g></symbol>
+ <symbol id="i-scan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 8v8M10 8v8M13 8v8M17 8v8"/></g></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></g></symbol>
+ <symbol id="i-label" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM10 8h4M10 12h4M10 16h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="top">
+ <button class="brand" data-go="inicio" aria-label="APLsafe, início">
+  <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#eea56f"/><path d="M12 8h10l-1.5 4.5V26a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V12.5z" fill="#2b1b0f"/><path d="M8 26 26 8" stroke="#2b1b0f" stroke-width="3" stroke-linecap="round"/></svg>
+  <span>APLsafe</span>
+ </button>
+ <nav class="nav" aria-label="Navegação principal">
+  <button data-go="inicio"><svg class="i"><use href="#i-home"/></svg><span>Início</span></button>
+  <button data-go="produtos"><svg class="i"><use href="#i-bag"/></svg><span>Produtos</span></button>
+  <button class="scanbtn" data-scan><svg class="i"><use href="#i-scan"/></svg><span>Escanear</span></button>
+  <button data-go="receitas"><svg class="i"><use href="#i-pot"/></svg><span>Receitas</span></button>
+  <button data-go="perfil"><svg class="i"><use href="#i-user"/></svg><span>Perfil</span></button>
+ </nav>
+ <form class="gsearch field" role="search" data-search>
+  <svg aria-hidden="true"><use href="#i-search"/></svg>
+  <input class="search" type="search" name="q" placeholder="Nome do produto ou marca" aria-label="Buscar produto" autocomplete="off">
+  <button class="go">Buscar</button>
+ </form>
+</header>
+
+<main>
+<!-- ================= INÍCIO ================= -->
+<section class="view" id="v-inicio">
+ <div class="home">
+  <button class="scanbig scan-hero" data-scan>
+   <svg aria-hidden="true"><use href="#i-scan"/></svg>
+   <span><b>Escanear código de barras</b><span>Aponte a câmera para a embalagem</span></span>
+  </button>
+  <div class="card hero">
+   <h1 id="hello">O que vamos conferir hoje?</h1>
+   <p class="lead mu">Digite o nome do produto. Buscamos o rótulo no Open Food Facts e dizemos se ele tem leite.</p>
+   <form class="field" role="search" data-search>
+    <svg aria-hidden="true"><use href="#i-search"/></svg>
+    <input class="search" type="search" name="q" placeholder="Ex.: biscoito Danix sabor morango" aria-label="Buscar produto" autocomplete="off">
+    <button class="go">Buscar</button>
+   </form>
+   <div class="examples"><span class="small">Experimente:</span><span class="row" id="ex"></span></div>
+  </div>
+  <div class="card paste">
+   <h2>Tem o rótulo na mão?</h2>
+   <p class="small">Cole ou digite a lista de ingredientes. Serve para qualquer produto, mesmo fora da base.</p>
+   <textarea id="qtxt" spellcheck="false" placeholder="Ex.: farinha de trigo, açúcar, soro de leite em pó…" aria-label="Ingredientes do rótulo"></textarea>
+   <div><button class="btn" id="qgo">Verificar ingredientes</button></div>
+  </div>
+  <div class="card hist-card">
+   <h2>Últimas consultas</h2>
+   <ul class="hist" id="hist"></ul>
+  </div>
+  <div class="today">
+   <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Receita do dia</h2><button class="ghost" data-go="receitas">Ver todas as receitas</button></div>
+   <div id="today"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= PRODUTOS ================= -->
+<section class="view" id="v-produtos" hidden>
+ <header><h1>Produtos</h1><p class="mu">Busque pelo nome, leia o código de barras ou cole os ingredientes.</p></header>
+ <div class="pv">
+  <aside class="pv-side">
+   <div class="seg" role="group" aria-label="Forma de conferir">
+    <button data-m="nome" aria-pressed="true"><svg class="i"><use href="#i-search"/></svg>Nome</button>
+    <button data-m="codigo" aria-pressed="false"><svg class="i"><use href="#i-scan"/></svg>Código</button>
+    <button data-m="rotulo" aria-pressed="false"><svg class="i"><use href="#i-label"/></svg>Rótulo</button>
+   </div>
+   <div class="side-hist">
+    <h3>Últimas consultas</h3>
+    <ul class="hist" id="hist2"></ul>
+   </div>
+  </aside>
+
+  <div class="pv-main">
+   <div id="m-nome">
+    <form class="field" role="search" data-search>
+     <svg aria-hidden="true"><use href="#i-search"/></svg>
+     <input class="search" id="pq" type="search" name="q" placeholder="Nome do produto ou marca" aria-label="Buscar produto" autocomplete="off">
+     <button class="go">Buscar</button>
+    </form>
+    <p class="status" id="st" role="status" style="margin:12px 0 8px"></p>
+    <ul class="res" id="res"></ul>
+   </div>
+
+   <div id="m-codigo" class="codebox" hidden>
+    <button class="scanbig" data-scan>
+     <svg aria-hidden="true"><use href="#i-scan"/></svg>
+     <span><b>Abrir câmera</b><span>Leia o código de barras da embalagem</span></span>
+    </button>
+    <form class="card" id="cf" style="display:grid;gap:10px">
+     <label class="lb" for="cd">Ou digite os números do código</label>
+     <div class="row" style="flex-wrap:nowrap"><input class="txt" id="cd" inputmode="numeric" pattern="[0-9 ]*" placeholder="Ex.: 7891000051351" autocomplete="off"><button class="btn">Conferir</button></div>
+     <p class="small">São os 8 a 13 números embaixo das barras.</p>
+    </form>
+    <div class="card" style="display:grid;gap:10px">
+     <label class="lb" for="ph" style="margin:0">Ou envie uma foto do código</label>
+     <input type="file" id="ph" accept="image/*" capture="environment">
+     <p class="small" id="phst">Funciona com foto nítida e bem iluminada.</p>
+    </div>
+   </div>
+
+   <div id="m-rotulo" hidden style="display:grid;gap:14px">
+    <div class="card" style="display:grid;gap:12px">
+     <label class="lb" for="txt" style="margin:0">Ingredientes do rótulo</label>
+     <textarea id="txt" spellcheck="false" placeholder="Ex.: farinha de trigo, açúcar, gordura vegetal, soro de leite em pó…"></textarea>
+     <div class="row"><button class="btn" id="go">Verificar ingredientes</button><button class="ghost" id="clear">Limpar</button></div>
+    </div>
+    <details class="card">
+     <summary style="cursor:pointer;font-weight:700">Nomes que escondem leite</summary>
+     <div class="terms" id="terms" style="margin-top:12px"></div>
+    </details>
+   </div>
+  </div>
+
+  <section class="pv-detail" id="detail" aria-live="polite" aria-label="Resultado"></section>
+ </div>
+</section>
+
+<!-- ================= RECEITAS ================= -->
+<section class="view" id="v-receitas" hidden>
+ <div class="rv">
+  <header class="rhead"><div><h1>Receitas sem leite</h1><p class="mu" style="margin-top:8px;max-width:60ch">Pratos brasileiros que já não levam leite ou trocam por coco, azeite ou água. Você também pode guardar as suas, que só você vê.</p></div><button class="btn" id="newrec">Nova receita</button></header>
+  <div class="filters" style="display:grid;gap:12px">
+   <div class="field"><svg aria-hidden="true"><use href="#i-search"/></svg><input class="search" id="rq" type="search" placeholder="Buscar receita ou ingrediente" aria-label="Buscar receita" style="padding-right:16px"></div>
+   <div class="row" id="cats"></div>
+  </div>
+  <div>
+   <div class="recipes" id="rlist"></div>
+   <p class="mu" id="rnone" hidden style="padding:20px 0">Nenhuma receita com esse nome. Tente um ingrediente, como “coco” ou “frango”.</p>
+  </div>
+  <aside class="rdetail" id="rdetail"></aside>
+ </div>
+ <p class="note" style="margin-top:24px"><b>Receitas do APLsafe</b> com quantidades aproximadas. As marcadas “Em revisão” ainda não foram testadas em cozinha. Confira sempre o rótulo dos ingredientes industrializados.</p>
+</section>
+
+<!-- ================= PERFIL ================= -->
+<section class="view" id="v-perfil" hidden>
+ <header><h1>Perfil</h1><p class="mu">Ajuste como o app avalia os rótulos. Fica salvo só neste aparelho.</p></header>
+ <div class="card" id="acct" style="margin-bottom:20px"></div>
+ <div class="prof">
+  <div class="card">
+   <div class="row" style="gap:16px;flex-wrap:nowrap">
+    <div class="av" id="av" aria-hidden="true">A</div>
+    <div style="flex:1"><label class="lb" for="nm">Nome de quem tem APLV</label><input class="txt" type="text" id="nm" placeholder="Ex.: Ana" autocomplete="off"></div>
+   </div>
+   <div class="stats" id="stats"></div>
+  </div>
+  <div class="card">
+   <h2 style="margin-bottom:6px">Nível de rigor</h2>
+   <div class="tg"><div><b>Tratar “pode conter leite” como não seguro</b><span>Ligado, risco de contaminação cruzada conta como proibido, e não como atenção.</span></div><input type="checkbox" class="sw" id="o-may" aria-label="Tratar pode conter leite como não seguro"></div>
+   <div class="tg"><div><b>Tratar lactose como não seguro</b><span>Desligue só se o médico liberar lactose neste caso.</span></div><input type="checkbox" class="sw" id="o-lac" aria-label="Tratar lactose como não seguro"></div>
+   <div class="row" style="margin-top:16px"><button class="ghost" id="clrh">Apagar histórico</button></div>
+  </div>
+ </div>
+ <p class="note" style="margin-top:24px"><b>Sobre os resultados.</b> Os dados de produtos vêm do Open Food Facts, uma base aberta preenchida por voluntários, e podem estar incompletos ou desatualizados. O APLsafe não substitui a leitura da embalagem nem a orientação do seu médico ou nutricionista. Na dúvida, fale com o SAC do fabricante.</p>
+</section>
+</main>
+
+<dialog id="edlg" aria-labelledby="etitle"><button class="dlg-x" id="edx" aria-label="Fechar">×</button>
+ <form class="form dlg-body" id="ef" novalidate>
+  <h2 id="etitle">Nova receita</h2>
+  <p class="small" style="margin-top:-6px">Só você vê as receitas que guardar.</p>
+  <div><label class="lb" for="e-n">Nome</label><input class="txt" id="e-n" maxlength="160" required placeholder="Ex.: Panqueca de banana"></div>
+  <div class="two">
+   <div><label class="lb" for="e-c">Tipo</label><select id="e-c"><option value="salgado">Salgado</option><option value="doce">Doce</option><option value="cafe">Café da manhã</option></select></div>
+   <div><label class="lb" for="e-t">Tempo</label><input class="txt" id="e-t" maxlength="40" placeholder="Ex.: 30 min"></div>
+  </div>
+  <div><label class="lb" for="e-p">Rende</label><input class="txt" id="e-p" maxlength="40" placeholder="Ex.: 4 porções"></div>
+  <div><label class="lb" for="e-i">Ingredientes</label><textarea id="e-i" placeholder="Um por linha&#10;2 bananas&#10;1 ovo&#10;3 colheres de aveia"></textarea><p class="hint">Um ingrediente por linha. O app confere se algum tem leite.</p></div>
+  <div><label class="lb" for="e-m">Modo de preparo</label><textarea id="e-m" placeholder="Um passo por linha"></textarea></div>
+  <div><label class="lb" for="e-d">Observações</label><input class="txt" id="e-d" maxlength="1000" placeholder="Ex.: Use bebida de aveia sem açúcar"></div>
+  <div id="ewarn" hidden></div>
+  <p class="err" id="eerr" role="alert"></p>
+  <div class="row"><button class="btn" id="esave">Guardar receita</button><button type="button" class="ghost" id="ecancel">Cancelar</button></div>
+ </form>
+</dialog>
+
+<dialog id="rdlg"><button class="dlg-x" id="rdx" aria-label="Fechar receita">×</button><div id="rdc"></div></dialog>
+
+<dialog id="scan" aria-label="Escanear código de barras">
+ <button class="dlg-x" id="sx" aria-label="Fechar câmera">×</button>
+ <div class="cam" id="cam"><video id="vid" playsinline muted></video><div class="aim" aria-hidden="true"></div><p class="msg" id="smsg">Abrindo a câmera…</p></div>
+ <div class="scan-body">
+  <form id="scf" style="display:grid;gap:8px">
+   <label class="lb" for="scd" style="margin:0">Não leu? Digite os números</label>
+   <div class="row" style="flex-wrap:nowrap"><input class="txt" id="scd" inputmode="numeric" placeholder="Ex.: 7891000051351" autocomplete="off"><button class="btn">Conferir</button></div>
+  </form>
+ </div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=t=>[...t].map(c=>(c.normalize('NFD')[0]||c).toLowerCase()).join('');
+const store={get(k,d){try{const v=localStorage.getItem('aplsafe-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('aplsafe-'+k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({nome:'',may:false,lac:true},store.get('perfil',{}));
+let H=store.get('hist',[]);
+const mqPhone=matchMedia('(max-width:699px)'), mqTab=matchMedia('(min-width:700px) and (max-width:1179px)');
+
+/* ================= verificador ================= */
+// ordem importa: termos inofensivos primeiro (são "apagados" do texto antes das regras de leite)
+const R=[
+ {re:/\bn[a]o cont[e]m (leite|lactose|derivados? de leite|leite (e|ou) derivados)( (e|ou) derivados)?/g,lv:'ok',t:'Declaração “não contém leite”',d:'O fabricante declara não usar leite. Mesmo assim, confira o restante da lista.'},
+ {re:/\b(leite|bebida|creme) (vegetal )?de (coco|amendoas?|aveia|arroz|soja|castanhas?|caju|amendoim|ervilha)\b|\b(coconut|oat|almond|soy|rice) (milk|drink|cream)\b/g,lv:'ok',t:'Leite vegetal',d:'Bebida feita de planta, não vem da vaca.'},
+ {re:/\bmanteiga de (cacau|amendoim|karite|castanhas?)\b|\b(cocoa|cacao|peanut|shea) butter\b/g,lv:'ok',t:'“Manteiga” vegetal',d:'Apesar do nome, não tem leite.'},
+ {re:/\blactato( de (calcio|sodio|potassio|magnesio))?\b|\blactilato\b/g,lv:'ok',t:'Lactato',d:'Sal de ácido láctico, geralmente de fermentação vegetal. Não é proteína do leite.'},
+ {re:/\bpode conter[^.;\n]*?\b(leite|lacteos?|derivados de leite)[^.;\n]*/g,k:'may',lv:'wa',t:'“Pode conter leite”',d:'Risco de contaminação cruzada na fábrica. Para APLV isso costuma ser evitado; combine com seu médico.'},
+ {re:/\btracos? de (leite|lacteos?)\b|\bmay contain[^.;\n]*?\bmilk\b[^.;\n]*/g,k:'may',lv:'wa',t:'Traços de leite',d:'Pode haver contaminação cruzada.'},
+ {re:/\b(zero lactose|sem lactose|lactose free|baixo teor de lactose|0% lactose)\b/g,lv:'wa',t:'“Zero lactose” não é “sem leite”',d:'Produtos zero lactose ainda têm a proteína do leite, que é o que causa a APLV.'},
+ {re:/\b(alergicos?\s*:?\s*)?contem\b[^.;\n]*?\b(leite|lacteos?)\b[^.;\n]*/g,lv:'no',t:'Declara conter leite',d:'O próprio rótulo avisa que tem leite.'},
+ {re:/\b(permeado de )?soro de leite( em po)?( (de vaca|concentrado|desmineralizado|parcialmente desmineralizado))?\b|\bwhey( protein| powder)?\b|\bsoro lacteo\b|\bsuero de leche\b/g,lv:'no',t:'Soro de leite (whey)',d:'Parte líquida do leite, rica em proteínas do leite.'},
+ {re:/\bcaseinatos?( de (sodio|calcio|potassio|magnesio))?\b|\bcaseinates?\b/g,lv:'no',t:'Caseinato',d:'Forma da caseína, a principal proteína do leite.'},
+ {re:/\bcaseinas?( hidrolisada| micelar)?\b|\bparacaseina\b|\bcasein\b/g,lv:'no',t:'Caseína',d:'Principal proteína do leite de vaca.'},
+ {re:/\b(alfa-?|beta-?)?lactoalbumina\b|\blactalbumin\b/g,lv:'no',t:'Lactoalbumina',d:'Proteína do soro do leite.'},
+ {re:/\b(beta-?)?lactoglobulina\b|\blactoglobulin\b/g,lv:'no',t:'Lactoglobulina',d:'Proteína do soro do leite, uma das mais alergênicas.'},
+ {re:/\blactoferrina\b/g,lv:'no',t:'Lactoferrina',d:'Proteína extraída do leite.'},
+ {re:/\b(proteinas?|solidos?|gordura|composto|fermento|cultura|creme|base|farinha) (do |de )?(leite|lacteos?|lactea)\b|\bgordura lactea\b|\bcomposto lacteo\b|\bsolidos lacteos\b|\bproteina lactea\b|\bfarinha lactea\b/g,lv:'no',t:'Derivado lácteo',d:'Ingrediente feito a partir do leite.'},
+ {re:/\blactose\b/g,k:'lac',lv:'no',t:'Lactose',d:'Açúcar do leite. Quando vem do leite pode carregar traços da proteína, por isso a maioria das orientações para APLV pede para evitar.'},
+ {re:/\b(gordura de )?manteiga( clarificada| desidratada)?\b|\bghee\b|\bbutter(fat|milk)?\b|\bmantequilla\b/g,lv:'no',t:'Manteiga ou ghee',d:'Gordura do leite, ainda com proteína.'},
+ {re:/\b(creme de leite|nata|chantilly|doce de leite|leite condensado|requeijao|coalhada|iogurtes?|kefir|ricota|queijos?|cream cheese|mussarela|mucarela|parmesao|cheese|yogh?urt|queso)\b/g,lv:'no',t:'Laticínio',d:'Produto feito de leite.'},
+ {re:/\bleite( (em po|integral|desnatado|semidesnatado|de vaca|uht|fermentado|pasteurizado|condensado))*\b|\b(whole |skimmed |skim )?milk( powder| solids)?\b|\bleche\b/g,lv:'no',t:'Leite',d:'Leite de vaca e suas formas.'},
+ {re:/\bmargarina\b|\bcreme vegetal\b/g,lv:'wa',t:'Margarina ou creme vegetal',d:'Muitas marcas usam soro de leite. Confira se o rótulo diz “não contém leite”.'},
+ {re:/\b(aroma|sabor) (natural |artificial |identico ao natural )?de (manteiga|queijo|leite|creme|iogurte)\b/g,lv:'wa',t:'Aroma lácteo',d:'Aromas “de manteiga” ou “de queijo” podem vir do leite. Pergunte ao fabricante.'},
+ {re:/\bachocolatado\b|\bchocolate ao leite\b|\bcobertura sabor chocolate\b|\bchocolate\b/g,lv:'wa',t:'Chocolate ou achocolatado',d:'Costuma levar leite. Confira os ingredientes dele.'}
+];
+const blank=(s,a,b)=>s.slice(0,a)+' '.repeat(b-a)+s.slice(b);
+const lvOf=r=>r.k=='may'&&S.may?'no':r.k=='lac'&&!S.lac?'wa':r.lv;
+function analyze(text){
+ let n=norm(text);const hits=[];
+ for(const r of R){
+  r.re.lastIndex=0;let m;const found=[];
+  while((m=r.re.exec(n))){if(!m[0].trim()){r.re.lastIndex++;continue}found.push([m.index,m.index+m[0].length])}
+  for(const [a,b] of found){hits.push({a,b,t:r.t,d:r.d,lv:lvOf(r)});n=blank(n,a,b)}
+ }
+ return hits.sort((x,y)=>x.a-y.a);
+}
+const worst=l=>{const list=l.filter(h=>h.lv!='nd');return list.some(h=>h.lv=='no')?'no':list.some(h=>h.lv=='wa')?'wa':'ok'};const _w=list=>list.some(h=>h.lv=='no')?'no':list.some(h=>h.lv=='wa')?'wa':'ok';
+
+const W={ok:'Seguro',wa:'Atenção',no:'Não seguro',nd:'Sem dados'};
+const V={
+ ok:['Seguro','Não encontramos leite nem derivados nesta lista.'],
+ wa:['Atenção','Não achamos leite como ingrediente, mas há um ponto a conferir.'],
+ no:['Não seguro','Este produto tem leite ou derivado de leite.'],
+ nd:['Sem dados','A base não tem a lista de ingredientes deste produto. Não dá para avaliar.'],
+ idle:['Cole um rótulo','O resultado aparece aqui.']
+};
+const ICON={
+ idle:'<circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 20h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+ nd:'<circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3"/><path d="M15.5 15.5a4.5 4.5 0 1 1 6.3 4.1c-1.2.6-1.8 1.4-1.8 2.7v.7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="28.5" r="2" fill="currentColor"/>',
+ ok:'<circle cx="20" cy="20" r="18" fill="currentColor"/><path d="m12 20.5 5.5 5.5L28.5 15" stroke="#151210" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ wa:'<path d="M20 3 38 35H2z" fill="currentColor" stroke-linejoin="round"/><path d="M20 15v9" stroke="#151210" stroke-width="3.5" stroke-linecap="round"/><circle cx="20" cy="29.5" r="2.2" fill="#151210"/>',
+ no:'<circle cx="20" cy="20" r="18" fill="currentColor"/><path d="m13.5 13.5 13 13m0-13-13 13" stroke="#151210" stroke-width="3.5" stroke-linecap="round"/>'
+};
+
+/* avalia um produto da base: ingredientes + alérgenos/traços marcados pela comunidade */
+function evaluate(p){
+ const text=(p.ingredients_text_pt||p.ingredients_text||'').trim();
+ const hits=text?analyze(text):[];
+ const extra=[];
+ const al=p.allergens_tags||[], tr=p.traces_tags||[];
+ if(al.includes('en:milk'))extra.push({t:'Base marca leite como alérgeno',d:'Quem cadastrou o produto indicou que ele contém leite.',lv:'no',w:''});
+ if(tr.includes('en:milk'))extra.push({t:'Base indica traços de leite',d:'Quem cadastrou o produto indicou que ele pode conter leite.',lv:S.may?'no':'wa',w:''});
+ let lv;
+ if(!text) lv=extra.some(x=>x.lv=='no')?'no':'nd';
+ else lv=worst([...hits,...extra]);
+ const other=text&&!p.ingredients_text_pt&&p.lang&&p.lang!='pt';
+ if(text&&!/alergic|contem|pode conter|allergen|may contain/.test(norm(text)))extra.push({t:'Sem a declaração de alérgenos',d:'O texto da base não traz o aviso “Alérgicos: contém…”. Ele pode estar incompleto. Confira esse aviso na embalagem.',lv:'nd',w:''});
+ return{text,hits,extra,lv,other};
+}
+
+function verdictHTML(lv,msg){
+ const [t,d]=V[lv];
+ return `<div class="verdict v-${lv}"><svg viewBox="0 0 40 40" aria-hidden="true">${ICON[lv]}</svg><div><b>${t}</b><p>${esc(msg||d)}</p></div></div>`;
+}
+function labelHTML(text,hits){
+ if(!text)return `<div class="label empty"><h4>Ingredientes</h4>A base não tem a lista de ingredientes. Use o rótulo da embalagem.</div>`;
+ let hl='',p=0;
+ for(const h of hits){hl+=esc(text.slice(p,h.a))+`<mark class="${h.lv}">${esc(text.slice(h.a,h.b))}</mark>`;p=h.b}
+ return `<div class="label"><h4>Ingredientes</h4>${hl+esc(text.slice(p))}</div>`;
+}
+function findsHTML(text,hits,extra=[]){
+ const seen=new Map();
+ for(const h of hits){if(!seen.has(h.t))seen.set(h.t,{...h,w:[]});const w=text.slice(h.a,h.b).trim();const s=seen.get(h.t);if(!s.w.includes(w))s.w.push(w)}
+ const ord={no:0,wa:1,nd:2,ok:3};
+ const items=[...extra.map(x=>({...x,w:[]})),...seen.values()].sort((a,b)=>ord[a.lv]-ord[b.lv]);
+ if(text&&!seen.size&&!extra.some(x=>x.lv=='no'||x.lv=='wa'))items.unshift({t:'Nenhum termo de leite reconhecido',d:'Mesmo assim, confira se o rótulo está completo e atualizado.',lv:'ok',w:[]});
+ if(!items.length)return text?`<ul class="finds"><li><i class="dot ok"></i><div><strong>Nenhum termo de leite reconhecido</strong><span>Mesmo assim, confira se o rótulo está completo e atualizado.</span></div></li></ul>`:'';
+ return `<ul class="finds">${items.map(i=>`<li><i class="dot ${i.lv}"></i><div><strong>${esc(i.t)}</strong><span>${i.w.length?'“'+esc(i.w.join('”, “'))+'”. ':''}${esc(i.d)}</span></div></li>`).join('')}</ul>`;
+}
+function msgFor(lv,hits,extra){
+ const n=[...hits,...extra].filter(h=>h.lv=='no').length;
+ if(lv=='no'&&n)return `Encontramos ${n} ${n>1?'pontos que indicam':'ponto que indica'} leite.`;
+ if(lv=='ok'&&hits.length)return 'Só encontramos termos que parecem leite, mas não são.';
+ return null;
+}
+
+/* ================= Open Food Facts ================= */
+const FIELDS='code,product_name,product_name_pt,brands,quantity,image_front_small_url,image_front_url,ingredients_text_pt,ingredients_text,allergens_tags,traces_tags,lang,last_modified_t';
+const STOP=new Set(['de','da','do','das','dos','com','e','o','a','os','as','em','para','sem','tipo']);
+const cache=new Map();
+let calls=[];
+function budget(){const now=Date.now();calls=calls.filter(t=>now-t<60000);if(calls.length>=9){const w=Math.ceil((60000-(now-calls[0]))/1000);throw new Error(`Muitas buscas seguidas. A base pede uma pausa: tente de novo em ${w} segundos.`)}calls.push(now)}
+async function getJSON(url){
+ let r;try{r=await fetch(url)}catch(e){throw new Error('Sem conexão com a base. Confira sua internet e tente de novo.')}
+ if(r.status==429||r.status==503)throw new Error('A base está ocupada agora. Espere um minuto e tente de novo.');
+ if(!r.ok)throw new Error(`A base respondeu com erro (${r.status}). Tente de novo em instantes.`);
+ try{return await r.json()}catch(e){throw new Error('A base está ocupada agora. Espere um minuto e tente de novo.')}
+}
+const brandOf=p=>{const b=Array.isArray(p.brands)?p.brands:String(p.brands||'').split(',');return b.map(x=>x.replace(/^[a-z]{2}:/,'').trim()).filter(Boolean).slice(0,2).join(', ')};
+const nameOf=p=>p.product_name_pt||p.product_name||'Produto sem nome';
+async function searchOFF(q){
+ budget();
+ const words=q.replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w&&!STOP.has(norm(w)));
+ const lucene=words.length?words.join(' OR '):q;
+ try{
+  const j=await getJSON(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(lucene)}&langs=pt&page_size=24&fields=${FIELDS}`);
+  return j.hits||[];
+ }catch(e){
+  // reserva: busca antiga do servidor brasileiro
+  const j=await getJSON(`https://br.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=24&fields=${FIELDS}`);
+  return j.products||[];
+ }
+}
+async function productOFF(code){
+ if(cache.has(code))return cache.get(code);
+ budget();
+ const j=await getJSON(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`);
+ const p=j.status==1&&j.product?{...j.product,code:j.product.code||code}:null;
+ if(p)cache.set(code,p);
+ return p;
+}
+
+/* ================= produtos: busca, lista e detalhe ================= */
+let results=[], current=null, searchQ='';
+function setMode(m){
+ for(const b of $$('[data-m]'))b.setAttribute('aria-pressed',b.dataset.m==m);
+ $('#m-nome').hidden=m!='nome';$('#m-codigo').hidden=m!='codigo';$('#m-rotulo').hidden=m!='rotulo';
+ if(m=='rotulo'&&!mqPhone.matches)runLabel(false);
+ if(m!='rotulo'&&current==='label')showEmpty();
+}
+function showEmpty(){
+ current=null;
+ $('#detail').innerHTML=`<div class="detail-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-box"/></svg><b style="color:var(--ink)">Escolha um produto</b><span>O resultado aparece aqui, com os ingredientes que indicam leite destacados.</span></div>`;
+}
+function openSheet(){if(mqPhone.matches){$('#detail').classList.add('open');$('#detail').scrollTop=0;document.body.style.overflow='hidden';setTimeout(()=>$('#dx')?.focus(),50)}}
+function closeSheet(){$('#detail').classList.remove('open');document.body.style.overflow=''}
+const thumb=(p,cls='')=>p.image_front_small_url?`<span class="thumb ${cls}" style="background-image:url('${esc(p.image_front_small_url)}')" role="img" aria-label=""></span>`:`<span class="thumb none ${cls}"><svg width="28" height="28" aria-hidden="true"><use href="#i-box"/></svg></span>`;
+
+async function doSearch(q){
+ q=q.trim();if(!q)return;
+ searchQ=q;$('#pq').value=q;for(const f of $$('[data-search] input'))f.value=q;
+ go('produtos');setMode('nome');
+ $('#st').className='status';$('#st').textContent=`Buscando “${q}” no Open Food Facts…`;
+ $('#res').innerHTML='<li class="skel"></li><li class="skel"></li><li class="skel"></li>';
+ try{
+  results=await searchOFF(q);
+  if(q!==searchQ)return;
+  if(!results.length){
+   $('#st').innerHTML=`Nenhum produto encontrado para “${esc(q)}”. Tente só a marca e o sabor, leia o código de barras ou <button class="ghost" style="min-height:36px;padding:4px 12px" data-to="rotulo">cole o rótulo</button>.`;
+   $('#res').innerHTML='';return;
+  }
+  $('#st').textContent=`${results.length} ${results.length>1?'produtos encontrados':'produto encontrado'}. Toque em um para ver o resultado.`;
+  if(!mqPhone.matches)$('#st').textContent=$('#st').textContent.replace('Toque','Clique');
+  renderResults();
+ }catch(e){$('#st').className='status err';$('#st').textContent=e.message;$('#res').innerHTML=''}
+}
+function renderResults(){
+ $('#res').innerHTML=results.map((p,i)=>{
+  const ev=evaluate(p);
+  const meta=[brandOf(p),p.quantity].filter(Boolean).join(', ');
+  return `<li><button class="pr" data-i="${i}" aria-current="${current&&current.code==p.code}">${thumb(p)}<span><b>${esc(nameOf(p))}</b><span class="meta">${esc(meta||'Marca não informada')}</span><span class="pill ${ev.lv}"><i class="dot ${ev.lv}"></i>${W[ev.lv]}</span></span></button></li>`;
+ }).join('');
+}
+function renderProduct(p,{loading=false}={}){
+ current=p;
+ const ev=evaluate(p);
+ const date=p.last_modified_t?new Date(p.last_modified_t*1000).toLocaleDateString('pt-BR'):null;
+ const meta=[brandOf(p),p.quantity].filter(Boolean).join(', ');
+ const offUrl=`https://br.openfoodfacts.org/produto/${encodeURIComponent(p.code)}`;
+ let actions='';
+ if(ev.lv=='nd')actions=`<div class="dacts"><button class="btn" data-to="rotulo" data-name="${esc(nameOf(p))}">Colar o rótulo da embalagem</button><a class="ghost" href="${offUrl}" target="_blank" rel="noopener">Completar no Open Food Facts</a></div>`;
+ $('#detail').innerHTML=`
+  <div class="dhead">${thumb({image_front_small_url:p.image_front_url||p.image_front_small_url})}<div><h2>${esc(nameOf(p))}</h2><p class="small">${esc(meta)}${meta?'<br>':''}Código ${esc(p.code)}</p></div><button class="dclose" id="dx" aria-label="Fechar resultado">×</button></div>
+  ${verdictHTML(ev.lv,msgFor(ev.lv,ev.hits,ev.extra))}
+  ${labelHTML(ev.text,ev.hits)}
+  ${findsHTML(ev.text,ev.hits,ev.extra)}
+  ${actions}
+  <div class="dsrc">
+   ${ev.other?'<p class="note"><b>Ingredientes em outro idioma.</b> O verificador entende melhor português. Confira a embalagem.</p>':''}
+   <p class="note"><b>Dados do Open Food Facts${date?`, atualizados em ${date}`:''}.</b> A base é preenchida por voluntários e pode estar incompleta ou desatualizada. Confira sempre a embalagem que está na sua mão.</p>
+   <p class="small">${loading?'Atualizando com a ficha completa…':`<a class="ghost" href="${offUrl}" target="_blank" rel="noopener">Abrir ficha no Open Food Facts</a>`}</p>
+  </div>`;
+ if(!loading&&ev.lv)addHist(nameOf(p),ev.lv,'c:'+p.code);
+ for(const b of $$('.pr'))b.setAttribute('aria-current',results[b.dataset.i]?.code==p.code);
+}
+async function openCode(code,seed){
+ code=String(code).replace(/\D/g,'');
+ if(code.length<8||code.length>14){toastDetail('nd','Código incompleto',`“${code||'vazio'}” não parece um código de barras. Ele tem de 8 a 13 números.`);return}
+ if(seed){renderProduct(seed,{loading:true});openSheet()}
+ else{$('#detail').innerHTML='<div class="skel" style="height:90px;margin-bottom:12px"></div><div class="skel" style="height:260px"></div>';openSheet()}
+ try{
+  const p=await productOFF(code);
+  if(!p){toastDetail('nd','Produto não encontrado',`O código ${code} ainda não está no Open Food Facts. Cole os ingredientes da embalagem para conferir.`,code);return}
+  renderProduct(p);
+ }catch(e){
+  if(seed){renderProduct(seed);$('#detail .dsrc .small').textContent=e.message}
+  else toastDetail('nd','Não foi possível consultar',e.message);
+ }
+}
+function toastDetail(lv,title,msg,code){
+ current=null;
+ $('#detail').innerHTML=`<div class="dhead"><span class="thumb none"><svg width="28" height="28" aria-hidden="true"><use href="#i-box"/></svg></span><div><h2>${esc(title)}</h2></div><button class="dclose" id="dx" aria-label="Fechar resultado">×</button></div>
+ <div class="verdict v-nd" style="border-radius:20px"><svg viewBox="0 0 40 40" aria-hidden="true">${ICON.nd}</svg><div><p style="margin:0">${esc(msg)}</p></div></div>
+ <div class="dacts"><button class="btn" data-to="rotulo">Colar o rótulo</button><button class="ghost" data-scan>Escanear de novo</button>${code?`<a class="ghost" href="https://world.openfoodfacts.org/cgi/product.pl?type=search_or_add&code=${encodeURIComponent(code)}" target="_blank" rel="noopener">Cadastrar no Open Food Facts</a>`:''}</div>`;
+ openSheet();
+}
+$('#res').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=results[b.dataset.i];renderProduct(p,{loading:true});openSheet();openCode(p.code,p)});
+for(const f of $$('[data-search]'))f.addEventListener('submit',e=>{e.preventDefault();doSearch(f.q.value)});
+$('#detail').addEventListener('click',e=>{if(e.target.closest('#dx'))closeSheet()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#detail').classList.contains('open'))closeSheet()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;closeSheet();go('produtos');setMode(b.dataset.to);if(b.dataset.to=='rotulo'){const t=$('#txt');t.focus();if(b.dataset.name)t.placeholder=`Ingredientes de ${b.dataset.name}…`}});
+$('#cf').addEventListener('submit',e=>{e.preventDefault();openCode($('#cd').value)});
+for(const b of $$('[data-m]'))b.addEventListener('click',()=>setMode(b.dataset.m));
+
+/* ---- colar rótulo ---- */
+function runLabel(save){
+ const t=$('#txt').value;store.set('txt',t);
+ current='label';
+ if(!t.trim()){$('#detail').innerHTML=`<div class="dhead"><div style="grid-column:1/3"><h2>Rótulo colado</h2></div><button class="dclose" id="dx" aria-label="Fechar resultado">×</button></div>${verdictHTML('idle')}<div class="label empty"><h4>Ingredientes</h4>Cole a lista de ingredientes ao lado.</div>`;return}
+ const hits=analyze(t),lv=worst(hits);
+ $('#detail').innerHTML=`<div class="dhead"><div style="grid-column:1/3"><h2>Rótulo colado</h2><p class="small">Resultado do texto que você colou.</p></div><button class="dclose" id="dx" aria-label="Fechar resultado">×</button></div>${verdictHTML(lv,msgFor(lv,hits,[]))}${labelHTML(t,hits)}${findsHTML(t,hits)}<p class="note" style="margin-top:16px"><b>A lista de termos não é completa.</b> Na dúvida, fale com o SAC do fabricante.</p>`;
+ if(save){addHist('Rótulo: '+t.split(/[,\n]/)[0].trim().slice(0,36),lv,'t');openSheet()}
+}
+$('#go').addEventListener('click',()=>runLabel(true));
+$('#clear').addEventListener('click',()=>{$('#txt').value='';runLabel(false);$('#txt').focus()});
+let tm;$('#txt').addEventListener('input',()=>{if(mqPhone.matches)return;clearTimeout(tm);tm=setTimeout(()=>runLabel(false),300)});
+$('#qgo').addEventListener('click',()=>{const t=$('#qtxt').value;if(!t.trim()){$('#qtxt').focus();return}$('#txt').value=t;go('produtos');setMode('rotulo');runLabel(true)});
+const T=[['Caseína ou caseinato','Principal proteína do leite'],['Soro de leite ou whey','Rico em proteínas do leite'],['Lactoalbumina','Proteína do soro'],['Lactoglobulina','Proteína do soro'],['Lactoferrina','Proteína do leite'],['Manteiga ou ghee','Gordura do leite'],['Nata ou creme de leite','Gordura do leite'],['Composto lácteo','Mistura com leite'],['Sólidos lácteos','Leite desidratado'],['Lactose','Açúcar do leite, pode trazer proteína'],['“Zero lactose”','Ainda tem proteína do leite'],['“Pode conter leite”','Contaminação cruzada']];
+$('#terms').innerHTML=T.map(t=>`<div><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div>`).join('');
+
+/* ================= scanner ================= */
+let stream=null,det=null,loop=null;
+async function getDetector(){
+ if(det)return det;
+ if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('ean_13')){det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});return det}}catch(e){}}
+ if(!window.BarcodeDetectionAPI){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/barcode-ponyfill.js';s.onload=ok;s.onerror=()=>no(new Error('Não foi possível carregar o leitor de código.'));document.head.append(s)})}
+ const api=window.BarcodeDetectionAPI;
+ api.prepareZXingModule({overrides:{locateFile:(path,prefix)=>path.endsWith('.wasm')?new URL('vendor/'+path,location.href).href:prefix+path}});
+ det=new api.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+ return det;
+}
+async function openScan(){
+ closeSheet();
+ const d=$('#scan');$('#scd').value='';$('#smsg').textContent='Abrindo a câmera…';d.showModal();
+ if(!navigator.mediaDevices?.getUserMedia){$('#smsg').textContent='Este navegador não abre a câmera. Digite os números abaixo.';$('#scd').focus();return}
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  if(!d.open){stopScan();return}
+  const v=$('#vid');v.srcObject=stream;await v.play();
+  $('#smsg').textContent='Centralize o código de barras no quadro';
+  const dt=await getDetector();
+  const tick=async()=>{
+   if(!stream)return;
+   try{const r=await dt.detect(v);const c=r.find(x=>/^\d{8,14}$/.test(x.rawValue));if(c){navigator.vibrate?.(60);d.close();openCode(c.rawValue);return}}catch(e){}
+   loop=setTimeout(tick,180);
+  };tick();
+ }catch(e){
+  $('#smsg').textContent=e.name=='NotAllowedError'?'A câmera foi bloqueada. Libere nas configurações do navegador ou digite os números abaixo.':e.name=='NotFoundError'?'Nenhuma câmera encontrada. Digite os números abaixo.':(e.message||'Não foi possível abrir a câmera. Digite os números abaixo.');
+ }
+}
+function stopScan(){clearTimeout(loop);if(stream){for(const t of stream.getTracks())t.stop();stream=null}}
+$('#scan').addEventListener('close',stopScan);
+$('#sx').addEventListener('click',()=>$('#scan').close());
+$('#scf').addEventListener('submit',e=>{e.preventDefault();const v=$('#scd').value;$('#scan').close();go('produtos');setMode('codigo');openCode(v)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-scan]')){e.preventDefault();openScan()}});
+$('#ph').addEventListener('change',async()=>{
+ const f=$('#ph').files[0];if(!f)return;$('#phst').textContent='Lendo a foto…';
+ try{const dt=await getDetector();const bmp=await createImageBitmap(f);const r=await dt.detect(bmp);const c=r.find(x=>/^\d{8,14}$/.test(x.rawValue));
+  if(c){$('#phst').textContent=`Código ${c.rawValue} lido.`;openCode(c.rawValue)}else $('#phst').textContent='Não achamos um código de barras na foto. Tente outra mais de perto, ou digite os números.';
+ }catch(e){$('#phst').textContent='Não foi possível ler a foto. Digite os números do código.'}
+ $('#ph').value='';
+});
+
+/* ================= histórico ================= */
+function addHist(name,lv,ref){H=[{name,lv,ref,at:Date.now()},...H.filter(x=>x.ref!=ref||x.name!=name)].slice(0,8);store.set('hist',H);renderHist()}
+function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} d`}
+function renderHist(){
+ const html=H.length?H.map((h,i)=>`<li><button data-h="${i}"><i class="dot ${h.lv}"></i><span>${esc(h.name)}</span><em>${W[h.lv]}, ${ago(h.at)}</em></button></li>`).join(''):'<li class="small">Nenhuma consulta ainda. Busque um produto, leia um código ou cole um rótulo.</li>';
+ $('#hist').innerHTML=html;$('#hist2').innerHTML=html;
+ const c={ok:0,wa:0,no:0,nd:0};for(const h of H)c[h.lv]++;
+ $('#stats').innerHTML=[['ok','Seguros'],['wa','Atenção'],['no','Não seguros']].map(([k,l])=>`<div><b style="color:var(--${k})">${c[k]}</b><span>${l}</span></div>`).join('');
+ const nm=S.nome.trim();
+ $('#hello').textContent=nm?`O que ${nm} pode comer hoje?`:'O que vamos conferir hoje?';
+ $('#av').textContent=(nm[0]||'A').toUpperCase();
+}
+for(const l of ['#hist','#hist2'])$(l).addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=H[b.dataset.h];go('produtos');if(h.ref.startsWith('c:')){setMode('nome');openCode(h.ref.slice(2))}else{setMode('rotulo');runLabel(false);openSheet()}});
+
+/* ================= receitas ================= */
+const C={doce:'Doces',salgado:'Salgados',cafe:'Café da manhã'};
+const PAL={doce:['#e8955a','#f6c39c'],salgado:['#b5683b','#e3a372'],cafe:['#d8a457','#f2d29a']};
+const BUILTIN=[
+ {id:'bolo-cenoura',n:'Bolo de cenoura com calda de chocolate',c:'doce',t:'50 min',p:'12 fatias',
+  i:['3 cenouras médias','3 ovos','1 xícara de óleo','2 xícaras de açúcar','2 e 1/2 xícaras de farinha de trigo','1 colher (sopa) de fermento em pó','Calda: 4 colheres (sopa) de cacau em pó 100%, 1 xícara de açúcar, 1/2 xícara de água, 1 colher (sopa) de óleo'],
+  m:['Bata no liquidificador a cenoura, os ovos e o óleo.','Misture com o açúcar e a farinha, e por último o fermento.','Asse em forma untada com óleo a 180 °C por cerca de 40 minutos.','Para a calda, ferva tudo mexendo até engrossar e espalhe sobre o bolo ainda morno.'],
+  d:'Use cacau em pó 100% e não achocolatado, que costuma ter leite.'},
+ {id:'feijoada',n:'Feijoada',c:'salgado',t:'3 h',p:'8 porções',
+  i:['1 kg de feijão preto','Carnes salgadas e defumadas a gosto (costela, lombo, paio, linguiça)','2 cebolas e 1 cabeça de alho','Folhas de louro','Azeite ou óleo'],
+  m:['Deixe as carnes salgadas de molho na véspera, trocando a água.','Cozinhe o feijão com as carnes e o louro até ficar macio.','Refogue cebola e alho no azeite, junte uma concha de feijão amassado e volte à panela.','Sirva com arroz, couve refogada no azeite, farofa e laranja.'],
+  d:'Já é sem leite. Confira o rótulo de embutidos como paio e linguiça, que às vezes levam caseinato.'},
+ {id:'moqueca',n:'Moqueca de peixe',c:'salgado',t:'45 min',p:'4 porções',
+  i:['1 kg de peixe firme em postas','Suco de 1 limão, sal e alho','2 tomates, 1 cebola e 1 pimentão em rodelas','200 ml de leite de coco','2 colheres (sopa) de azeite de dendê','Coentro e cebolinha'],
+  m:['Tempere o peixe com limão, sal e alho e deixe por 20 minutos.','Em uma panela, faça camadas de cebola, tomate, pimentão e peixe.','Regue com o leite de coco e o dendê, tampe e cozinhe por 20 minutos sem mexer.','Finalize com coentro e cebolinha.'],
+  d:'Já é sem leite: o “leite” aqui é de coco.'},
+ {id:'strogonoff',n:'Strogonoff de frango com leite de coco',c:'salgado',t:'35 min',p:'4 porções',
+  i:['600 g de peito de frango em cubos','1 cebola e 2 dentes de alho','2 colheres (sopa) de azeite','200 g de champignon','3 colheres (sopa) de molho de tomate','1 colher (sopa) de mostarda','200 ml de leite de coco','Sal e pimenta'],
+  m:['Doure o frango no azeite com sal e pimenta e reserve.','Refogue a cebola e o alho, junte o champignon, o molho de tomate e a mostarda.','Volte o frango, junte o leite de coco e aqueça sem ferver.','Sirva com arroz e batata palha.'],
+  d:'O leite de coco substitui o creme de leite. Algumas batatas palha e mostardas têm leite; confira.'},
+ {id:'brigadeiro',n:'Brigadeiro de leite de coco',c:'doce',t:'30 min',p:'20 unidades',
+  i:['400 ml de leite de coco','1 xícara de açúcar','3 colheres (sopa) de cacau em pó 100%','1 colher (sopa) de óleo de coco','Granulado sem leite ou cacau para enrolar'],
+  m:['Leve tudo à panela em fogo baixo, mexendo sempre.','Cozinhe até desgrudar do fundo, cerca de 25 minutos.','Deixe esfriar, unte as mãos com óleo de coco e enrole.'],
+  d:'Muitos granulados têm leite. Passar no cacau em pó é a opção mais segura.'},
+ {id:'escondidinho',n:'Escondidinho de carne com mandioca',c:'salgado',t:'1 h',p:'6 porções',
+  i:['1 kg de mandioca cozida','4 colheres (sopa) de azeite','Água do cozimento','500 g de carne moída ou carne seca desfiada','1 cebola, 2 tomates, cheiro-verde','Sal'],
+  m:['Amasse a mandioca quente com o azeite, sal e um pouco da água do cozimento até virar purê.','Refogue a carne com cebola e tomate e finalize com cheiro-verde.','Monte em refratário: purê, carne e purê.','Regue com azeite e leve ao forno a 200 °C até dourar.'],
+  d:'O azeite substitui a manteiga e o queijo. Para gratinar, polvilhe farinha de mandioca.'},
+ {id:'cuscuz',n:'Cuscuz nordestino',c:'cafe',t:'20 min',p:'3 porções',
+  i:['2 xícaras de flocão de milho','1 colher (chá) de sal','Cerca de 1 xícara de água','Para servir: ovo, coco ralado ou carne de sol'],
+  m:['Misture o flocão com o sal e hidrate com a água aos poucos até ficar úmido e soltinho.','Deixe descansar 10 minutos.','Cozinhe na cuscuzeira por cerca de 10 minutos após levantar vapor.','Sirva com ovo ou coco em vez de manteiga.'],
+  d:'Sirva com azeite ou com margarina que declare “não contém leite”.'},
+ {id:'bolo-fuba',n:'Bolo de fubá com laranja',c:'cafe',t:'50 min',p:'10 fatias',
+  i:['1 xícara de fubá','1 xícara de farinha de trigo','1 e 1/2 xícara de açúcar','3 ovos','1/2 xícara de óleo','1 xícara de suco de laranja','1 colher (sopa) de fermento em pó','Erva-doce a gosto'],
+  m:['Bata os ovos, o açúcar, o óleo e o suco.','Junte o fubá, a farinha e a erva-doce.','Misture o fermento por último.','Asse a 180 °C por cerca de 40 minutos.'],
+  d:'O suco de laranja substitui o leite da receita tradicional.'},
+ {id:'tapioca',n:'Tapioca com coco e banana',c:'cafe',t:'10 min',p:'1 porção',
+  i:['3 colheres (sopa) de goma de tapioca hidratada','2 colheres (sopa) de coco ralado','1 banana em rodelas','Canela a gosto'],
+  m:['Espalhe a goma na frigideira antiaderente fria e leve ao fogo médio.','Quando grudar, vire e recheie com banana, coco e canela.','Dobre e sirva.'],
+  d:'Já é sem leite. Evite coco ralado “adoçado”, que às vezes leva leite.'}
+];
+function dish(r,h){
+ const [a,b]=PAL[r.c];const seed=[...r.id].reduce((s,c)=>s+c.charCodeAt(0),0);
+ const bits=Array.from({length:7},(_,k)=>{const ang=(seed*13+k*51)%360*Math.PI/180,rr=10+(seed*7+k*17)%24;return `<circle cx="${(200+Math.cos(ang)*rr*1.8).toFixed(1)}" cy="${(h/2+Math.sin(ang)*rr*0.55).toFixed(1)}" r="${4+(k+seed)%5}" fill="${k%2?b:'#fff4'}"/>`}).join('');
+ return `<svg viewBox="0 0 400 ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="${h}" fill="#2a2521"/><ellipse cx="206" cy="${h/2+12}" rx="112" ry="${h*0.3}" fill="#0005"/><ellipse cx="200" cy="${h/2}" rx="110" ry="${h*0.3}" fill="#3a332d"/><ellipse cx="200" cy="${h/2}" rx="86" ry="${h*0.22}" fill="${a}"/><ellipse cx="190" cy="${h/2-5}" rx="56" ry="${h*0.12}" fill="${b}" opacity=".55"/>${bits}</svg>`;
+}
+let REC=BUILTIN.map(r=>({...r,builtin:true}));
+let rcat='all',rsel=null;
+
+/* ================= API, conta e receitas privadas ================= */
+const API='https://br-small-bread-avcaszm4-api.compute.c-11.us-east-1.aws.neon.tech';
+let authClient=null,me=null,authMode='in';
+async function getAuth(){if(authClient)return authClient;const m=await import('./vendor/neon-auth.js');authClient=m.createAuthClient(location.origin+'/auth');return authClient}
+async function bearer(){if(!me)return null;try{return await (await getAuth()).getJWTToken()}catch(e){return null}}
+async function api(path,opts={}){
+ const t=await bearer();
+ let r;try{r=await fetch(API+path,{...opts,headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})}})}catch(e){throw new Error('Sem conexão com o servidor. Confira sua internet e tente de novo.')}
+ const j=await r.json().catch(()=>({}));
+ if(r.status==401&&me)throw new Error('Sua sessão expirou. Entre de novo na aba Perfil.');
+ if(!r.ok)throw new Error(j.error||`O servidor respondeu com erro (${r.status}).`);
+ return j;
+}
+const fromApi=x=>({id:String(x.id),c:x.category,n:x.title,t:x.time_text||'',p:x.yield_text||'',i:x.ingredients||[],m:x.steps||[],d:x.tip||'',mine:!!x.mine,reviewed:!!x.reviewed});
+async function loadRecipes(){
+ try{const j=await api('/recipes');if(j.recipes?.length)REC=j.recipes.map(fromApi)}catch(e){console.warn(e)}
+ rlist();renderToday();
+}
+const recVerdict=r=>worst(analyze(r.i.join('\n')));
+const authMsg=e=>{const m=String(e?.message||e?.code||e||'');
+ if(/invalid (email or )?password|invalid_email_or_password|credentials/i.test(m))return 'E-mail ou senha incorretos.';
+ if(/already exists|user_already_exists|already registered/i.test(m))return 'Já existe uma conta com esse e-mail. Entre com sua senha.';
+ if(/password.*(short|least)|too_short/i.test(m))return 'A senha precisa ter pelo menos 8 caracteres.';
+ if(/invalid email|invalid_email/i.test(m))return 'Esse e-mail não parece válido.';
+ return 'Não foi possível entrar agora. Tente de novo em instantes.'};
+function renderAccount(note){
+ const el=$('#acct');
+ if(me){el.innerHTML=`<div class="row" style="justify-content:space-between;gap:16px"><div><h2>Sua conta</h2><p class="mu" style="margin-top:6px">Conectado como <b style="color:var(--ink)">${esc(me.email)}</b>. Suas receitas ficam guardadas só para você, em qualquer aparelho.</p></div><button class="ghost" id="aout">Sair da conta</button></div>`;return}
+ const up=authMode=='up';
+ el.innerHTML=`<form class="form" id="af" novalidate>
+  <div><h2>${up?'Criar conta':'Entrar'}</h2><p class="mu" style="margin-top:6px">${esc(note||'Com uma conta você guarda receitas que só você vê, em qualquer aparelho.')}</p></div>
+  <div class="two">
+   ${up?'<div><label class="lb" for="a-n">Seu nome</label><input class="txt" id="a-n" autocomplete="name" placeholder="Ex.: Victor"></div>':''}
+   <div><label class="lb" for="a-e">E-mail</label><input class="txt" id="a-e" type="email" autocomplete="email" required></div>
+   <div><label class="lb" for="a-p">Senha</label><input class="txt" id="a-p" type="password" autocomplete="${up?'new-password':'current-password'}" minlength="8" required>${up?'<p class="hint">Pelo menos 8 caracteres.</p>':''}</div>
+  </div>
+  <p class="err" id="aerr" role="alert"></p>
+  <div class="row"><button class="btn" id="ago">${up?'Criar conta':'Entrar'}</button><button type="button" class="ghost" id="aswap">${up?'Já tenho conta':'Criar uma conta'}</button></div>
+ </form>`;
+}
+$('#acct').addEventListener('click',async e=>{
+ if(e.target.id=='aswap'){authMode=authMode=='up'?'in':'up';renderAccount();$('#a-e')?.focus()}
+ if(e.target.id=='aout'){try{await (await getAuth()).signOut()}catch(_){}me=null;store.set('auth',false);renderAccount();loadRecipes()}
+});
+$('#acct').addEventListener('submit',async e=>{
+ e.preventDefault();const email=$('#a-e').value.trim(),password=$('#a-p').value,name=$('#a-n')?.value.trim()||email.split('@')[0];
+ if(!email||!password){$('#aerr').textContent='Preencha e-mail e senha.';return}
+ if(authMode=='up'&&password.length<8){$('#aerr').textContent='A senha precisa ter pelo menos 8 caracteres.';return}
+ const b=$('#ago');b.disabled=true;b.textContent=authMode=='up'?'Criando conta…':'Entrando…';$('#aerr').textContent='';
+ try{
+  const a=await getAuth();
+  const res=authMode=='up'?await a.signUp.email({email,password,name}):await a.signIn.email({email,password});
+  if(res?.error)throw res.error;
+  const s=await a.getSession();me=s?.data?.user||res?.data?.user||null;
+  if(!me)throw new Error('sem sessão');
+  store.set('auth',true);renderAccount();loadRecipes();
+ }catch(err){console.warn(err);$('#aerr').textContent=authMsg(err);b.disabled=false;b.textContent=authMode=='up'?'Criar conta':'Entrar'}
+});
+async function initSession(){
+ if(store.get('auth',false)){try{const s=await (await getAuth()).getSession();me=s?.data?.user||null}catch(e){me=null}if(!me)store.set('auth',false)}
+ renderAccount();loadRecipes();
+}
+
+/* ---- editor ---- */
+let editing=null,warned=false;
+function openEditor(r){
+ if(!me){go('perfil');renderAccount('Entre ou crie uma conta para guardar suas receitas.');setTimeout(()=>$('#a-e')?.focus(),50);return}
+ editing=r||null;warned=false;
+ $('#etitle').textContent=r?'Editar receita':'Nova receita';$('#esave').textContent=r?'Salvar alterações':'Guardar receita';
+ $('#e-n').value=r?.n||'';$('#e-c').value=r?.c||'salgado';$('#e-t').value=r?.t||'';$('#e-p').value=r?.p||'';
+ $('#e-i').value=(r?.i||[]).join('\n');$('#e-m').value=(r?.m||[]).join('\n');$('#e-d').value=r?.d||'';
+ $('#ewarn').hidden=true;$('#eerr').textContent='';$('#rdlg').open&&$('#rdlg').close();$('#edlg').showModal();$('#e-n').focus();
+}
+const lines=v=>v.split('\n').map(x=>x.trim()).filter(Boolean);
+for(const id of ['#e-i'])$(id).addEventListener('input',()=>{warned=false;$('#ewarn').hidden=true;$('#esave').textContent=editing?'Salvar alterações':'Guardar receita'});
+$('#ef').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const body={title:$('#e-n').value.trim(),category:$('#e-c').value,time_text:$('#e-t').value.trim(),yield_text:$('#e-p').value.trim(),ingredients:lines($('#e-i').value),steps:lines($('#e-m').value),tip:$('#e-d').value.trim()};
+ if(!body.title){$('#eerr').textContent='Dê um nome para a receita.';$('#e-n').focus();return}
+ if(!body.ingredients.length){$('#eerr').textContent='Escreva pelo menos um ingrediente.';$('#e-i').focus();return}
+ const hits=analyze(body.ingredients.join('\n')),lv=worst(hits);
+ if(lv!='ok'&&!warned){
+  const found=[...new Set(hits.filter(h=>h.lv==lv).map(h=>body.ingredients.join('\n').slice(h.a,h.b).trim()))];
+  $('#ewarn').className='warnbox '+lv;$('#ewarn').hidden=false;
+  $('#ewarn').innerHTML=lv=='no'?`<b>Esta receita tem leite.</b> Encontramos “${esc(found.join('”, “'))}” nos ingredientes. Troque por uma opção sem leite ou guarde assim mesmo.`:`<b>Confira antes de guardar.</b> “${esc(found.join('”, “'))}” pode ter leite, dependendo da marca.`;
+  warned=true;$('#esave').textContent='Guardar assim mesmo';return;
+ }
+ const b=$('#esave');b.disabled=true;$('#eerr').textContent='';
+ try{
+  const j=await api(editing?`/recipes/${editing.id}`:'/recipes',{method:editing?'PUT':'POST',body:JSON.stringify(body)});
+  $('#edlg').close();rcat='mine';for(const x of $('#cats').children)x.setAttribute('aria-pressed',x.dataset.c=='mine');
+  rsel=String(j.recipe.id);await loadRecipes();showRec(rsel);
+ }catch(err){$('#eerr').textContent=err.message}
+ b.disabled=false;
+});
+$('#edx').addEventListener('click',()=>$('#edlg').close());
+$('#ecancel').addEventListener('click',()=>$('#edlg').close());
+$('#newrec').addEventListener('click',()=>openEditor());
+document.addEventListener('click',async e=>{
+ const ed=e.target.closest('[data-edit]');if(ed){openEditor(REC.find(r=>r.id==ed.dataset.edit));return}
+ const del=e.target.closest('[data-del]');if(!del)return;
+ if(del.dataset.sure!='1'){del.dataset.sure='1';del.textContent='Toque de novo para apagar';setTimeout(()=>{if(del.isConnected){del.dataset.sure='';del.textContent='Apagar receita'}},4000);return}
+ del.disabled=true;
+ try{await api(`/recipes/${del.dataset.del}`,{method:'DELETE'});$('#rdlg').open&&$('#rdlg').close();rsel=null;$('#rdetail').innerHTML='';await loadRecipes()}
+ catch(err){del.disabled=false;del.textContent=err.message}
+});
+$('#cats').innerHTML=[['all','Todas'],...Object.entries(C),['mine','Minhas receitas']].map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${k=='all'}">${v}</button>`).join('');
+const rtags=r=>`<span class="tag">${C[r.c]}</span>${r.mine?' <span class="tag">Privada</span>':r.reviewed?'':' <span class="tag" style="color:var(--mu)">Em revisão</span>'}`;
+const rcard=r=>`<button class="rc" data-r="${r.id}" aria-current="${rsel==r.id}">${dish(r,120)}<div class="in">${rtags(r)}${r.mine?(v=>` <span class="pill ${v}" style="font-size:12px"><i class="dot ${v}"></i>${W[v]}</span>`)(recVerdict(r)):''}<h3>${esc(r.n)}</h3><div class="rmeta"><span>${r.t}</span><span>${r.p}</span></div></div></button>`;
+const recipeHTML=r=>{
+ const v=r.mine?recVerdict(r):null;
+ return `${dish(r,150)}<div class="recipe">${rtags(r)}<h2>${esc(r.n)}</h2><div class="rmeta"><span>${esc(r.t)}</span><span>${esc(r.p)}</span></div>`+
+ (v&&v!='ok'?`<p class="warnbox ${v}" style="margin-top:14px">${v=='no'?'<b>Tem leite.</b> O verificador encontrou leite ou derivado nos ingredientes.':'<b>Confira os ingredientes.</b> Algum deles pode ter leite, dependendo da marca.'}</p>`:'')+
+ `<h3>Ingredientes</h3><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`+
+ (r.m.length?`<h3>Modo de preparo</h3><ol>${r.m.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'')+
+ (r.d?`<p class="note"><b>${r.mine?'Observações.':'Dica APLV.'}</b> ${esc(r.d)}</p>`:'')+
+ (r.mine?`<div class="ractions"><button class="ghost" data-edit="${r.id}">Editar</button><button class="ghost danger" data-del="${r.id}">Apagar receita</button></div>`:'')+`</div>`};
+function rlist(){
+ const q=norm($('#rq').value.trim());
+ const rs=REC.filter(r=>(rcat=='all'||(rcat=='mine'?r.mine:r.c==rcat))&&(!q||norm(r.n+' '+r.i.join(' ')).includes(q)));
+ $('#rlist').innerHTML=rs.map(rcard).join('');$('#rnone').hidden=rs.length>0;
+ $('#rnone').innerHTML=rcat=='mine'?(me?'Você ainda não guardou receitas. Toque em “Nova receita” para guardar a primeira.':'Entre na sua conta, na aba Perfil, para guardar e ver suas receitas.'):'Nenhuma receita com esse nome. Tente um ingrediente, como “coco” ou “frango”.';
+ if(mqTab.matches&&rs[0]){const keep=rsel&&rs.some(r=>r.id==rsel);showRec(keep?rsel:rs[0].id,true)}
+}
+function showRec(id,quiet){
+ const r=REC.find(x=>x.id==id);if(!r)return;
+ if(mqTab.matches){rsel=id;$('#rdetail').innerHTML=`<div class="card">${recipeHTML(r)}</div>`;for(const b of $$('#rlist .rc'))b.setAttribute('aria-current',b.dataset.r==id);return}
+ if(quiet)return;
+ $('#rdc').innerHTML=recipeHTML(r).replace('<div class="recipe">','<div class="recipe dlg-body">');$('#rdlg').showModal();$('#rdlg').scrollTop=0;
+}
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;rcat=b.dataset.c;for(const x of $('#cats').children)x.setAttribute('aria-pressed',x==b);rlist()});
+$('#rq').addEventListener('input',rlist);
+for(const el of [$('#rlist'),$('#today')])el.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;if(el.id=='today'&&mqTab.matches){go('receitas');rsel=b.dataset.r;rlist()}showRec(b.dataset.r)});
+$('#rdx').addEventListener('click',()=>$('#rdlg').close());
+$('#rdlg').addEventListener('click',e=>{if(e.target.id=='rdlg')$('#rdlg').close()});
+mqTab.addEventListener('change',()=>{rlist();if(!mqTab.matches)$('#rdetail').innerHTML=''});
+mqPhone.addEventListener('change',()=>{if(!mqPhone.matches)closeSheet()});
+
+/* ================= início ================= */
+const now=new Date(),dayN=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
+function renderToday(){const pub=REC.filter(r=>!r.mine);if(pub.length)$('#today').innerHTML=`<div class="recipes" style="grid-template-columns:minmax(0,1fr)">${rcard(pub[dayN%pub.length])}</div>`}
+renderToday();
+$('#ex').innerHTML=['Danix morango','Salsicha','Bebida de aveia','Requeijão'].map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join('');
+$('#ex').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)doSearch(b.dataset.w)});
+
+/* ================= perfil ================= */
+$('#nm').value=S.nome;$('#o-may').checked=S.may;$('#o-lac').checked=S.lac;
+function saveP(){S.nome=$('#nm').value;S.may=$('#o-may').checked;S.lac=$('#o-lac').checked;store.set('perfil',S);renderHist();if(results.length)renderResults();if(current&&current!=='label')renderProduct(current)}
+for(const id of ['#nm','#o-may','#o-lac'])$(id).addEventListener(id=='#nm'?'input':'change',saveP);
+$('#clrh').addEventListener('click',()=>{H=[];store.set('hist',H);renderHist()});
+
+/* ================= navegação ================= */
+const VIEWS=['inicio','produtos','receitas','perfil'];
+function route(){
+ const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
+ for(const x of VIEWS)$('#v-'+x).hidden=x!=v;
+ document.body.dataset.view=v;
+ for(const b of $$('.nav [data-go]'))b.dataset.go==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+ if(v!='produtos')closeSheet();
+ if(v=='receitas')rlist();
+}
+function go(v){if(location.hash=='#'+v)route();else location.hash=v;window.scrollTo(0,0)}
+for(const b of $$('[data-go]'))b.addEventListener('click',()=>go(b.dataset.go));
+addEventListener('hashchange',route);
+
+$('#txt').value=store.get('txt','');
+showEmpty();renderHist();rlist();route();initSession();
+}
+</script>
+</body>
+</html>
