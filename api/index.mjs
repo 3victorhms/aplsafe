@@ -44,8 +44,9 @@ function cors(req) {
     Vary: 'Origin',
   };
 }
+const WHY = new WeakMap();
 const json = (req, body, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...cors(req) } });
+  new Response(JSON.stringify(status === 401 && WHY.has(req) ? { ...body, why: WHY.get(req) } : body), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...cors(req) } });
 
 /* ---------- SQL via HTTP ---------- */
 const dbUrl = new URL(process.env.DATABASE_URL);
@@ -116,7 +117,10 @@ async function sessionUser(tok) {
 }
 async function userFrom(req) {
   const h = req.headers.get('authorization') || '';
-  if (!/^bearer /i.test(h)) return null;
+  if (!/^bearer /i.test(h)) {
+    WHY.set(req, 'sem token');
+    return null;
+  }
   const tok = h.slice(7).trim();
   let uid = null, why = '';
   try {
@@ -125,7 +129,10 @@ async function userFrom(req) {
   } catch (e) {
     why = 'erro ' + (e && e.message);
   }
-  if (!uid) console.warn('auth recusada:', why, '| partes do token:', tok.split('.').length);
+  if (!uid) {
+    WHY.set(req, why);
+    console.warn('auth recusada:', why, '| partes do token:', tok.split('.').length);
+  }
   return uid;
 }
 
