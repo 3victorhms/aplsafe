@@ -84,32 +84,49 @@ const ALG = {
   RS256: [{ name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, { name: 'RSASSA-PKCS1-v1_5' }],
   ES256: [{ name: 'ECDSA', namedCurve: 'P-256' }, { name: 'ECDSA', hash: 'SHA-256' }],
 };
+// origens aceitas no "iss" do token: o próprio Neon Auth e o site, que faz proxy de /auth/*
+const ISS_OK = () => [new URL(process.env.NEON_AUTH_BASE_URL).origin, 'https://aplsafe.netlify.app'];
+async function jwtUser(tok) {
+  const [h64, p64, s64] = tok.split('.');
+  const head = JSON.parse(new TextDecoder().decode(b64u(h64)));
+  const pay = JSON.parse(new TextDecoder().decode(b64u(p64)));
+  const alg = ALG[head.alg];
+  if (!alg) return [null, 'alg ' + head.alg];
+  let jwk = (await jwks()).find((k) => k.kid === head.kid);
+  if (!jwk) jwk = (await jwks(true)).find((k) => k.kid === head.kid);
+  if (!jwk) return [null, 'kid desconhecido'];
+  const key = await crypto.subtle.importKey('jwk', jwk, alg[0], false, ['verify']);
+  const ok = await crypto.subtle.verify(alg[1], key, b64u(s64), new TextEncoder().encode(h64 + '.' + p64));
+  if (!ok) return [null, 'assinatura'];
+  const now = Date.now() / 1000;
+  if (pay.exp && now > pay.exp + 30) return [null, 'expirado'];
+  if (pay.nbf && now < pay.nbf - 30) return [null, 'nbf'];
+  if (pay.iss) {
+    let o = '';
+    try { o = new URL(pay.iss).origin; } catch {}
+    if (!ISS_OK().includes(o)) return [null, 'iss ' + o];
+  }
+  return typeof pay.sub === 'string' && pay.sub ? [pay.sub, ''] : [null, 'sem sub'];
+}
+// token de sessão opaco (o SDK devolve este quando não recebe o JWT): confere na tabela de sessões
+async function sessionUser(tok) {
+  if (!/^[A-Za-z0-9_-]{16,200}$/.test(tok)) return [null, 'formato'];
+  const rows = await sql(`select "userId"::text as uid from neon_auth.session where token = $1 and "expiresAt" > now() limit 1`, [tok]);
+  return rows[0] ? [rows[0].uid, ''] : [null, 'sessão não encontrada'];
+}
 async function userFrom(req) {
   const h = req.headers.get('authorization') || '';
-  if (!/^bearer /i.test(h) || !process.env.NEON_AUTH_JWKS_URL) return null;
+  if (!/^bearer /i.test(h)) return null;
   const tok = h.slice(7).trim();
-  const [h64, p64, s64] = tok.split('.');
-  if (!s64) return null;
+  let uid = null, why = '';
   try {
-    const head = JSON.parse(new TextDecoder().decode(b64u(h64)));
-    const pay = JSON.parse(new TextDecoder().decode(b64u(p64)));
-    const alg = ALG[head.alg];
-    if (!alg) return null;
-    let jwk = (await jwks()).find((k) => k.kid === head.kid);
-    if (!jwk) jwk = (await jwks(true)).find((k) => k.kid === head.kid);
-    if (!jwk) return null;
-    const key = await crypto.subtle.importKey('jwk', jwk, alg[0], false, ['verify']);
-    const ok = await crypto.subtle.verify(alg[1], key, b64u(s64), new TextEncoder().encode(h64 + '.' + p64));
-    if (!ok) return null;
-    const now = Date.now() / 1000;
-    if (pay.exp && now > pay.exp + 30) return null;
-    if (pay.nbf && now < pay.nbf - 30) return null;
-    const iss = new URL(process.env.NEON_AUTH_BASE_URL).origin;
-    if (pay.iss && new URL(pay.iss).origin !== iss) return null;
-    return typeof pay.sub === 'string' && pay.sub ? pay.sub : null;
-  } catch {
-    return null;
+    if (tok.split('.').length === 3 && process.env.NEON_AUTH_JWKS_URL) [uid, why] = await jwtUser(tok);
+    else [uid, why] = await sessionUser(tok);
+  } catch (e) {
+    why = 'erro ' + (e && e.message);
   }
+  if (!uid) console.warn('auth recusada:', why, '| partes do token:', tok.split('.').length);
+  return uid;
 }
 
 /* ---------- validação ---------- */
