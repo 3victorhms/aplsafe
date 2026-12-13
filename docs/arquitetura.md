@@ -247,9 +247,15 @@ O produto em si não é guardado no banco: ele vem sempre do Open Food Facts.
 - `admins (user_id)`: quem pode editar as regras.
 - `rule_versions (version serial, rules jsonb, note, published_by, published_at)`: cada publicação é uma linha nova.
 - `rule_tests (id, name, text, expected)`: rótulos de referência, com o veredito esperado no perfil padrão.
-- `shares (member_id pk, owner_id, created_at)`: quem usa a lista de quem.
-- `share_invites (code pk, owner_id, expires_at)`.
+- `shares` e `share_invites`: da primeira versão da lista compartilhada; não são mais usadas (ver abaixo).
 - `saved_products.added_by`: primeiro nome de quem pôs o item.
+
+### Listas de compras (dez/2026, `api/sql/2026-12-listas.sql`)
+
+- `shopping_lists (id, owner_id, name, created_at, updated_at)`: cada pessoa pode ter até 20 listas.
+- `list_items (list_id, code, name, brand, image, verdict, checked, added_by, updated_at)`: até 300 por lista. `verdict` é calculado com o rigor de quem criou a lista.
+- `list_members (list_id, user_id, expires_at, added_at)`: quem entrou por convite; `expires_at` nulo = sem prazo.
+- `list_invites (code pk, list_id, access_days 1/7/30 ou nulo, expires_at)`: o convite vale 7 dias; `access_days` é o prazo do acesso de quem entrar.
 
 ## Rotas da API
 
@@ -274,19 +280,25 @@ Base: `https://br-small-bread-avcaszm4-api.compute.c-11.us-east-1.aws.neon.tech`
 | `PUT /profile` | sim | Salva o perfil `{name, may, lac, other, card_note}` |
 | `PUT /history` | sim | Troca as últimas consultas `{items: [{ref, name, lv, at}]}` (até 20) |
 | `DELETE /history` | sim | Apaga as últimas consultas |
-| `GET /me` | sim | `{ admin, share }` |
+| `GET /me` | sim | `{ admin }` |
 | `GET /rules` | não | Última versão das regras `{ version, published_at, rules: [{re, lv, k?, t, d}] }`. Na primeira chamada grava a versão 1 e os rótulos de teste de `api/seed.json` se as tabelas estiverem vazias |
 | `GET /rules/history` | admin | Últimas 30 versões, com as regras |
 | `POST /rules` | admin | Publica nova versão `{ rules, note }` (201) |
 | `GET /rules/tests` | admin | Rótulos de referência |
 | `POST /rules/tests` | admin | `{ name, text, expected }` (201) |
 | `DELETE /rules/tests/:id` | admin | Apaga um rótulo de teste |
-| `GET /share` | sim | `{ share: { role: owner, member ou null, with: [nomes] } }` |
-| `POST /share/invite` | sim | Novo código `{ code, expires_days }` (201) |
-| `POST /share/join` | sim | `{ code }`: entra na lista de quem convidou |
-| `DELETE /share` | sim | Sai do compartilhamento (dono: desfaz com todos) |
+| `GET /lists` | sim | Listas da pessoa e as que ela entrou (no prazo), com itens, pessoas (`members`), rigor do dono (`may`, `lac`, `for_name`) e `my_expires`. Na primeira chamada cria "Lista de compras" e traz os itens antigos (`saved_products.in_list`) |
+| `POST /lists` | sim | `{ name }` cria lista (201) |
+| `PUT /lists/:id` | dono | `{ name }` renomeia |
+| `DELETE /lists/:id` | dono | Apaga a lista |
+| `PUT /lists/:id/items/:code` | sim | Põe ou atualiza item `{ name, brand, image, verdict, checked, added_by }` |
+| `DELETE /lists/:id/items/:code` | sim | Tira item |
+| `POST /lists/:id/clear-checked` | sim | Tira os comprados |
+| `POST /lists/:id/invite` | dono | `{ days: 1, 7, 30 ou null }` → `{ code, days }` (201). Apaga o convite anterior da lista |
+| `POST /lists/join` | sim | `{ code }` → `{ id, lists }` |
+| `DELETE /lists/:id/members/:uid` | sim | Dono tira a pessoa (e apaga o convite aberto); `me` = sair da lista |
 
-Com lista compartilhada, `/saved` e `/profile` usam a conta do dono. `/ratings?kind=product` devolve também `old_down` (reações com mais de 2 anos, fora de `down`) e `last_down` (ms). `PUT /ratings` de receita devolve `reviewed`.
+`/saved` (Já compramos) e `/profile` são sempre da própria pessoa. `/ratings?kind=product` devolve também `old_down` (reações com mais de 2 anos, fora de `down`) e `last_down` (ms). `PUT /ratings` de receita devolve `reviewed`.
 
 Erros: `400` validação, `401` sem login, `404` rota ou receita não encontrada, `405` método, `429` limite, `500` erro genérico. Corpo sempre `{ error: "mensagem em português" }`.
 

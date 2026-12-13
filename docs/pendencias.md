@@ -6,7 +6,7 @@ Situação em 12/12/2026. Esta página lista o que ainda falta fazer ou testar.
 
 Vereditos renomeados, origem e idade do dado, relato de reação em destaque, regras no banco com testes, receitas conferidas, modo mercado, lista compartilhada com "Pode comer?" e os cortes (favoritos dentro da lista, histórico no Perfil, outras alergias e Apple guardados). Protótipo: https://claude.ai/artifact/Q1jRwVWPbsdHUwBXPZvrRR
 
-- **Falta testar com contas reais**: convite e entrada na lista compartilhada entre dois celulares, publicar uma versão de regras pela página `#regras` e o voto que tira receita de "Em revisão". A API foi testada com um banco local (PGlite) e as telas com dados simulados.
+- **Falta testar com contas reais**: convite com prazo e entrada numa lista compartilhada entre dois celulares, publicar uma versão de regras pela página `#regras` e o voto que tira receita de "Em revisão". A API foi testada com um banco local (PGlite) e as telas com dados simulados.
 - **Idade do dado**: com o limite de 6 meses, muitos produtos da base aberta vão aparecer como "Confira o rótulo". Se ficar demais, o limite está em `LIM` no `index.html`.
 - **Rótulos de teste**: os 13 iniciais são exemplos típicos escritos à mão. Vale trocar por rótulos reais pelo botão "Guardar este rótulo como teste das regras", que aparece no resultado para quem cuida das regras.
 - **Fechar a folha do resultado no celular**: o cabeçalho ficava por cima do botão de fechar; agora ele some enquanto a folha está aberta.

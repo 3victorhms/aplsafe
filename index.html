@@ -260,6 +260,17 @@ mark.no{background:#f3b1a9}mark.wa{background:#f3d996}mark.ok{background:#bfe3c9
 .saved .x:hover{background:var(--s3);color:var(--ink)}
 .saved .chk{width:26px;height:26px;accent-color:var(--ac);margin:0 4px}
 .saved li.done .open b{text-decoration:line-through;color:var(--mu)}
+.lhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select.sel{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;min-height:48px;font:inherit;font-size:17px}
+.lhead select,.lhead input{flex:1 1 180px;min-width:0;font-family:var(--disp);font-weight:600;font-size:19px}
+.linkbtn{background:none;border:0;padding:8px 4px;color:var(--ac2);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;min-height:40px}
+.linkbtn.dz{color:var(--no)}
+.dlist{display:flex;align-items:center;gap:8px;color:var(--mu)}
+.dlist select{flex:1;min-width:0}
+#shcode::placeholder{text-transform:none}
+.members{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.members li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--s2);border-radius:var(--r-md);padding:6px 6px 6px 12px}
+.members li span{color:var(--mu);font-size:14px}
 .saved .empty{display:block;background:none;padding:4px 0;color:var(--mu);font-size:15px}
 .offline{position:fixed;left:50%;translate:-50% 0;top:10px;z-index:50;background:var(--s3);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;box-shadow:0 6px 20px var(--sh)}
 #odlg .dlg-body{padding-top:22px;display:grid;gap:14px}
@@ -738,12 +749,15 @@ input[type=file]::file-selector-button:hover{border-color:var(--line2)}
 
    <div class="stack" id="m-salvos" hidden>
     <div class="card">
-     <div class="row between"><div><h2>Lista de compras</h2><p class="small" id="swho"></p></div><button class="ghost" id="sclear" hidden>Tirar os comprados</button></div>
+     <div class="lhead" id="lhead"></div>
+     <p class="small mt-8" id="swho"></p>
      <ul class="saved" id="slist"></ul>
+     <div class="row between mt-12"><div class="row g8" id="lacts"></div><button class="ghost" id="sclear" hidden>Tirar os comprados</button></div>
     </div>
+    <div class="card" id="lshare"></div>
     <div class="card">
      <h2>Já compramos</h2>
-     <p class="small">Produtos que já passaram pela lista. O app avisa se algum mudar de receita.</p>
+     <p class="small">Produtos que já passaram pelas suas listas. O app avisa se algum mudar de receita.</p>
      <ul class="saved" id="sfav"></ul>
     </div>
     <p class="small" id="ssync"></p>
@@ -797,7 +811,6 @@ input[type=file]::file-selector-button:hover{border-color:var(--line2)}
   <p class="mu mb-12 measure">No automático, o app fica claro ou escuro junto com o seu aparelho.</p>
   <div class="seg" role="group" aria-label="Tema do app" id="themeseg"><button data-th="auto" aria-pressed="true">Automático</button><button data-th="light" aria-pressed="false">Claro</button><button data-th="dark" aria-pressed="false">Escuro</button></div>
  </div>
- <div class="card mt-24" id="sharecard"></div>
  <div class="card mt-24 hist-card">
   <div class="row between"><h2>Últimas consultas</h2><button class="ghost" id="clrh">Apagar histórico</button></div>
   <ul class="hist" id="hist"></ul>
@@ -1017,15 +1030,15 @@ function srcHTML(src){
 }
 
 /* avalia um produto da base: ingredientes + alérgenos/traços marcados pela comunidade */
-function evaluate(p){
+function evaluate(p,pr=S){
  const own=(p.ingredients_text_pt||p.ingredients_text||'').trim();
  const fromUser=!own&&!!p._user?.ingredients_text;
  const text=own||(fromUser?p._user.ingredients_text.trim():'');
- const hits=text?analyze(text):[];
+ const hits=text?analyze(text,R,pr):[];
  const extra=[];
  const al=p.allergens_tags||[], tr=p.traces_tags||[];
  if(al.includes('en:milk'))extra.push({t:'Base marca leite como alérgeno',d:'Quem cadastrou o produto indicou que ele contém leite.',lv:'no',w:''});
- if(tr.includes('en:milk'))extra.push({t:'Base indica traços de leite',d:'Quem cadastrou o produto indicou que ele pode conter leite.',lv:S.may?'no':'wa',w:''});
+ if(tr.includes('en:milk'))extra.push({t:'Base indica traços de leite',d:'Quem cadastrou o produto indicou que ele pode conter leite.',lv:pr.may?'no':'wa',w:''});
  let lv;
  if(!text) lv=extra.some(x=>x.lv=='no')?'no':'nd';
  else lv=worst([...hits,...extra]);
@@ -1153,7 +1166,7 @@ let results=[], current=null, searchQ='';
 function setMode(m){
  for(const b of $$('[data-m]'))b.setAttribute('aria-pressed',b.dataset.m==m);
  $('#m-nome').hidden=m!='nome';$('#m-codigo').hidden=m!='codigo';$('#m-rotulo').hidden=m!='rotulo';$('#m-salvos').hidden=m!='salvos';
- if(m=='salvos')renderSaved();
+ if(m=='salvos'){renderSaved();if(me)syncLists()}
  if(m=='rotulo'&&!mqPhone.matches)runLabel(false);
  if(m!='rotulo'&&current==='label')showEmpty();
 }
@@ -1366,23 +1379,24 @@ $('#ph').addEventListener('change',async()=>{
 // Guardados no aparelho; com conta, também no servidor (sincroniza entre aparelhos).
 let SV=store.get('saved',{}), SVDEL=store.get('saved-del',[]);
 const svStore=()=>{store.set('saved',SV);store.set('saved-del',SVDEL);renderSaved();renderAlerts()};
-const svInfo=(p,lv)=>({code:p.code,name:nameOf(p),brand:brandOf(p)||null,image:p.image_front_small_url||null,verdict:lv,fingerprint:fingerprint(p),may:mayOf(p),added_by:me?(me.name||me.email.split('@')[0]).split(' ')[0]:null});
+const myName=()=>me?(me.name||me.email.split('@')[0]).split(' ')[0]:null;
+const svInfo=(p,lv)=>({code:p.code,name:nameOf(p),brand:brandOf(p)||null,image:p.image_front_small_url||null,verdict:lv,fingerprint:fingerprint(p),may:mayOf(p),added_by:myName()});
 async function svPush(code){
  if(!me)return;
  const it=SV[code];
- try{await api('/saved/'+code,{method:'PUT',body:JSON.stringify(it||{favorite:false,in_list:false})});if(!it)SVDEL=SVDEL.filter(c=>c!=code),store.set('saved-del',SVDEL)}
+ try{await api('/saved/'+code,{method:'PUT',body:JSON.stringify(it?{...it,in_list:false}:{favorite:false,in_list:false})});if(!it)SVDEL=SVDEL.filter(c=>c!=code),store.set('saved-del',SVDEL)}
  catch(e){console.warn(e)}
 }
+// "Já compramos" (favoritos) é de cada pessoa; as listas de compras ficam em LISTS
 function svSet(code,patch,info){
- const it={...(SV[code]||{favorite:false,in_list:false,checked:false}),...(info||{}),...patch,updated_at:new Date().toISOString()};
- if(!it.in_list)it.checked=false;
- if(!it.favorite&&!it.in_list){delete SV[code];if(!SVDEL.includes(code))SVDEL.push(code)}
+ const it={...(SV[code]||{favorite:false}),...(info||{}),...patch,in_list:false,checked:false,updated_at:new Date().toISOString()};
+ if(!it.favorite){delete SV[code];if(!SVDEL.includes(code))SVDEL.push(code)}
  else{SV[code]=it;SVDEL=SVDEL.filter(c=>c!=code)}
  svStore();svPush(code);
 }
 async function syncSaved(){
  if(!me)return;
- if(!Object.keys(SV).length){$('#slist').innerHTML=SK.row(2);$('#sfav').innerHTML=SK.row(3)}
+ if(!Object.keys(SV).length)$('#sfav').innerHTML=SK.row(3);
  try{
   for(const c of [...SVDEL])if(!SV[c])await svPush(c);
   const j=await api('/saved');const srv={};for(const x of j.items||[])srv[x.code]=x;
@@ -1391,40 +1405,165 @@ async function syncSaved(){
   SV=srv;svStore();for(const c of push)await svPush(c);
  }catch(e){console.warn(e);renderSaved()}
 }
-function syncSavedVerdict(p,lv){const it=SV[p.code];if(it&&lv&&(it.verdict!=lv||it.name!=nameOf(p)))svSet(p.code,{verdict:lv,name:nameOf(p)})}
-function dsaveHTML(code){
- const it=SV[code]||{};
- return `<div class="dsave" id="dsave"><button class="ghost" data-sv="in_list" aria-pressed="${!!it.in_list}"><svg aria-hidden="true"><use href="#i-list"/></svg>${it.in_list?'Na lista de compras':'Pôr na lista'}</button></div>`;
+
+/* ================= listas de compras: várias, cada uma com convite e prazo =================
+   Sem login: listas só neste aparelho (id "local-…"). Com login: o servidor manda; as listas locais sobem no 1º sync.
+   O veredito guardado em cada item segue o rigor de quem criou a lista. */
+const newLocal=(name='Lista de compras')=>({id:'local-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,mine:true,members:[],items:[]});
+let LISTS=store.get('lists',null), CUR=store.get('list-cur',null), LFORM=null, INV=null, LDAYS=7;
+if(!Array.isArray(LISTS)||!LISTS.length){
+ // primeira vez com listas: o que estava na lista antiga vira a "Lista de compras"
+ const l=newLocal();
+ for(const x of Object.values(SV))if(x.in_list){l.items.push({code:x.code,name:x.name,brand:x.brand,image:x.image,verdict:x.verdict,checked:!!x.checked,added_by:x.added_by,updated_at:x.updated_at});x.favorite=true;x.in_list=false;x.checked=false}
+ LISTS=[l];store.set('lists',LISTS);store.set('saved',SV);
 }
+const isLocal=l=>String(l.id).startsWith('local');
+const curList=()=>LISTS.find(l=>String(l.id)===String(CUR))||LISTS.find(l=>l.mine)||LISTS[0];
+const rigorOf=l=>l&&!l.mine&&l.may!=null?{...S,may:!!l.may,lac:l.lac!==false}:S;
+const first=n=>String(n||'').split(' ')[0];
+const lsStore=()=>{CUR=curList()?.id??null;store.set('lists',LISTS);store.set('list-cur',CUR);renderSaved()};
+const until=x=>{const d=new Date(x);return d.toLocaleString('pt-BR',{day:'numeric',month:'short'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+function lsItem(l,code,patch,info){
+ const i=l.items.findIndex(x=>x.code==code);let it=null;
+ if(patch===null){if(i>=0)l.items.splice(i,1)}
+ else{
+  const keep=({name,brand,image,verdict})=>({name,brand,image,verdict});
+  it={...(i>=0?l.items[i]:{checked:false,added_by:myName()}),...(info?keep(info):{}),...patch,code,updated_at:new Date().toISOString()};
+  if(i>=0)l.items[i]=it;else l.items.unshift(it);
+ }
+ lsStore();
+ if(me&&!isLocal(l))api(`/lists/${l.id}/items/${code}`,patch===null?{method:'DELETE'}:{method:'PUT',body:JSON.stringify(it)}).catch(e=>{toast(e.message);syncLists()});
+}
+let lsBusy=null;
+function syncLists(){if(!me)return Promise.resolve();return lsBusy||(lsBusy=doSyncLists().finally(()=>{lsBusy=null}))}
+async function doSyncLists(){
+ if(!LISTS.some(l=>!isLocal(l))&&!$('#m-salvos').hidden)$('#slist').innerHTML=SK.row(2);
+ try{
+  let j=await api('/lists');
+  const local=LISTS.filter(isLocal),curLocal=local.find(l=>String(l.id)===String(CUR));
+  for(const l of local){
+   let t=j.lists.find(x=>x.mine&&x.name==l.name);
+   if(!t&&!l.items.length)continue;
+   if(!t){const r=await api('/lists',{method:'POST',body:JSON.stringify({name:l.name})});t={id:r.id,items:[]}}
+   for(const it of l.items)if(!t.items.some(x=>x.code==it.code))await api(`/lists/${t.id}/items/${it.code}`,{method:'PUT',body:JSON.stringify(it)}).catch(console.warn);
+  }
+  if(local.length)j=await api('/lists');
+  LISTS=j.lists.length?j.lists:[newLocal()];
+  if(curLocal)CUR=LISTS.find(x=>x.mine&&x.name==curLocal.name)?.id??null;
+  lsStore();
+ }catch(e){console.warn(e);renderSaved()}
+}
+function syncSavedVerdict(p,lv){
+ const it=SV[p.code];if(it&&lv&&(it.verdict!=lv||it.name!=nameOf(p)))svSet(p.code,{verdict:lv,name:nameOf(p)});
+ for(const l of LISTS){const x=l.items.find(x=>x.code==p.code);if(!x)continue;const v=evaluate(p,rigorOf(l)).lv;if(x.verdict!=v||x.name!=nameOf(p))lsItem(l,p.code,{verdict:v,name:nameOf(p)})}
+}
+const lname=l=>esc(l.name)+(l.mine?'':` (de ${esc(first(l.owner_name))})`);
+function dsaveHTML(code){
+ const L=curList(),on=L.items.some(x=>x.code==code);
+ const pick=LISTS.length>1?`<label class="dlist small">Em<select class="sel" id="dlsel" aria-label="Lista de compras">${LISTS.map(l=>`<option value="${esc(l.id)}" ${l===L?'selected':''}>${lname(l)}</option>`).join('')}</select></label>`:'';
+ return `<div class="dsave" id="dsave"><button class="ghost" data-sv="in_list" aria-pressed="${on}"><svg aria-hidden="true"><use href="#i-list"/></svg>${on?'Na lista':'Pôr na lista'}</button>${pick}</div>`;
+}
+$('#detail').addEventListener('change',e=>{if(e.target.id!='dlsel')return;CUR=e.target.value;lsStore();if(current&&current!=='label')$('#dsave').outerHTML=dsaveHTML(current.code)});
 $('#detail').addEventListener('click',e=>{
  const b=e.target.closest('[data-sv]');if(!b||!current||current==='label')return;
- const p=current,lv=evaluate(p).lv,on=!SV[p.code]?.in_list,was=SV[p.code]?{...SV[p.code]}:null;
- // pôr na lista também acompanha o produto (avisa se a receita mudar)
- svSet(p.code,on?{in_list:true,favorite:true}:{in_list:false},svInfo(p,lv));
- $('#dsave').outerHTML=dsaveHTML(p.code);
- toast(on?'Posto na lista de compras.':'Tirado da lista de compras.',{kind:on?'ok':'',action:'Desfazer',onAction:()=>{svSet(p.code,{in_list:!!was?.in_list,favorite:!!was?.favorite},svInfo(p,lv));if(current===p&&$('#dsave'))$('#dsave').outerHTML=dsaveHTML(p.code)}});
+ const p=current,L=curList(),on=!L.items.some(x=>x.code==p.code),fav=SV[p.code]?{...SV[p.code]}:null;
+ const redo=()=>{if(current===p&&$('#dsave'))$('#dsave').outerHTML=dsaveHTML(p.code)};
+ if(on){
+  lsItem(L,p.code,{checked:false},{name:nameOf(p),brand:brandOf(p)||null,image:p.image_front_small_url||null,verdict:evaluate(p,rigorOf(L)).lv});
+  // quem põe na lista também acompanha o produto (avisa se a receita mudar)
+  if(!fav)svSet(p.code,{favorite:true},svInfo(p,evaluate(p).lv));
+ }else lsItem(L,p.code,null);
+ redo();
+ toast(on?`Posto em “${L.name}”.`:`Tirado de “${L.name}”.`,{kind:on?'ok':'',action:'Desfazer',onAction:()=>{
+  if(on){lsItem(L,p.code,null);if(!fav)svSet(p.code,{favorite:false})}
+  else lsItem(L,p.code,{checked:false},{name:nameOf(p),brand:brandOf(p)||null,image:p.image_front_small_url||null,verdict:evaluate(p,rigorOf(L)).lv});
+  redo()}});
 });
 function renderSaved(){
- const all=Object.values(SV).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));
- const list=all.filter(x=>x.in_list).sort((a,b)=>a.checked-b.checked),fav=all.filter(x=>x.favorite&&!x.in_list);
- const shared=SHARE?.role;
- const row=(x,k)=>`<li class="${k=='in_list'&&x.checked?'done':''}">${k=='in_list'?`<input type="checkbox" class="chk" data-chk="${esc(x.code)}" ${x.checked?'checked':''} aria-label="Já comprei ${esc(x.name)}">`:thumb({image_front_small_url:x.image})}<button class="open" data-open="${esc(x.code)}"><b>${esc(x.name)}</b>${RX[x.code]?'<span class="m c-no">Houve reação relatada</span>':''}${x.alert?`<span class="m c-wa">${esc(x.alert)}</span>`:''}<span class="m">${x.brand?esc(x.brand)+' ':''}<span class="pill ${x.verdict} fs13"><i class="dot ${x.verdict}"></i>${W[x.verdict]}</span>${shared&&x.added_by?` <span class="who">por ${esc(x.added_by)}</span>`:''}</span></button>${k=='favorite'?`<button class="ghost relist" data-relist="${esc(x.code)}">Pôr na lista</button>`:''}<button class="x" data-rm="${esc(x.code)}" data-k="${k}" aria-label="Tirar ${esc(x.name)} ${k=='favorite'?'de já compramos':'da lista'}">×</button></li>`;
- $('#slist').innerHTML=list.length?list.map(x=>row(x,'in_list')).join(''):'<li class="empty-line"><svg aria-hidden="true"><use href="#i-list"/></svg>A lista está vazia. Abra um produto e toque em “Pôr na lista”.</li>';
+ const L=curList();if(!L)return;
+ const items=[...L.items].sort((a,b)=>a.checked-b.checked||String(b.updated_at).localeCompare(String(a.updated_at)));
+ const inL=new Set(items.map(x=>x.code));
+ const fav=Object.values(SV).filter(x=>(x.favorite||x.in_list)&&!inL.has(x.code)).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));
+ const shared=!L.mine||L.members?.length;
+ const row=(x,k)=>`<li class="${k=='in_list'&&x.checked?'done':''}">${k=='in_list'?`<input type="checkbox" class="chk" data-chk="${esc(x.code)}" ${x.checked?'checked':''} aria-label="Já comprei ${esc(x.name)}">`:thumb({image_front_small_url:x.image})}<button class="open" data-open="${esc(x.code)}"><b>${esc(x.name)}</b>${RX[x.code]?'<span class="m c-no">Houve reação relatada</span>':''}${SV[x.code]?.alert?`<span class="m c-wa">${esc(SV[x.code].alert)}</span>`:''}<span class="m">${x.brand?esc(x.brand)+' ':''}<span class="pill ${x.verdict} fs13"><i class="dot ${x.verdict}"></i>${W[x.verdict]}</span>${shared&&x.added_by?` <span class="who">por ${esc(x.added_by)}</span>`:''}</span></button>${k=='favorite'?`<button class="ghost relist" data-relist="${esc(x.code)}">Pôr na lista</button>`:''}<button class="x" data-rm="${esc(x.code)}" data-k="${k}" aria-label="Tirar ${esc(x.name)} ${k=='favorite'?'de já compramos':'da lista'}">×</button></li>`;
+ // cabeçalho: escolher a lista, ou o campo de nome ao criar/renomear
+ $('#lhead').innerHTML=LFORM?`<form class="lhead grow" id="lform"><input class="txt" id="lname" maxlength="60" autocomplete="off" placeholder="Ex.: Mercado do mês" aria-label="Nome da lista" value="${LFORM=='rename'?esc(L.name):''}"><button class="btn">${LFORM=='rename'?'Salvar':'Criar lista'}</button><button type="button" class="ghost" id="lcancel">Cancelar</button></form>`
+  :`<select class="sel" id="lsel" aria-label="Lista de compras">${LISTS.map(l=>`<option value="${esc(l.id)}" ${l===L?'selected':''}>${lname(l)}</option>`).join('')}</select><button class="ghost" id="lnew">Nova lista</button>`;
+ $('#lacts').innerHTML=LFORM?'':(L.mine?`<button class="linkbtn" id="lren">Renomear</button><button class="linkbtn dz" id="ldel">Apagar lista</button>`:`<button class="linkbtn dz" id="lleave">Sair desta lista</button>`);
+ $('#slist').innerHTML=items.length?items.map(x=>row(x,'in_list')).join(''):'<li class="empty-line"><svg aria-hidden="true"><use href="#i-list"/></svg>A lista está vazia. Abra um produto e toque em “Pôr na lista”.</li>';
  $('#sfav').innerHTML=fav.length?fav.map(x=>row(x,'favorite')).join(''):'<li class="empty-line"><svg aria-hidden="true"><use href="#i-check"/></svg>Os produtos comprados aparecem aqui para pôr na lista de novo.</li>';
- $('#sclear').hidden=!list.some(x=>x.checked);
- $('#swho').textContent=shared?`Compartilhada com ${SHARE.with.join(', ')}. Quem tem APLV e quem compra veem a mesma lista.`:'';
- $('#ssync').innerHTML=me?(shared?'Sincronizada com quem compartilha a lista.':'Sincronizada com a sua conta. <a href="#perfil" data-sharego>Compartilhe com quem compra junto</a>.'):'Guardada só neste aparelho. <a href="#entrar">Entre na sua conta</a> para ver em outros aparelhos e compartilhar.';
- const n=list.filter(x=>!x.checked).length,sb=$('[data-m="salvos"]');
+ $('#sclear').hidden=!items.some(x=>x.checked);
+ const names=(L.members||[]).map(m=>first(m.name));
+ $('#swho').textContent=!L.mine?`Lista de ${first(L.owner_name)}. Os vereditos seguem o perfil ${L.for_name?'de '+L.for_name:'dessa pessoa'}. ${L.my_expires?'Seu acesso vai até '+until(L.my_expires)+'.':'Seu acesso não tem prazo.'}`
+  :names.length?`Compartilhada com ${names.join(', ')}.`:'';
+ renderListShare(L);
+ const n=items.filter(x=>!x.checked).length,sb=$('[data-m="salvos"]');
  sb.lastChild.textContent=n?`Lista (${n})`:'Lista';
+ if($('#qlist'))$('#qlist').textContent=LISTS.length>1?L.name:'Minha lista';
  if($('#qlists'))$('#qlists').textContent=n?`${n} ${n>1?'itens':'item'} para comprar`:'Lista de compras';
 }
-$('#m-salvos').addEventListener('click',e=>{
- const o=e.target.closest('[data-open]');if(o){openCode(o.dataset.open);return}
- const rl=e.target.closest('[data-relist]');if(rl){svSet(rl.dataset.relist,{in_list:true,checked:false});return}
- const r=e.target.closest('[data-rm]');if(r){svSet(r.dataset.rm,r.dataset.k=='favorite'?{favorite:false}:{in_list:false});if(current?.code==r.dataset.rm&&$('#dsave'))$('#dsave').outerHTML=dsaveHTML(r.dataset.rm);return}
+const DAYS=[[1,'1 dia'],[7,'1 semana'],[30,'1 mês'],[0,'Sem prazo']];
+function renderListShare(L){
+ const el=$('#lshare');
+ const head=`<h2>Compartilhar “${esc(L.name)}”</h2>`;
+ const join=`<form class="row nowrap mt-16" id="shjoin"><input class="txt" id="shcode" maxlength="8" autocomplete="off" placeholder="Recebeu um código? Digite aqui" aria-label="Código do convite" style="text-transform:uppercase"><button class="ghost">Entrar na lista</button></form><p class="small" id="shmsg" role="status"></p>`;
+ if(!me){el.innerHTML=`<h2>Compartilhar a lista</h2><p class="mu mt-8 measure">Quem compra junto vê e edita só a lista que você escolher, pelo tempo que você decidir.</p><div class="row mt-16"><button class="btn" data-go="entrar">Fazer login para compartilhar</button></div>`;return}
+ if(!L.mine){el.innerHTML=`<h2>Entrar em outra lista</h2><p class="mu mt-8 measure">Só ${esc(first(L.owner_name))} pode convidar mais gente para “${esc(L.name)}”.</p>`+join;return}
+ const mem=(L.members||[]).map(m=>`<li><div><b>${esc(m.name)}</b><br><span>${m.expires_at?'Acesso até '+until(m.expires_at):'Acesso sem prazo'}</span></div><button class="ghost" data-kick="${esc(m.id)}" data-nm="${esc(first(m.name))}">Tirar</button></li>`).join('');
+ const inv=INV&&String(INV.list)===String(L.id)?INV:null;
+ el.innerHTML=head+`<p class="mu mt-8 measure">A pessoa vê e edita só esta lista. Os vereditos seguem o seu perfil.</p>
+ ${mem?`<ul class="members">${mem}</ul>`:''}
+ ${inv?`<div class="row mt-16 g16"><div><p class="small m0">Código do convite, vale 7 dias. Acesso: ${inv.days?DAYS.find(d=>d[0]==inv.days)[1]:'sem prazo'}</p><p class="share-code m0">${esc(inv.code)}</p></div><button class="btn" id="shsend">Mandar convite</button></div><button class="linkbtn" id="shagain">Criar outro convite</button>`
+  :`<p class="lb mt-16" id="lpz">Por quanto tempo?</p><div class="seg" role="group" aria-labelledby="lpz">${DAYS.map(([d,t])=>`<button data-days="${d}" aria-pressed="${LDAYS==d}">${t}</button>`).join('')}</div><div class="row mt-16"><button class="btn" id="shnew">Criar convite</button></div>`}
+ `+join;
+}
+async function lsReload(id){await syncLists();if(id!=null){CUR=id;lsStore()}}
+async function joinList(code){
+ const m=()=>$('#shmsg');
+ try{const j=await api('/lists/join',{method:'POST',body:JSON.stringify({code})});LISTS=j.lists;CUR=j.id;lsStore();const L=curList();toast(`Você entrou na lista “${L.name}” de ${first(L.owner_name)}.`,{kind:'ok'})}
+ catch(e){if(m())m().textContent=e.message;else toast(e.message)}
+}
+$('#m-salvos').addEventListener('click',async e=>{
+ const t=e.target;
+ const o=t.closest('[data-open]');if(o){openCode(o.dataset.open);return}
+ const L=curList();
+ const rl=t.closest('[data-relist]');if(rl){const x=SV[rl.dataset.relist];if(x)lsItem(L,x.code,{checked:false},x);return}
+ const r=t.closest('[data-rm]');if(r){if(r.dataset.k=='favorite')svSet(r.dataset.rm,{favorite:false});else lsItem(L,r.dataset.rm,null);if(current?.code==r.dataset.rm&&$('#dsave'))$('#dsave').outerHTML=dsaveHTML(r.dataset.rm);return}
+ if(t.id=='lnew'||t.id=='lren'){LFORM=t.id=='lnew'?'new':'rename';renderSaved();$('#lname').focus();return}
+ if(t.id=='lcancel'){LFORM=null;renderSaved();return}
+ if(t.id=='ldel'||t.id=='lleave'){
+  if(t.dataset.sure!='1'){t.dataset.sure='1';t.textContent='Toque de novo para confirmar';return}
+  if(me&&!isLocal(L)){busy(t,true,'Um momento…');try{await api(t.id=='ldel'?`/lists/${L.id}`:`/lists/${L.id}/members/me`,{method:'DELETE'})}catch(err){toast(err.message);busy(t,false);return}}
+  LISTS=LISTS.filter(l=>l!==L);if(!LISTS.length)LISTS=[newLocal()];CUR=null;lsStore();toast(t.id=='ldel'?`A lista “${L.name}” foi apagada.`:`Você saiu da lista “${L.name}”.`);if(me)syncLists();return}
+ const d=t.closest('[data-days]');if(d){LDAYS=+d.dataset.days;renderListShare(L);return}
+ if(t.id=='shagain'){INV=null;renderListShare(L);return}
+ if(t.id=='shnew'){busy(t,true,'Criando…');try{const j=await api(`/lists/${L.id}/invite`,{method:'POST',body:JSON.stringify({days:LDAYS||null})});INV={list:L.id,code:j.code,days:j.days};renderListShare(L)}catch(err){busy(t,false,'Criar convite');$('#shmsg').textContent=err.message}return}
+ if(t.id=='shsend'&&INV){const pz=INV.days?` O acesso dura ${DAYS.find(x=>x[0]==INV.days)[1]} depois que você entrar.`:'';const text=`Vamos usar a lista “${L.name}” no APLsafe? Abra ${location.origin}/?convite=${INV.code} e entre na sua conta. Ou digite o código ${INV.code} na aba Lista.${pz}`;try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$('#shmsg').textContent='Convite copiado. Cole no WhatsApp.'}}catch(err){if(err.name!='AbortError')$('#shmsg').textContent='Mande este código: '+INV.code}return}
+ const k=t.closest('[data-kick]');if(k){if(k.dataset.sure!='1'){k.dataset.sure='1';k.textContent='Confirmar';return}busy(k,true,'Tirando…');try{await api(`/lists/${L.id}/members/${k.dataset.kick}`,{method:'DELETE'});INV=null;await syncLists();toast(`${k.dataset.nm} não tem mais acesso a “${L.name}”.`)}catch(err){toast(err.message);busy(k,false,'Tirar')}return}
 });
-$('#m-salvos').addEventListener('change',e=>{const c=e.target.closest('[data-chk]');if(c)svSet(c.dataset.chk,{checked:c.checked})});
-$('#sclear').addEventListener('click',()=>{for(const x of Object.values(SV))if(x.in_list&&x.checked)svSet(x.code,{in_list:false})});
+$('#m-salvos').addEventListener('change',e=>{
+ const c=e.target.closest('[data-chk]');if(c){lsItem(curList(),c.dataset.chk,{checked:c.checked});return}
+ if(e.target.id=='lsel'){CUR=e.target.value;INV=null;lsStore()}
+});
+$('#m-salvos').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(e.target.id=='shjoin'){const c=$('#shcode').value.trim();if(c.length<4){$('#shmsg').textContent='Digite o código de 6 letras.';return}joinList(c);return}
+ if(e.target.id!='lform')return;
+ const name=$('#lname').value.trim().slice(0,60),L=curList();if(!name){$('#lname').focus();return}
+ const btn=e.target.querySelector('.btn');
+ if(LFORM=='rename'){
+  if(me&&!isLocal(L)){busy(btn,true,'Salvando…');try{await api(`/lists/${L.id}`,{method:'PUT',body:JSON.stringify({name})})}catch(err){toast(err.message);busy(btn,false);return}}
+  L.name=name;LFORM=null;lsStore();return}
+ if(me){busy(btn,true,'Criando…');try{const j=await api('/lists',{method:'POST',body:JSON.stringify({name})});LISTS=j.lists;CUR=j.id}catch(err){toast(err.message);busy(btn,false);return}}
+ else{const l=newLocal(name);LISTS.push(l);CUR=l.id}
+ LFORM=null;INV=null;lsStore();toast(`Lista “${name}” criada.`,{kind:'ok'});
+});
+$('#sclear').addEventListener('click',()=>{
+ const L=curList(),done=L.items.filter(x=>x.checked);
+ L.items=L.items.filter(x=>!x.checked);lsStore();
+ if(me&&!isLocal(L))api(`/lists/${L.id}/clear-checked`,{method:'POST'}).catch(e=>{toast(e.message);syncLists()});
+ toast(`${done.length} ${done.length>1?'produtos tirados':'produto tirado'} da lista.`);
+});
 
 /* ================= ler o rótulo pela foto (OCR no aparelho) ================= */
 let ocrCtx=null,ocrWorker=null,ocrProg=()=>{};
@@ -1578,7 +1717,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ocr]');if(
 
 /* ================= sem internet e instalação ================= */
 function netUI(){let b=$('#offl');if(navigator.onLine){b?.remove();return}if(!b){b=document.createElement('div');b.id='offl';b.className='offline';b.setAttribute('role','status');document.body.append(b)}b.textContent=`Sem internet. Usando ${cache.size} ${cache.size==1?'produto salvo':'produtos salvos'} no aparelho, a lista e as receitas.`}
-addEventListener('online',()=>{netUI();if(me)syncSaved()});addEventListener('offline',netUI);
+addEventListener('online',()=>{netUI();if(me){syncLists();syncSaved()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&me)syncLists()});addEventListener('offline',netUI);
 let installEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;renderInstall()});
 addEventListener('appinstalled',()=>{installEv=null;renderInstall()});
@@ -1863,36 +2003,13 @@ const authMsg=e=>{const m=String(e?.message||e?.code||e||'');
  if(/invalid email|invalid_email/i.test(m))return 'Esse e-mail não parece válido.';
  return 'Não foi possível entrar agora. Tente de novo em instantes.'};
 const APPLE_READY=false;
-let isAdmin=false,SHARE=null;
+let isAdmin=false;
 async function loadMe(){
- if(!me){isAdmin=false;SHARE=null;renderShare2();$('#rulescard').hidden=true;return}
- try{const j=await api('/me');isAdmin=!!j.admin;SHARE=j.share||null}catch(e){console.warn(e)}
- $('#rulescard').hidden=!isAdmin;renderShare2();renderSaved();
- const inv=sessionStorage.getItem('aplsafe-convite');if(inv&&!SHARE?.role){sessionStorage.removeItem('aplsafe-convite');joinShare(inv)}
+ if(!me){isAdmin=false;$('#rulescard').hidden=true;return}
+ try{const j=await api('/me');isAdmin=!!j.admin}catch(e){console.warn(e)}
+ $('#rulescard').hidden=!isAdmin;
+ const inv=sessionStorage.getItem('aplsafe-convite');if(inv){sessionStorage.removeItem('aplsafe-convite');await syncLists();joinList(inv)}
 }
-/* lista compartilhada: quem entra no convite passa a ver a mesma lista e o mesmo perfil */
-let INV=null;
-function renderShare2(){
- const el=$('#sharecard');if(!el)return;
- const head='<h2>Lista compartilhada</h2><p class="mu mt-8 measure">Para quem compra para outra pessoa. A lista de compras e o perfil de quem tem APLV ficam iguais nos dois celulares.</p>';
- if(!me){el.innerHTML=head+'<div class="row mt-16"><button class="btn" data-go="entrar">Entrar para compartilhar</button></div>';return}
- if(SHARE?.role){el.innerHTML=head+`<p class="mt-16"><b>Compartilhada com ${esc(SHARE.with.join(', '))}.</b> ${SHARE.role=='member'?'Você está usando a lista e o perfil dessa pessoa.':'Essa pessoa vê e edita a sua lista e o seu perfil.'}</p><div class="row mt-16"><button class="ghost" id="shleave">${SHARE.role=='member'?'Sair da lista compartilhada':'Parar de compartilhar'}</button></div><p class="small" id="shmsg" role="status"></p>`;return}
- el.innerHTML=head+`<div class="row mt-16 g16">${INV?`<div><p class="small m0">Código do convite, vale 7 dias</p><p class="share-code m0">${esc(INV)}</p></div><button class="btn" id="shsend">Mandar convite</button>`:'<button class="btn" id="shnew">Convidar uma pessoa</button>'}</div>
- <form class="row nowrap mt-16" id="shjoin"><input class="txt" id="shcode" maxlength="8" autocomplete="off" placeholder="Recebeu um código? Digite aqui" aria-label="Código do convite" style="text-transform:uppercase"><button class="ghost">Entrar na lista</button></form><p class="small" id="shmsg" role="status"></p>`;
-}
-async function joinShare(code){
- const m=()=>$('#shmsg');
- try{const j=await api('/share/join',{method:'POST',body:JSON.stringify({code})});SHARE=j.share;store.set('perfil-at',0);renderShare2();await syncSaved();await syncProfile();toast(`Agora você usa a lista de ${SHARE.with.join(', ')}.`,{kind:'ok'})}
- catch(e){if(m())m().textContent=e.message;else toast(e.message)}
-}
-document.addEventListener('click',async e=>{
- const t=e.target;
- if(t.closest('[data-sharego]')){setTimeout(()=>$('#sharecard').scrollIntoView({block:'center'}),350);return}
- if(t.id=='shnew'){busy(t,true,'Criando…');try{const j=await api('/share/invite',{method:'POST'});INV=j.code;renderShare2()}catch(err){busy(t,false,'Convidar uma pessoa');$('#shmsg').textContent=err.message}return}
- if(t.id=='shsend'){const text=`Vamos usar a mesma lista de compras no APLsafe? Abra ${location.origin}/?convite=${INV} e entre na sua conta. Ou digite o código ${INV} no Perfil.`;try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$('#shmsg').textContent='Convite copiado. Cole no WhatsApp.'}}catch(err){if(err.name!='AbortError')$('#shmsg').textContent='Mande este código: '+INV}return}
- if(t.id=='shleave'){if(t.dataset.sure!='1'){t.dataset.sure='1';t.textContent='Toque de novo para confirmar';return}busy(t,true,'Saindo…');try{const j=await api('/share',{method:'DELETE'});SHARE=j.share;INV=null;renderShare2();store.set('perfil-at',0);await syncSaved();await syncProfile();toast('A lista deixou de ser compartilhada.')}catch(err){$('#shmsg').textContent=err.message;busy(t,false)}return}
-});
-document.addEventListener('submit',e=>{if(e.target.id!='shjoin')return;e.preventDefault();const c=$('#shcode').value.trim();if(c.length<4){$('#shmsg').textContent='Digite o código de 6 letras.';return}joinShare(c)});
 {const q=new URLSearchParams(location.search).get('convite');if(q){sessionStorage.setItem('aplsafe-convite',q.toUpperCase());history.replaceState(null,'',location.pathname+location.hash)}}
 
 /* regras do verificador vindas do banco */
@@ -1933,12 +2050,12 @@ $('#aback').addEventListener('click',()=>{const b=sessionStorage.getItem('aplsaf
 $('#acct').addEventListener('click',async e=>{
  if(e.target.id!='aout')return;
  try{await (await getAuth()).signOut()}catch(_){}
- me=null;TOK=null;loadMe();store.set('auth',false);store.set('me',null);store.set('rec-cache',null);REC=BUILTIN.map(r=>({...r,builtin:true}));renderAccount();loadRecipes();renderSaved();
+ me=null;TOK=null;LISTS=[newLocal()];CUR=null;INV=null;store.set('lists',LISTS);loadMe();store.set('auth',false);store.set('me',null);store.set('rec-cache',null);REC=BUILTIN.map(r=>({...r,builtin:true}));renderAccount();loadRecipes();renderSaved();
  toast('Você saiu da conta.');
 });
 function afterLogin(){
  loadMe();
- store.set('auth',true);store.set('me',{email:me.email,name:me.name});renderAccount();loadRecipes();syncSaved();renderSaved();syncProfile();
+ store.set('auth',true);store.set('me',{email:me.email,name:me.name});renderAccount();loadRecipes();syncLists().then(syncSaved);renderSaved();syncProfile();
  const b=sessionStorage.getItem('aplsafe-back');sessionStorage.removeItem('aplsafe-back');
  $('#a-p').value='';go(b&&b!='entrar'?b:'perfil');
  toast('Você entrou como '+(me.name||me.email)+'.',{kind:'ok'});
@@ -1977,7 +2094,7 @@ async function initSession(){
  }
  if(oauth||oerr)history.replaceState(null,'',location.pathname+location.hash);
  store.set('me',me?{email:me.email,name:me.name}:null);
- renderAccount();loadRecipes();renderSaved();syncSaved();loadMe();
+ renderAccount();loadRecipes();renderSaved();syncLists().then(syncSaved);loadMe();
  if(me&&oauth){afterLogin();return}
  if(oerr||(oauth&&!me)){go('entrar');$('#aerr').textContent='Não foi possível entrar com essa conta agora. Tente de novo ou use seu e-mail.'}
  if(me)syncProfile();

@@ -39,7 +39,7 @@ Favoritos e lista viraram uma coisa só em dez/2026: a aba **Lista** tem "Lista 
 | F14 | Marcar como comprado e "Tirar os comprados" | opcional | Itens marcados vão para o fim da lista. |
 | F15 | Sincronizar entre aparelhos | sim | Sem conta, tudo fica no aparelho. Ao entrar, o que estava no aparelho é enviado e mesclado com a conta. |
 | F16 | Veredito salvo atualizado | opcional | Ao reabrir um produto salvo, o veredito e o nome guardados são atualizados se mudaram. |
-| F16b | Lista compartilhada | sim | No Perfil, "Convidar uma pessoa" cria um código de 6 letras (vale 7 dias) e um convite com link. Quem entra passa a ver e editar a mesma lista e a usar o mesmo perfil de quem tem APLV (nome e rigor). Cada item mostra quem pôs. Dá para sair a qualquer momento. |
+| F16b | Várias listas, cada uma compartilhável | compartilhar: sim | Na aba Lista dá para criar, renomear e apagar listas e escolher qual usar. "Pôr na lista" usa a última lista escolhida, com um seletor ao lado para trocar. Cada lista tem o próprio convite (código de 6 letras, vale 7 dias) com prazo de acesso: 1 dia, 1 semana, 1 mês ou sem prazo. O dono vê quem entrou e pode tirar a pessoa; quem entrou pode sair. Cada item mostra quem pôs. |
 | F16a | Alerta de mudança nos produtos da lista | opcional | Guarda uma impressão digital dos ingredientes e alérgenos de cada favorito e reconfere até 4 por dia. Se a receita do produto piorou, mostra um alerta no item. |
 
 ## Receitas
