@@ -2004,10 +2004,13 @@ const authMsg=e=>{const m=String(e?.message||e?.code||e||'');
  return 'Não foi possível entrar agora. Tente de novo em instantes.'};
 const APPLE_READY=false;
 let isAdmin=false;
-async function loadMe(){
- if(!me){isAdmin=false;$('#rulescard').hidden=true;return}
+let meReady=null,sessionDone;const SESSION=new Promise(r=>sessionDone=r);
+function loadMe(){return meReady=loadMe2()}
+async function loadMe2(){
+ if(!me){isAdmin=false;$('#rulescard').hidden=true;if(location.hash=='#regras')location.replace('#inicio');return}
  try{const j=await api('/me');isAdmin=!!j.admin}catch(e){console.warn(e)}
  $('#rulescard').hidden=!isAdmin;
+ if(!isAdmin&&location.hash=='#regras')location.replace('#inicio');
  const inv=sessionStorage.getItem('aplsafe-convite');if(inv){sessionStorage.removeItem('aplsafe-convite');await syncLists();joinList(inv)}
 }
 {const q=new URLSearchParams(location.search).get('convite');if(q){sessionStorage.setItem('aplsafe-convite',q.toUpperCase());history.replaceState(null,'',location.pathname+location.hash)}}
@@ -2094,7 +2097,7 @@ async function initSession(){
  }
  if(oauth||oerr)history.replaceState(null,'',location.pathname+location.hash);
  store.set('me',me?{email:me.email,name:me.name}:null);
- renderAccount();loadRecipes();renderSaved();syncLists().then(syncSaved);loadMe();
+ renderAccount();loadRecipes();renderSaved();syncLists().then(syncSaved);loadMe().finally(sessionDone);
  if(me&&oauth){afterLogin();return}
  if(oerr||(oauth&&!me)){go('entrar');$('#aerr').textContent='Não foi possível entrar com essa conta agora. Tente de novo ou use seu e-mail.'}
  if(me)syncProfile();
@@ -2267,7 +2270,9 @@ function runTests(rules){
  return RT.map(t=>{const got=t.text.trim()?worst(analyze(t.text,cr,PADRAO)):'nd',before=worst(analyze(t.text,cur,PADRAO));return{...t,got,before}});
 }
 async function openRules(){
- if(!isAdmin){$('#rhsub').textContent='Só quem cuida das regras pode abrir esta tela.';$('#radmin').innerHTML='';return}
+ // quem não cuida das regras nem vê esta tela: volta para o Início
+ if(!isAdmin){$('#rhsub').textContent='Carregando…';$('#radmin').innerHTML='';await SESSION;if(meReady)await meReady}
+ if(!isAdmin){location.replace('#inicio');return}
  $('#rhsub').textContent='Carregando…';
  try{const[a,b]=await Promise.all([api('/rules/tests'),api('/rules/history')]);RT=a.tests||[];RH=b.versions||[]}catch(e){$('#rhsub').textContent=e.message;return}
  if(!RD)RD=plainRules(R);
