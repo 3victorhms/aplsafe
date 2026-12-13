@@ -2237,7 +2237,30 @@ $('#clrh').addEventListener('click',()=>{
 const LVN={no:'Tem leite',wa:'Confira o rótulo',ok:'Não é leite'};
 let RD=null,RT=[],RH=[],RNOTE='';
 const plainRules=list=>list.map(r=>({re:r.re instanceof RegExp?r.re.source:r.re,lv:r.lv,...(r.k?{k:r.k}:{}),t:r.t,d:r.d||''}));
-const termsOf=src=>src.replace(/\\b|\\s\*|[?*()]|\[\^[^\]]*\]/g,'').split('|').map(x=>x.trim()).filter(Boolean).slice(0,6).join(', ');
+// mostra as frases que uma regra encontra, legíveis e com acento (as regras rodam em texto sem acento)
+const ACENTO={nao:'não',contem:'contém',lacteo:'lácteo',lacteos:'lácteos',lactea:'láctea',tracos:'traços',traco:'traço',alergicos:'alérgicos',alergico:'alérgico',amendoas:'amêndoas',amendoa:'amêndoa',calcio:'cálcio',sodio:'sódio',potassio:'potássio',magnesio:'magnésio',po:'pó',proteinas:'proteínas',proteina:'proteína',solidos:'sólidos',solido:'sólido',caseinas:'caseínas',caseina:'caseína',paracaseina:'paracaseína',requeijao:'requeijão',parmesao:'parmesão',mucarela:'muçarela',identico:'idêntico',karite:'karité',lactoalbumina:'lactoalbumina'};
+function termsOf(src){
+ const s=String(src).replace(/\\b/g,'').replace(/\\s\*:\?\\s\*/g,' ').replace(/\[\^[^\]]*\]\*\??/g,'…').replace(/\\s[*+]/g,' ');
+ let i=0;const CAP=12;
+ const prod=(a,b)=>{const o=[];for(const x of a)for(const y of b){o.push(x+y);if(o.length>=CAP)return o}return o};
+ function alt(){const out=[];for(;;){out.push(...seq());if(s[i]=='|'){i++;continue}break}return out}
+ function seq(){
+  let acc=[''];
+  while(i<s.length&&s[i]!='|'&&s[i]!=')'){
+   let atom,isChar=false;
+   if(s[i]=='('){i++;atom=alt();i++}
+   else if(s[i]=='['){const j=s.indexOf(']',i);const cs=[...s.slice(i+1,j)];atom=[cs.find(c=>c>'~')||cs[0]||''];i=j+1;isChar=true}
+   else if(s[i]=='\\'){atom=[s[i+1]];i+=2;isChar=true}
+   else{atom=[s[i]];i++;isChar=true}
+   if(s[i]=='?'||s[i]=='*'){i++;if(s[i]=='?')i++;atom=isChar?(/[\p{L}-]/u.test(atom[0])?atom:['']):['',...atom]}
+   acc=prod(acc,atom);
+  }
+  return acc;
+ }
+ const out=[];
+ for(let t of alt()){t=t.replace(/\s+/g,' ').replace(/\s*…\s*/g,' … ').trim().replace(/\p{L}+/gu,w=>ACENTO[w]||w);if(t&&t!='…'&&!out.includes(t))out.push(t)}
+ return out.slice(0,8).join(', ')+(out.length>8?'…':'');
+}
 const PADRAO={may:false,lac:true};
 function runTests(rules){
  const cr=compileRules(rules),cur=compileRules(plainRules(R));
