@@ -33,5 +33,5 @@ Os PRs #2, #3 e #4 foram juntados à `main`, que agora bate com o site no ar. Os
 
 ## Melhorias encontradas ao documentar
 
-- As 9 receitas públicas continuam "Em revisão" até receberem 2 votos "Fiz e deu certo" (RN24a).
+- As 9 receitas públicas foram revisadas pela equipe em 14/12/2026 (sem leite e derivados) e saíram de "Em revisão" (`curated = true`, RN24a).
 - A rota `POST /saved/clear-checked` existe na API, mas o app não usa: "Tirar os comprados" manda um `PUT` por item.

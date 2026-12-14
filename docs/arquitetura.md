@@ -179,6 +179,7 @@ erDiagram
     jsonb steps "array"
     text tip
     boolean reviewed "privada sempre false"
+    boolean curated "revisada pela equipe"
     timestamptz created_at
     timestamptz updated_at
   }
