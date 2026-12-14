@@ -112,7 +112,7 @@ A tabela abaixo é a versão 1 das regras. A versão em uso fica no banco e pode
 
 **RN23.** Receita pública: sem dono (`owner_id` vazio). Receita privada: tem dono e só ele vê, edita ou apaga.
 **RN24.** Receita privada nunca é marcada como revisada (regra no banco). Receita pública sem revisão aparece com "Em revisão".
-**RN24a. Sair de "Em revisão".** Uma receita pública fica conferida (`reviewed = true`) quando 2 pessoas marcam "Fiz e deu certo" e nenhuma marca "Não deu certo". A API recalcula isso a cada voto, então um "Não deu certo" volta a receita para revisão. Na tela, a receita mostra também se algum ingrediente tem leite pelo verificador e marca os industrializados com "Conferir marca".
+**RN24a. Sair de "Em revisão".** Uma receita pública fica conferida (`reviewed = true`) quando foi revisada pela equipe (`curated = true`) ou quando 2 pessoas marcam "Fiz e deu certo". Em qualquer caso, basta um "Não deu certo" para a receita voltar à revisão. A API recalcula isso a cada voto. Na tela, a receita mostra também se algum ingrediente tem leite pelo verificador e marca os industrializados com "Conferir marca".
 **RN25.** Nome obrigatório (até 160 caracteres) e pelo menos um ingrediente. Tipo é `doce`, `salgado` ou `cafe` (padrão `salgado`). Até 60 ingredientes de 300 caracteres e 60 passos de 1.000.
 **RN26.** Limite de 500 receitas privadas por conta.
 **RN27.** Guardar receita com leite é permitido, mas só depois de um aviso e da confirmação "Guardar assim mesmo".

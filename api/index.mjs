@@ -587,10 +587,13 @@ async function ratings(req, url) {
     `select ref, count(*) filter (where value = 1)::int as up, ${RDOWN}, max(value) filter (where user_id = $3)::int as mine
      from ratings where kind = $1 and ref = $2 group by ref`, [kind, ref, user]);
   const rt = rows[0] || { ref, up: 0, down: 0, mine: null };
-  // receita pública sai de "Em revisão" com 2 pessoas dizendo que deu certo e nenhuma dizendo que não
+  // receita pública sai de "Em revisão" quando foi conferida pela equipe (curated) ou 2 pessoas dizem
+  // que deu certo; qualquer "Não deu certo" volta a receita para revisão
   if (kind === 'recipe') {
-    await sql(`update recipes set reviewed = ($2 >= 2 and $3 = 0) where id::text = $1 and owner_id is null`, [ref, rt.up, rt.down]);
-    rt.reviewed = rt.up >= 2 && rt.down === 0;
+    const r = await list(
+      `update recipes set reviewed = ((curated or $2 >= 2) and $3 = 0) where id::text = $1 and owner_id is null returning reviewed`,
+      [ref, rt.up, rt.down]);
+    rt.reviewed = !!(r[0] && r[0].reviewed);
   }
   return json(req, { rating: rt });
 }
